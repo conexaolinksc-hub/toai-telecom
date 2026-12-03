@@ -7,7 +7,15 @@ import {
   UserRound,
   X,
 } from 'lucide-vue-next'
-import { CHANNELS, NAV_LINKS, buildWhatsAppUrl } from '../data/siteData.js'
+import {
+  CHANNELS,
+  NAV_LINKS,
+  buildWhatsAppUrl,
+  publicAsset,
+} from '../data/siteData.js'
+
+const logoInverseSrc = publicAsset('brand/logo-completa-white.svg')
+const logoPositiveSrc = publicAsset('brand/logo-completa.svg')
 
 const props = defineProps({
   navLinks: {
@@ -25,27 +33,29 @@ const emit = defineEmits(['open-assistant', 'open-b2b'])
 const isScrolled = ref(false)
 const mobileMenuOpen = ref(false)
 
+const isSolidSurface = computed(() => true || isScrolled.value || mobileMenuOpen.value)
+
 const subscriberPortalHref = computed(() => {
   if (props.channels?.subscriberPortalUrl) {
     return props.channels.subscriberPortalUrl
   }
   return buildWhatsAppUrl(
-    'Olá! Quero acessar a 2ª via ou atendimento do assinante Toaí.'
+    'Olá! Quero acessar a segunda via ou atendimento do assinante Toaí.'
   )
 })
 
 const subscriberLabel = computed(
-  () => props.channels?.subscriberPortalLabel || 'Área do Cliente'
+  () => props.channels?.subscriberPortalLabel || 'Área do cliente'
 )
 
 const isExternalPortal = computed(() => /^https?:\/\//i.test(subscriberPortalHref.value))
 
 function updateScrollState() {
-  isScrolled.value = window.scrollY > 12
+  isScrolled.value = window.scrollY > 32
 }
 
 function handleViewportResize() {
-  if (window.innerWidth > 940 && mobileMenuOpen.value) {
+  if (window.innerWidth > 900 && mobileMenuOpen.value) {
     mobileMenuOpen.value = false
   }
 }
@@ -64,7 +74,7 @@ function closeMobileMenu() {
   mobileMenuOpen.value = false
 }
 
-function handleSubscribeNow() {
+function handleConsultCoverage() {
   closeMobileMenu()
   emit('open-assistant', {})
 }
@@ -72,11 +82,6 @@ function handleSubscribeNow() {
 function handleResumeOrder() {
   closeMobileMenu()
   emit('open-assistant', { resumeMode: true })
-}
-
-function handleOpenB2b() {
-  closeMobileMenu()
-  emit('open-b2b', { subject: 'internet-empresarial' })
 }
 
 watch(mobileMenuOpen, (open) => {
@@ -105,28 +110,35 @@ onBeforeUnmount(() => {
   <header
     class="site-header"
     :class="{
-      'site-header--scrolled': isScrolled,
+      'site-header--solid': isSolidSurface,
       'site-header--menu-open': mobileMenuOpen,
     }"
   >
     <div class="container site-header__inner">
-      <!-- Wordmark pura 'toaí' (sem caixa e sem subtítulo Telecom) -->
       <a
         href="#inicio"
         class="site-header__brand"
-        aria-label="Toaí — Ir para o início"
+        aria-label="Toaí, voltar ao início"
         @click="closeMobileMenu"
       >
         <img
-          src="/brand/logo-wordmark.svg"
-          alt="toaí"
-          width="96"
-          height="37"
-          class="site-header__logo"
+          :src="logoInverseSrc"
+          alt="Toaí Telecom"
+          width="124"
+          height="42"
+          class="site-header__logo site-header__logo--inverse"
+          :aria-hidden="isSolidSurface ? 'true' : undefined"
+        />
+        <img
+          :src="logoPositiveSrc"
+          alt=""
+          width="124"
+          height="42"
+          class="site-header__logo site-header__logo--positive"
+          aria-hidden="true"
         />
       </a>
 
-      <!-- Navegação central limpa (Desktop) -->
       <nav class="site-header__nav" aria-label="Navegação principal">
         <a
           v-for="item in props.navLinks"
@@ -138,28 +150,18 @@ onBeforeUnmount(() => {
         </a>
       </nav>
 
-      <!-- Apenas 1 pill discreta Área do Cliente + 1 pill institucional Assinar agora -->
       <div class="site-header__actions">
         <a
-          class="site-header__client-link"
+          class="site-header__utility"
           :href="subscriberPortalHref"
           :target="isExternalPortal ? '_blank' : undefined"
           :rel="isExternalPortal ? 'noopener noreferrer' : undefined"
         >
-          <UserRound :size="15" :stroke-width="2" aria-hidden="true" />
-          <span>{{ subscriberLabel }}</span>
+          <UserRound :size="16" :stroke-width="2" aria-hidden="true" />
+          <span class="site-header__utility-full">{{ subscriberLabel }} · 2ª via</span>
+          <span class="site-header__utility-short">2ª via</span>
         </a>
 
-        <button
-          type="button"
-          class="btn btn--navy btn--sm site-header__subscribe"
-          @click="handleSubscribeNow"
-        >
-          <span>Assinar agora</span>
-          <ArrowRight :size="16" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-        </button>
-
-        <!-- Botão de menu mobile ergonômico (48x48px) -->
         <button
           type="button"
           class="site-header__menu-btn"
@@ -174,7 +176,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Backdrop e Gaveta Mobile Editorial -->
     <Transition name="drawer-fade">
       <div
         v-if="mobileMenuOpen"
@@ -209,41 +210,33 @@ onBeforeUnmount(() => {
             </a>
           </nav>
 
-          <div class="site-drawer__utilities">
+          <div class="site-drawer__links">
             <a
-              class="site-drawer__utility-pill"
+              class="site-drawer__text-link"
               :href="subscriberPortalHref"
               :target="isExternalPortal ? '_blank' : undefined"
               :rel="isExternalPortal ? 'noopener noreferrer' : undefined"
               @click="closeMobileMenu"
             >
               <UserRound :size="16" :stroke-width="2" aria-hidden="true" />
-              <span>{{ subscriberLabel }} · 2ª via</span>
+              <span>{{ subscriberLabel }} e 2ª via</span>
             </a>
 
             <button
               type="button"
-              class="site-drawer__utility-pill"
+              class="site-drawer__text-link"
               @click="handleResumeOrder"
             >
-              <span>Retomar com protocolo</span>
-            </button>
-
-            <button
-              type="button"
-              class="site-drawer__utility-pill"
-              @click="handleOpenB2b"
-            >
-              <span>Atendimento CNPJ</span>
+              <span>Continuar meu pedido</span>
             </button>
           </div>
 
           <button
             type="button"
             class="btn btn--navy btn--block"
-            @click="handleSubscribeNow"
+            @click="handleConsultCoverage"
           >
-            <span>Assinar agora</span>
+            <span>Consultar meu CEP</span>
             <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
           </button>
         </div>
@@ -257,23 +250,23 @@ onBeforeUnmount(() => {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  width: 100%;
-  background-color: rgba(255, 255, 255, 0.96);
+  height: var(--header-height);
+  background-color: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
   transition:
     background-color var(--duration-normal) var(--ease-studio),
     box-shadow var(--duration-normal) var(--ease-studio);
 }
 
-.site-header--scrolled,
-.site-header--menu-open {
-  background-color: var(--surface-primary);
-  box-shadow: var(--shadow-xs);
+.site-header--solid {
+  background-color: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
 }
 
 .site-header__inner {
-  min-height: var(--header-height);
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -281,32 +274,49 @@ onBeforeUnmount(() => {
 }
 
 .site-header__brand {
-  display: inline-flex;
+  display: inline-grid;
   align-items: center;
   flex-shrink: 0;
   padding-block: var(--space-1);
 }
 
 .site-header__logo {
-  height: 36px;
+  grid-area: 1 / 1;
+  height: 42px;
   width: auto;
   display: block;
+  transition: opacity var(--duration-normal) var(--ease-studio);
 }
 
-/* Navegação Central de Estúdio */
+.site-header__logo--inverse {
+  opacity: 1;
+}
+
+.site-header__logo--positive {
+  opacity: 0;
+}
+
+.site-header--solid .site-header__logo--inverse {
+  opacity: 0;
+}
+
+.site-header--solid .site-header__logo--positive {
+  opacity: 1;
+}
+
 .site-header__nav {
   display: flex;
   align-items: center;
-  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  gap: clamp(1.375rem, 2.4vw, 2.375rem);
 }
 
 .site-header__link {
   position: relative;
   padding-block: 0.375rem;
   font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
   transition: color var(--duration-fast) var(--ease-studio);
 }
@@ -319,15 +329,17 @@ onBeforeUnmount(() => {
   bottom: 0;
   height: 2px;
   border-radius: var(--radius-pill);
-  background-color: var(--brand-blue);
+  background-color: var(--brand-blue-soft);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--duration-normal) var(--ease-studio);
+  transition:
+    transform var(--duration-normal) var(--ease-studio),
+    background-color var(--duration-normal) var(--ease-studio);
 }
 
 .site-header__link:hover,
 .site-header__link:focus-visible {
-  color: var(--brand-blue);
+  color: var(--text-inverse);
 }
 
 .site-header__link:hover::after,
@@ -335,43 +347,63 @@ onBeforeUnmount(() => {
   transform: scaleX(1);
 }
 
-/* Ações Direita Enxutas */
+.site-header--solid .site-header__link {
+  color: var(--text-primary);
+}
+
+.site-header--solid .site-header__link::after {
+  background-color: var(--brand-blue);
+}
+
+.site-header--solid .site-header__link:hover,
+.site-header--solid .site-header__link:focus-visible {
+  color: var(--brand-navy);
+}
+
 .site-header__actions {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: var(--space-3);
   flex-shrink: 0;
 }
 
-.site-header__client-link {
+.site-header__utility {
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.375rem 0.875rem;
   border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--brand-navy);
+  color: var(--text-inverse);
+  background-color: rgba(255, 255, 255, 0.12);
   white-space: nowrap;
   transition:
     background-color var(--duration-fast) var(--ease-studio),
     color var(--duration-fast) var(--ease-studio);
 }
 
-.site-header__client-link :deep(svg) {
-  color: var(--brand-blue);
-  flex-shrink: 0;
+.site-header__utility:hover {
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
-.site-header__client-link:hover {
-  background-color: var(--surface-tint);
+.site-header--solid .site-header__utility {
+  color: var(--text-inverse);
+  background-color: var(--brand-navy);
 }
 
-.site-header__subscribe {
-  padding-inline: 1.375rem;
+.site-header--solid .site-header__utility :deep(svg) {
+  color: var(--brand-blue-soft);
+}
+
+.site-header--solid .site-header__utility:hover {
+  background-color: var(--brand-navy-hover);
+}
+
+.site-header__utility-short {
+  display: none;
 }
 
 .site-header__menu-btn {
@@ -383,21 +415,23 @@ onBeforeUnmount(() => {
   min-width: 48px;
   min-height: 48px;
   border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-inverse);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
+}
+
+.site-header--solid .site-header__menu-btn {
   background-color: var(--surface-secondary);
   color: var(--brand-navy);
-  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
-.site-header__menu-btn:hover {
-  background-color: var(--surface-tint);
-}
-
-/* Gaveta Mobile Limpa (Zero caixinhas cinzas) */
 .site-header__backdrop {
   position: fixed;
   inset: 72px 0 0 0;
   z-index: calc(var(--z-header) - 1);
-  background-color: rgba(2, 15, 83, 0.34);
+  background-color: rgba(2, 15, 83, 0.36);
 }
 
 .site-drawer {
@@ -409,7 +443,7 @@ onBeforeUnmount(() => {
   max-height: calc(100dvh - 72px);
   overflow-y: auto;
   background-color: var(--surface-primary);
-  border-radius: 0 0 32px 32px;
+  border-radius: 0 0 28px 28px;
   box-shadow: var(--shadow-lg);
 }
 
@@ -426,48 +460,45 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   padding-block: 0.875rem;
   font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .site-drawer__arrow {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
 }
 
-.site-drawer__utilities {
+.site-drawer__links {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-.site-drawer__utility-pill {
+.site-drawer__text-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  min-height: 42px;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  font-size: var(--text-xs);
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--brand-navy);
-  transition: background-color var(--duration-fast) ease;
+  transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.site-drawer__utility-pill :deep(svg) {
+.site-drawer__text-link :deep(svg) {
   color: var(--brand-blue);
 }
 
-.site-drawer__utility-pill:hover {
-  background-color: var(--surface-tint);
+.site-drawer__text-link:hover {
+  color: var(--brand-blue);
 }
 
-/* Transições da gaveta */
 .drawer-fade-enter-active,
 .drawer-fade-leave-active {
-  transition: opacity 200ms ease;
+  transition: opacity var(--duration-fast) var(--ease-studio);
 }
 
 .drawer-fade-enter-from,
@@ -478,8 +509,8 @@ onBeforeUnmount(() => {
 .drawer-slide-enter-active,
 .drawer-slide-leave-active {
   transition:
-    opacity 240ms var(--ease-studio),
-    transform 240ms var(--ease-studio);
+    opacity var(--duration-normal) var(--ease-studio),
+    transform var(--duration-normal) var(--ease-studio);
 }
 
 .drawer-slide-enter-from,
@@ -488,38 +519,34 @@ onBeforeUnmount(() => {
   transform: translateY(-8px);
 }
 
-@media (max-width: 1120px) and (min-width: 941px) {
-  .site-header__nav {
-    gap: 1rem;
-  }
-
-  .site-header__link {
-    font-size: var(--text-sm);
-  }
-}
-
-@media (max-width: 940px) {
-  .site-header__inner {
-    min-height: 72px;
+@media (max-width: 900px) {
+  .site-header {
+    height: 72px;
   }
 
   .site-header__logo {
-    height: 34px;
+    height: 36px;
   }
 
-  .site-header__nav,
-  .site-header__client-link {
+  .site-header__nav {
     display: none;
+  }
+
+  .site-header__utility {
+    min-height: 40px;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .site-header__utility-full {
+    display: none;
+  }
+
+  .site-header__utility-short {
+    display: inline;
   }
 
   .site-header__menu-btn {
     display: inline-flex;
-  }
-}
-
-@media (max-width: 520px) {
-  .site-header__subscribe {
-    display: none;
   }
 }
 </style>

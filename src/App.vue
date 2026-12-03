@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-vue-next'
 
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
+import FoundersStrip from './components/FoundersStrip.vue'
 import PlansSection from './components/PlansSection.vue'
 import ServiceConstellation from './components/ServiceConstellation.vue'
 import SupportSection from './components/SupportSection.vue'
@@ -123,6 +124,9 @@ function handleCloseB2b() {
         :initial-cep="prefilledCep"
         @open-assistant="handleOpenAssistant"
       />
+
+      <!-- 1b. Faixa das 4 marcas que formaram a Toaí (logo abaixo da primeira dobra) -->
+      <FoundersStrip :origin-story="ORIGIN_STORY" />
 
       <!-- 2. Prioridade Comercial: Vitrine comparável lado a lado dos 3 planos residenciais -->
       <PlansSection

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   TOAÍ TELECOM — BASE & RESET v2 (Rubik + Instrument Sans)
+   TOAÍ TELECOM: BASE & RESET v3 (Gemini Frontend Design)
+   Disciplina estrita de 3 tamanhos no corpo, tabular-nums e sentence case
    ========================================================================== */
 
 *,
@@ -22,9 +23,10 @@ body {
   background-color: var(--surface-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--text-body);
   font-weight: 400;
-  line-height: var(--leading-normal);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -51,30 +53,47 @@ h6 {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* H1: escala arquitetural da 1ª dobra (isenta do limite de 3 degraus) */
 h1 {
-  font-size: var(--text-h1);
+  font-size: var(--text-hero);
   font-weight: 700;
-  line-height: var(--leading-h1);
-  letter-spacing: var(--tracking-h1);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
 }
 
+/* H2: degrau 1 (--text-heading) */
 h2 {
-  font-size: var(--text-h2);
+  font-size: var(--text-heading);
   font-weight: 700;
-  line-height: var(--leading-h2);
-  letter-spacing: var(--tracking-h2);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
 }
 
-h3 {
-  font-size: var(--text-xl);
-  font-weight: 600;
+/* H3: degrau 2 (--text-body = 16px), diferenciado por família Rubik 700 e cor navy */
+h3,
+h4 {
+  font-size: var(--text-body);
+  font-weight: 700;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
+  color: var(--brand-navy);
+}
+
+p,
+li {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 p {
-  margin: 0;
   color: var(--text-secondary);
+  max-width: 65ch;
+}
+
+small {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
 ul,
@@ -94,8 +113,9 @@ button,
 input,
 select,
 textarea {
-  font-family: inherit;
-  font-size: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
   color: inherit;
 }
 
@@ -140,7 +160,7 @@ button {
   font-size: var(--text-sm);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-md);
-  transition: top var(--duration-fast) ease;
+  transition: top var(--duration-fast) var(--ease-studio);
 }
 
 .skip-link:focus {

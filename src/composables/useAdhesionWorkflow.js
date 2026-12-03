@@ -401,7 +401,7 @@ export function useAdhesionWorkflow(options = {}) {
       parts.push(address.uf ? `${address.city}/${address.uf}` : address.city)
     }
     if (address.cep) parts.push(`CEP ${address.cep}`)
-    return parts.join(' — ')
+    return parts.join(', ')
   })
 
   const formattedCountdown = computed(() => {
@@ -776,7 +776,7 @@ export function useAdhesionWorkflow(options = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     PASSO 1 — ENDEREÇO, VIACEP, VIABILIDADE ERP, 2ª INSTALAÇÃO & REDE NEUTRA
+     PASSO 1: ENDEREÇO, VIACEP, VIABILIDADE ERP, 2ª INSTALAÇÃO E REDE NEUTRA
      ------------------------------------------------------------------------ */
 
   async function lookupCep(rawCep) {
@@ -1030,7 +1030,7 @@ export function useAdhesionWorkflow(options = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     PASSO 2 — PLANOS E RESOLUÇÃO DO ID DO PLANO DE VENDA NO IXC
+     PASSO 2: PLANOS E RESOLUÇÃO DO ID DO PLANO DE VENDA NO IXC
      ------------------------------------------------------------------------ */
 
   function selectPlan(planId) {
@@ -1062,7 +1062,7 @@ export function useAdhesionWorkflow(options = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     PASSO 3 — DADOS DO TITULAR, PROPOSTA VERSIONADA IXC & CONSULTA TEIAH
+     PASSO 3: DADOS DO TITULAR, PROPOSTA VERSIONADA IXC E CONSULTA TEIAH
      ------------------------------------------------------------------------ */
 
   async function confirmCustomerStep() {
@@ -1141,7 +1141,7 @@ export function useAdhesionWorkflow(options = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     PASSO 4 — ANTECIPAÇÃO, ACEITE AUDITÁVEL, GATEWAY 05:00 & RECORRÊNCIA
+     PASSO 4: ANTECIPAÇÃO, ACEITE AUDITÁVEL, GATEWAY 05:00 E RECORRÊNCIA
      ------------------------------------------------------------------------ */
 
   function setAdvanceMode(mode) {
@@ -1418,7 +1418,7 @@ export function useAdhesionWorkflow(options = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     PASSO 5 — AGENDAMENTO OPCIONAL ESTRITO & WHATSAPP CONTEXTUAL
+     PASSO 5: AGENDAMENTO OPCIONAL ESTRITO E WHATSAPP CONTEXTUAL
      ------------------------------------------------------------------------ */
 
   function confirmInstallationSchedule(dateDisplay, periodLabel) {
@@ -1484,7 +1484,7 @@ export function useAdhesionWorkflow(options = {}) {
   function buildProtocolWhatsAppHref(context = 'final') {
     const proto = protocol.value || 'TOAI'
     const planText = activePlan.value
-      ? `${activePlan.value.name} (${activePlan.value.priceFormatted}/mês)`
+      ? `Toaí ${activePlan.value.speedNumber} ${activePlan.value.speedUnit} (${activePlan.value.priceFormatted}/mês)`
       : 'Fibra Toaí'
     const addrText = fullAddressSummary.value || compactAddressSummary.value
 

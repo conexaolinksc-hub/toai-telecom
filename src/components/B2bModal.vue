@@ -2,15 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import {
   ArrowRight,
-  Building2,
   Check,
   CheckCircle2,
   Copy,
   MessageCircle,
-  Radio,
   RotateCcw,
-  Server,
-  ShieldCheck,
   X,
 } from 'lucide-vue-next'
 import { BUSINESS_SOLUTIONS, CHANNELS, buildWhatsAppUrl } from '../data/siteData.js'
@@ -39,24 +35,21 @@ const emit = defineEmits(['close', 'update:open'])
 const DEMAND_OPTIONS = [
   {
     id: 'link-dedicado',
-    label: 'Link Dedicado',
-    shortHint: 'Banda simétrica 1:1, IP fixo e SLA em contrato',
-    placeholderNeed: 'Ex.: Link dedicado 200 Mbps com bloco IP fixo...',
-    icon: Server,
+    label: 'Link dedicado',
+    shortHint: 'Banda exclusiva, IP fixo e SLA.',
+    placeholderNeed: 'Ex.: Link dedicado 200 Mbps com IP fixo...',
   },
   {
     id: 'fibra-empresarial',
-    label: 'Fibra Empresarial',
-    shortHint: 'Planos CNPJ para lojas, clínicas e escritórios',
-    placeholderNeed: 'Ex.: Fibra 600 Mega para escritório com 18 colaboradores...',
-    icon: Building2,
+    label: 'Fibra para empresa',
+    shortHint: 'Planos CNPJ com atendimento técnico prioritário.',
+    placeholderNeed: 'Ex.: Loja com 3 caixas, quero Wi-Fi pros clientes...',
   },
   {
     id: 'evento',
-    label: 'Cobertura para Evento',
-    shortHint: 'Link temporário para feiras, shows e lives',
-    placeholderNeed: 'Ex.: Evento de 3 dias em Serra/ES com transmissão e PIX...',
-    icon: Radio,
+    label: 'Evento',
+    shortHint: 'Internet temporária pra feira, show ou transmissão.',
+    placeholderNeed: 'Ex.: Evento de 3 dias em Serra, ES, com transmissão e PIX...',
   },
 ]
 
@@ -132,13 +125,13 @@ const whatsappBriefingMessage = computed(() => {
   ]
 
   if (form.companyOrEvent.trim()) {
-    lines.push(`Empresa / Evento: ${form.companyOrEvent.trim()}`)
+    lines.push(`Empresa ou evento: ${form.companyOrEvent.trim()}`)
   }
   if (form.cnpjOrResponsible.trim()) {
-    lines.push(`CNPJ / Responsável: ${form.cnpjOrResponsible.trim()}`)
+    lines.push(`CNPJ ou responsável: ${form.cnpjOrResponsible.trim()}`)
   }
   if (form.cityOrLocation.trim()) {
-    lines.push(`Cidade / Local: ${form.cityOrLocation.trim()}`)
+    lines.push(`Cidade ou local: ${form.cityOrLocation.trim()}`)
   }
   if (form.whatsapp.trim()) {
     lines.push(`WhatsApp: ${form.whatsapp.trim()}`)
@@ -306,40 +299,42 @@ onBeforeUnmount(() => {
           aria-modal="true"
           aria-labelledby="b2b-modal-title"
         >
-          <!-- Cabeçalho Institucional Navy com Marca Limpa -->
+          <!-- Cabeçalho Direto em Sentence Case (Zero eyebrows ALL CAPS) -->
           <header class="b2b-header">
             <div class="b2b-header__titles">
               <div class="b2b-header__top-row">
-                <div class="b2b-header__brand">
+                <div class="b2b-header__lockup">
                   <img
                     src="/brand/symbol-smile-white.svg"
                     alt=""
                     aria-hidden="true"
-                    width="22"
-                    height="25"
+                    width="24"
+                    height="27"
+                    class="b2b-header__symbol"
                   />
-                  <span class="eyebrow eyebrow--inverse">EMPRESAS &amp; EVENTOS</span>
+                  <img
+                    src="/brand/logo-wordmark-white.svg"
+                    alt="Toaí"
+                    width="78"
+                    height="30"
+                    class="b2b-header__wordmark"
+                  />
                 </div>
 
                 <button
                   type="button"
-                  class="b2b-protocol-chip"
+                  class="b2b-protocol-btn"
                   :title="`Copiar protocolo ${protocolCode}`"
                   @click="copyProtocol"
                 >
-                  <span>{{ protocolCode }}</span>
+                  <span>Pedido nº {{ protocolCode }}</span>
                   <Check v-if="copiedProtocol" :size="14" :stroke-width="2.2" aria-hidden="true" />
                   <Copy v-else :size="14" :stroke-width="2" aria-hidden="true" />
                 </button>
               </div>
 
-              <h2 id="b2b-modal-title" class="heading-editorial b2b-header__heading">
-                <template v-if="isSubmitted">
-                  Briefing corporativo <strong>pronto para envio</strong>
-                </template>
-                <template v-else>
-                  Atendimento consultivo <strong>para o seu projeto</strong>
-                </template>
+              <h2 id="b2b-modal-title" class="b2b-header__heading">
+                {{ isSubmitted ? 'Resumo pronto. Agora é só enviar.' : 'Conte o que sua empresa precisa' }}
               </h2>
             </div>
 
@@ -353,7 +348,7 @@ onBeforeUnmount(() => {
             </button>
           </header>
 
-          <!-- Corpo Rolável -->
+          <!-- Corpo Rolável (Estritamente 3 tamanhos tipográficos) -->
           <div class="b2b-body">
             <form
               v-if="!isSubmitted"
@@ -362,30 +357,32 @@ onBeforeUnmount(() => {
               novalidate
               @submit.prevent="handleSubmit"
             >
-              <!-- Seleção Rápida em Pílulas -->
-              <fieldset class="b2b-demand-group">
-                <legend class="field-label">Qual solução você busca?</legend>
-                <div class="b2b-demand-grid">
+              <div class="b2b-demand-group">
+                <span id="b2b-demand-label" class="field-label">Modalidade de atendimento</span>
+                <div
+                  class="segmented-control b2b-segmented"
+                  role="radiogroup"
+                  aria-labelledby="b2b-demand-label"
+                >
                   <button
                     v-for="option in DEMAND_OPTIONS"
                     :key="option.id"
                     type="button"
-                    class="b2b-demand-pill"
-                    :class="{ 'b2b-demand-pill--active': selectedDemandId === option.id }"
-                    :aria-pressed="selectedDemandId === option.id"
+                    role="radio"
+                    :aria-checked="selectedDemandId === option.id"
+                    class="segmented-control__option b2b-segmented__option"
+                    :class="{ 'is-active': selectedDemandId === option.id }"
                     @click="selectedDemandId = option.id"
                   >
-                    <component :is="option.icon" :size="17" :stroke-width="2" aria-hidden="true" />
-                    <span>{{ option.label }}</span>
+                    {{ option.label }}
                   </button>
                 </div>
                 <span class="field-hint">{{ activeDemand.shortHint }}</span>
-              </fieldset>
+              </div>
 
-              <!-- 5 Campos Enxutos (16px sem zoom iOS) -->
               <div class="b2b-fields-grid">
                 <div class="field-group">
-                  <label class="field-label" for="b2b-company">Empresa / Evento *</label>
+                  <label class="field-label" for="b2b-company">Empresa ou evento *</label>
                   <input
                     id="b2b-company"
                     ref="firstInputRef"
@@ -393,7 +390,7 @@ onBeforeUnmount(() => {
                     type="text"
                     class="field-input"
                     :class="{ 'field-input--error': errors.companyOrEvent }"
-                    placeholder="Nome da empresa ou evento"
+                    placeholder="Nome da empresa ou do evento"
                     autocomplete="organization"
                     @input="errors.companyOrEvent = ''"
                   />
@@ -401,7 +398,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="b2b-cnpj">CNPJ ou Responsável *</label>
+                  <label class="field-label" for="b2b-cnpj">CNPJ ou nome do responsável *</label>
                   <input
                     id="b2b-cnpj"
                     :value="form.cnpjOrResponsible"
@@ -415,14 +412,14 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="b2b-city">Cidade / Local *</label>
+                  <label class="field-label" for="b2b-city">Cidade ou local *</label>
                   <input
                     id="b2b-city"
                     v-model="form.cityOrLocation"
                     type="text"
                     class="field-input"
                     :class="{ 'field-input--error': errors.cityOrLocation }"
-                    placeholder="Ex.: Serra - ES, Vitória..."
+                    placeholder="Ex.: Serra, ES"
                     autocomplete="address-level2"
                     @input="errors.cityOrLocation = ''"
                   />
@@ -447,7 +444,7 @@ onBeforeUnmount(() => {
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="b2b-summary">Necessidade resumida</label>
+                <label class="field-label" for="b2b-summary">O que você precisa? (opcional)</label>
                 <textarea
                   id="b2b-summary"
                   v-model="form.summary"
@@ -458,40 +455,36 @@ onBeforeUnmount(() => {
               </div>
             </form>
 
-            <!-- Confirmação com Protocolo TOAI-CORP-... -->
+            <!-- Resumo Confirmado (Sem caixas aninhadas, separado por hairlines) -->
             <div v-else class="b2b-confirmation">
-              <div class="b2b-protocol-box">
-                <div class="b2b-protocol-box__left">
-                  <span class="icon-box icon-box--success" aria-hidden="true">
-                    <CheckCircle2 :size="22" :stroke-width="2" />
-                  </span>
-                  <div>
-                    <span class="b2b-protocol-box__eyebrow">PROTOCOLO CORPORATIVO ATIVO</span>
-                    <strong class="b2b-protocol-box__code">{{ protocolCode }}</strong>
-                  </div>
+              <div class="status-banner status-banner--success b2b-protocol-banner">
+                <CheckCircle2 :size="20" :stroke-width="2" aria-hidden="true" />
+                <div class="b2b-protocol-banner__copy">
+                  <h3 class="b2b-protocol-banner__title">Pedido nº {{ protocolCode }}</h3>
+                  <p class="b2b-protocol-banner__sub">
+                    Envie o resumo abaixo diretamente para nosso time técnico.
+                  </p>
                 </div>
                 <button type="button" class="btn btn--outline btn--sm" @click="copyProtocol">
-                  <Check v-if="copiedProtocol" :size="15" :stroke-width="2.2" aria-hidden="true" />
-                  <Copy v-else :size="15" :stroke-width="2" aria-hidden="true" />
                   {{ copiedProtocol ? 'Copiado' : 'Copiar' }}
                 </button>
               </div>
 
               <dl class="hairline-list b2b-summary-list">
                 <div class="hairline-row b2b-summary-row">
-                  <dt>Demanda</dt>
+                  <dt>Modalidade</dt>
                   <dd>{{ activeDemand.label }}</dd>
                 </div>
                 <div class="hairline-row b2b-summary-row">
-                  <dt>Empresa / Evento</dt>
+                  <dt>Empresa ou evento</dt>
                   <dd>{{ form.companyOrEvent }}</dd>
                 </div>
                 <div class="hairline-row b2b-summary-row">
-                  <dt>CNPJ / Responsável</dt>
+                  <dt>CNPJ ou responsável</dt>
                   <dd>{{ form.cnpjOrResponsible }}</dd>
                 </div>
                 <div class="hairline-row b2b-summary-row">
-                  <dt>Cidade / Local</dt>
+                  <dt>Cidade ou local</dt>
                   <dd>{{ form.cityOrLocation }}</dd>
                 </div>
                 <div class="hairline-row b2b-summary-row">
@@ -499,7 +492,7 @@ onBeforeUnmount(() => {
                   <dd>{{ form.whatsapp }}</dd>
                 </div>
                 <div v-if="form.summary.trim()" class="hairline-row b2b-summary-row b2b-summary-row--stack">
-                  <dt>Resumo</dt>
+                  <dt>Necessidade</dt>
                   <dd>{{ form.summary }}</dd>
                 </div>
               </dl>
@@ -511,43 +504,32 @@ onBeforeUnmount(() => {
                 rel="noopener noreferrer"
               >
                 <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
-                Enviar briefing ao WhatsApp Corporativo
+                Enviar pelo WhatsApp
                 <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
               </a>
 
               <div class="b2b-confirmation__links">
                 <button type="button" class="btn btn--ghost btn--sm" @click="isSubmitted = false">
-                  Editar informações
+                  Editar
                 </button>
                 <button type="button" class="btn btn--ghost btn--sm" @click="handleResetNewBriefing">
                   <RotateCcw :size="15" :stroke-width="2" aria-hidden="true" />
-                  Nova solicitação
+                  Fazer outro pedido
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Rodapé Pill -->
+          <!-- Rodapé com 1 único CTA primário -->
           <footer v-if="!isSubmitted" class="b2b-footer">
-            <div class="b2b-footer__trust">
-              <ShieldCheck :size="16" :stroke-width="2" aria-hidden="true" />
-              <span>Engenharia PJ · {{ props.channels.whatsappDisplay }}</span>
-            </div>
+            <span class="b2b-footer__meta">
+              Quem responde é nosso time técnico. Prefere ligar? {{ props.channels.whatsappDisplay }}
+            </span>
 
-            <div class="b2b-footer__actions">
-              <a
-                class="btn btn--outline btn--sm"
-                :href="whatsappBriefingHref"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp direto
-              </a>
-              <button type="submit" form="b2b-briefing-form" class="btn btn--cta">
-                Gerar briefing corporativo
-                <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-              </button>
-            </div>
+            <button type="submit" form="b2b-briefing-form" class="btn btn--cta">
+              Revisar pedido
+              <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+            </button>
           </footer>
         </div>
       </div>
@@ -594,7 +576,7 @@ onBeforeUnmount(() => {
 .b2b-header__titles {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .b2b-header__top-row {
@@ -604,34 +586,46 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
 }
 
-.b2b-header__brand {
+.b2b-header__lockup {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.b2b-protocol-chip {
+.b2b-header__symbol {
+  height: 26px;
+  width: auto;
+}
+
+.b2b-header__wordmark {
+  height: 24px;
+  width: auto;
+}
+
+.b2b-protocol-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
+  padding: 0.35rem 0.85rem;
   border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.14);
   color: var(--text-inverse);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 600;
-  transition: background-color var(--duration-fast) ease;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
-.b2b-protocol-chip:hover {
+.b2b-protocol-btn:hover {
   background-color: rgba(255, 255, 255, 0.24);
 }
 
 .b2b-header__heading {
-  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
   color: var(--text-inverse);
-  line-height: 1.2;
 }
 
 .b2b-close-btn {
@@ -644,7 +638,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   background-color: rgba(255, 255, 255, 0.12);
   color: var(--text-inverse);
-  transition: background-color var(--duration-fast) ease;
+  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
 .b2b-close-btn:hover {
@@ -664,50 +658,20 @@ onBeforeUnmount(() => {
 }
 
 .b2b-demand-group {
-  margin: 0;
-  padding: 0;
-  border: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-.b2b-demand-grid {
+.b2b-segmented {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-top: 0.25rem;
+  width: 100%;
 }
 
-.b2b-demand-pill {
-  min-height: 48px;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-align: center;
-  transition:
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
-}
-
-.b2b-demand-pill:hover {
-  background-color: var(--surface-tint);
-  color: var(--brand-navy);
-}
-
-.b2b-demand-pill--active {
-  background-color: var(--brand-navy);
-  color: var(--text-inverse);
-  box-shadow: var(--shadow-xs);
+.b2b-segmented__option {
+  width: 100%;
+  padding-inline: 0.75rem;
 }
 
 .b2b-fields-grid {
@@ -728,37 +692,32 @@ onBeforeUnmount(() => {
   gap: var(--space-5);
 }
 
-.b2b-protocol-box {
-  display: flex;
-  flex-wrap: wrap;
+.b2b-protocol-banner {
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-radius: 22px;
-  background-color: var(--status-success-bg);
+  flex-wrap: wrap;
 }
 
-.b2b-protocol-box__left {
+.b2b-protocol-banner__copy {
+  flex: 1;
+  min-width: 200px;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
-.b2b-protocol-box__eyebrow {
-  display: block;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--status-success);
-}
-
-.b2b-protocol-box__code {
-  display: block;
+.b2b-protocol-banner__title {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--brand-navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.b2b-protocol-banner__sub {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--text-secondary);
 }
 
 .b2b-summary-list {
@@ -769,8 +728,8 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-block: 0.6rem;
-  font-size: var(--text-sm);
+  padding-block: 0.65rem;
+  font-size: var(--text-body);
 }
 
 .b2b-summary-row--stack {
@@ -780,18 +739,22 @@ onBeforeUnmount(() => {
 
 .b2b-summary-row dt {
   color: var(--text-muted);
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
 .b2b-summary-row dd {
   margin: 0;
   color: var(--text-primary);
+  font-size: var(--text-body);
   font-weight: 600;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .b2b-summary-row--stack dd {
   text-align: left;
+  font-weight: 400;
   color: var(--text-secondary);
 }
 
@@ -812,20 +775,10 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
 }
 
-.b2b-footer__trust {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: var(--text-xs);
-  font-weight: 600;
+.b2b-footer__meta {
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--text-muted);
-}
-
-.b2b-footer__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-left: auto;
 }
 
 .b2b-fade-enter-active,
@@ -866,21 +819,16 @@ onBeforeUnmount(() => {
     padding-inline: var(--space-5);
   }
 
-  .b2b-demand-grid,
+  .b2b-segmented {
+    grid-template-columns: 1fr;
+    border-radius: var(--radius-md);
+  }
+
   .b2b-fields-grid {
     grid-template-columns: 1fr;
   }
 
-  .b2b-footer__trust {
-    width: 100%;
-  }
-
-  .b2b-footer__actions {
-    width: 100%;
-    flex-direction: column-reverse;
-  }
-
-  .b2b-footer__actions .btn {
+  .b2b-footer .btn {
     width: 100%;
   }
 }

@@ -1,17 +1,16 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  Home,
-  Minus,
-} from 'lucide-vue-next'
+import { ArrowRight, Check, Minus } from 'lucide-vue-next'
 import {
   BUSINESS_PLANS,
   PLAN_COMPARISON_ROWS,
   RESIDENTIAL_PLANS,
+  buildWhatsAppUrl,
 } from '../data/siteData.js'
+
+const salesWhatsappHref = buildWhatsAppUrl(
+  'Olá! Vim pelo site da Toaí e quero ajuda para escolher um plano de internet.'
+)
 
 const props = defineProps({
   plans: {
@@ -70,9 +69,16 @@ function getPlanFeatures(plan) {
 }
 
 function getShortB2bTabLabel(plan) {
-  if (plan.subject === 'link-dedicado') return 'Link Dedicado'
+  if (plan.subject === 'link-dedicado') return 'Link dedicado'
   if (plan.subject === 'eventos') return 'Eventos'
   return `${plan.speedNumber} ${plan.speedUnit}`
+}
+
+function getB2bMetaLabel(plan, index) {
+  if (plan.tierLabel) return plan.tierLabel
+  if (index === 1) return 'IP fixo e SLA'
+  if (plan.subject === 'eventos') return 'Por dia ou temporada'
+  return 'Lojas, clínicas e escritórios'
 }
 
 function scrollTrackToCard(containerEl, index, smooth = true) {
@@ -200,70 +206,34 @@ onMounted(() => {
 <template>
   <section id="planos" class="section section--primary plans-section">
     <div class="container">
-      <!-- Cabeçalho Editorial + Toggle Pílula Instantâneo -->
       <header class="plans-header">
-        <span class="eyebrow">NOSSOS PLANOS FIBRA</span>
-
-        <h2 class="heading-editorial plans-header__title">
-          Escolha a <strong>velocidade ideal</strong> para você
-        </h2>
-
-        <div class="plans-segment" role="tablist" aria-label="Segmento de planos">
-          <button
-            id="tab-plans-residential"
-            type="button"
-            role="tab"
-            :aria-selected="activeSegment === 'residential' ? 'true' : 'false'"
-            aria-controls="panel-plans-residential"
-            class="plans-segment__btn"
-            :class="{ 'plans-segment__btn--active': activeSegment === 'residential' }"
-            @click="switchSegment('residential')"
-          >
-            <Home :size="16" :stroke-width="2" aria-hidden="true" />
-            <span>Para sua casa</span>
-          </button>
-
-          <button
-            id="tab-plans-business"
-            type="button"
-            role="tab"
-            :aria-selected="activeSegment === 'business' ? 'true' : 'false'"
-            aria-controls="panel-plans-business"
-            class="plans-segment__btn"
-            :class="{ 'plans-segment__btn--active': activeSegment === 'business' }"
-            @click="switchSegment('business')"
-          >
-            <Building2 :size="16" :stroke-width="2" aria-hidden="true" />
-            <span>Para sua empresa</span>
-          </button>
-        </div>
+        <h2 class="plans-header__title">Quanto de internet sua casa precisa?</h2>
       </header>
 
-      <!-- ABA 1: PARA SUA CASA -->
       <div
         v-show="activeSegment === 'residential'"
         id="panel-plans-residential"
-        role="tabpanel"
-        aria-labelledby="tab-plans-residential"
         class="plans-panel"
       >
-        <!-- Seletores rápidos Mobile (< 860px) -->
-        <div class="plans-mobile-pills" aria-label="Seleção rápida de velocidade">
+        <div
+          class="segmented-control plans-mobile-switch"
+          role="tablist"
+          aria-label="Selecionar velocidade residencial"
+        >
           <button
             v-for="(plan, index) in normalizedPlans"
-            :key="`pill-${plan.id}`"
+            :key="`res-switch-${plan.id}`"
             type="button"
-            class="plans-mobile-pills__btn"
-            :class="{
-              'plans-mobile-pills__btn--active': activeMobilePlanId === String(plan.id),
-            }"
+            role="tab"
+            :aria-selected="activeMobilePlanId === String(plan.id) ? 'true' : 'false'"
+            class="segmented-control__option plans-mobile-switch__option"
+            :class="{ 'is-active': activeMobilePlanId === String(plan.id) }"
             @click="selectMobileResidentialTab(plan, index)"
           >
-            <span>{{ plan.speedNumber }} {{ plan.speedUnit }}</span>
+            {{ plan.speedNumber }} {{ plan.speedUnit }}
           </button>
         </div>
 
-        <!-- 3 Cards Leves Sem Borda Cinza (~470px altura) com Ilha Branca de Velocidade -->
         <div
           ref="residentialGridRef"
           class="plans-grid"
@@ -273,58 +243,62 @@ onMounted(() => {
             v-for="plan in normalizedPlans"
             :key="plan.id"
             data-plan-card
-            class="plan-card card--interactive"
-            :class="{ 'plan-card--featured card--popout': plan.featured }"
+            class="plan-column card--interactive"
+            :class="{ 'plan-column--featured': plan.featured }"
           >
-            <!-- Badge Pop-out no Topo do 600 Mega -->
-            <span v-if="plan.featured" class="badge badge--featured plan-card__popbadge">
-              {{ plan.badge || 'Mais escolhido' }}
-            </span>
+            <img
+              v-if="plan.featured"
+              src="/brand/smile-arc.svg"
+              alt=""
+              width="170"
+              height="70"
+              aria-hidden="true"
+              class="plan-column__arc"
+            />
 
-            <!-- Ilha Branca de Velocidade (Estilo 3D Telecom) -->
-            <div class="plan-island">
-              <img
-                v-if="plan.featured"
-                src="/brand/smile-arc.svg"
-                alt=""
-                width="160"
-                height="58"
-                aria-hidden="true"
-                class="plan-island__smile"
-              />
-
-              <span class="plan-island__kicker">
-                {{ plan.featured ? 'Performance máxima' : plan.tierLabel }}
+            <div class="plan-column__head">
+              <span class="plan-column__meta">
+                {{ plan.featured ? 'Mais escolhido' : plan.tierLabel }}
               </span>
 
-              <div class="speed-display plan-island__speed">
+              <h3 class="plan-column__name">{{ plan.name }}</h3>
+
+              <div class="speed-display plan-column__speed">
                 <span class="speed-display__number">{{ plan.speedNumber }}</span>
                 <span class="speed-display__unit">{{ plan.speedUnit }}</span>
               </div>
 
-              <p class="plan-island__bandwidth">
-                {{ plan.downloadMbps }} Mbps download · {{ plan.uploadMbps }} Mbps upload
+              <p class="plan-column__bandwidth">
+                {{ plan.downloadMbps }} Mega pra baixar, {{ plan.uploadMbps }} pra enviar
               </p>
             </div>
 
-            <!-- Apenas 4 Itens Curtos (Zero Repetição!) -->
-            <ul class="plan-features" aria-label="Benefícios do plano">
+            <ul class="plan-column__features" aria-label="Benefícios inclusos">
               <li
                 v-for="feat in getPlanFeatures(plan)"
                 :key="feat.key"
-                class="plan-features__item"
-                :class="{ 'plan-features__item--muted': !feat.included }"
+                class="plan-column__feature"
+                :class="{ 'plan-column__feature--muted': !feat.included }"
               >
-                <span class="plan-features__icon" aria-hidden="true">
-                  <Check v-if="feat.included" :size="15" :stroke-width="2.4" />
-                  <Minus v-else :size="15" :stroke-width="2" />
-                </span>
+                <Check
+                  v-if="feat.included"
+                  :size="16"
+                  :stroke-width="2.2"
+                  class="plan-column__check"
+                  aria-hidden="true"
+                />
+                <Minus
+                  v-else
+                  :size="16"
+                  :stroke-width="2"
+                  class="plan-column__minus"
+                  aria-hidden="true"
+                />
                 <span>{{ feat.label }}</span>
               </li>
             </ul>
 
-            <!-- Preço Decomposto + Hierarquia Estrita de Botão (1 único laranja na seção) -->
-            <div class="plan-footer">
+            <div class="plan-column__foot">
               <div
                 class="price-lockup"
                 :class="{ 'price-lockup--inverse': plan.featured }"
@@ -342,20 +316,26 @@ onMounted(() => {
                 @click="handleChooseResidentialPlan(plan)"
               >
                 <span>
-                  {{
-                    plan.featured
-                      ? `Assinar ${plan.speedNumber} ${plan.speedUnit}`
-                      : `Escolher ${plan.speedNumber} ${plan.speedUnit}`
-                  }}
+                  {{ plan.ctaLabel || `Quero o ${plan.speedNumber} ${plan.speedUnit}` }}
                 </span>
                 <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
               </button>
             </div>
           </article>
         </div>
+
+        <p class="plans-footnote">
+          Todos os planos têm fibra até dentro de casa, roteador Wi-Fi emprestado e instalação grátis.
+          Instalação sujeita à viabilidade técnica e análise de cadastro.
+        </p>
+        <p class="plans-help">
+          Ficou em dúvida entre dois planos?
+          <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
+            Um vendedor ajuda você no WhatsApp
+          </a>
+        </p>
       </div>
 
-      <!-- ABA 2: PARA SUA EMPRESA -->
       <div
         v-show="activeSegment === 'business'"
         id="panel-plans-business"
@@ -363,18 +343,22 @@ onMounted(() => {
         aria-labelledby="tab-plans-business"
         class="plans-panel"
       >
-        <div class="plans-mobile-pills" aria-label="Seleção rápida empresarial">
+        <div
+          class="segmented-control plans-mobile-switch"
+          role="tablist"
+          aria-label="Selecionar modalidade empresarial"
+        >
           <button
             v-for="(b2bPlan, index) in normalizedBusinessPlans"
-            :key="`b2b-pill-${b2bPlan.id}`"
+            :key="`b2b-switch-${b2bPlan.id}`"
             type="button"
-            class="plans-mobile-pills__btn"
-            :class="{
-              'plans-mobile-pills__btn--active': activeMobileB2bId === String(b2bPlan.id),
-            }"
+            role="tab"
+            :aria-selected="activeMobileB2bId === String(b2bPlan.id) ? 'true' : 'false'"
+            class="segmented-control__option plans-mobile-switch__option"
+            :class="{ 'is-active': activeMobileB2bId === String(b2bPlan.id) }"
             @click="selectMobileBusinessTab(b2bPlan, index)"
           >
-            <span>{{ getShortB2bTabLabel(b2bPlan) }}</span>
+            {{ getShortB2bTabLabel(b2bPlan) }}
           </button>
         </div>
 
@@ -387,53 +371,54 @@ onMounted(() => {
             v-for="(b2bPlan, index) in normalizedBusinessPlans"
             :key="b2bPlan.id"
             data-plan-card
-            class="plan-card card--interactive"
-            :class="{ 'plan-card--featured card--popout': index === 1 }"
+            class="plan-column card--interactive"
+            :class="{ 'plan-column--featured': index === 1 }"
           >
-            <span v-if="index === 1" class="badge badge--featured plan-card__popbadge">
-              {{ b2bPlan.badge }}
-            </span>
+            <img
+              v-if="index === 1"
+              src="/brand/smile-arc.svg"
+              alt=""
+              width="170"
+              height="70"
+              aria-hidden="true"
+              class="plan-column__arc"
+            />
 
-            <div class="plan-island">
-              <img
-                v-if="index === 1"
-                src="/brand/smile-arc.svg"
-                alt=""
-                width="160"
-                height="58"
-                aria-hidden="true"
-                class="plan-island__smile"
-              />
-
-              <span class="plan-island__kicker">
-                {{ index === 1 ? 'Missão crítica' : b2bPlan.badge }}
+            <div class="plan-column__head">
+              <span class="plan-column__meta">
+                {{ getB2bMetaLabel(b2bPlan, index) }}
               </span>
 
-              <div class="speed-display plan-island__speed">
+              <h3 class="plan-column__name">{{ b2bPlan.name }}</h3>
+
+              <div class="speed-display plan-column__speed">
                 <span class="speed-display__number">{{ b2bPlan.speedNumber }}</span>
                 <span class="speed-display__unit">{{ b2bPlan.speedUnit }}</span>
               </div>
 
-              <p class="plan-island__bandwidth">{{ b2bPlan.name }}</p>
+              <p class="plan-column__bandwidth">{{ b2bPlan.shortDescription }}</p>
             </div>
 
-            <ul class="plan-features" aria-label="Diferenciais corporativos">
+            <ul class="plan-column__features" aria-label="Diferenciais corporativos">
               <li
                 v-for="(item, hIdx) in b2bPlan.highlights"
                 :key="`${b2bPlan.id}-${hIdx}`"
-                class="plan-features__item"
+                class="plan-column__feature"
               >
-                <span class="plan-features__icon" aria-hidden="true">
-                  <Check :size="15" :stroke-width="2.4" />
-                </span>
+                <Check
+                  :size="16"
+                  :stroke-width="2.2"
+                  class="plan-column__check"
+                  aria-hidden="true"
+                />
                 <span>{{ item }}</span>
               </li>
             </ul>
 
-            <div class="plan-footer">
+            <div class="plan-column__foot">
               <strong
-                class="plan-b2b-price"
-                :class="{ 'plan-b2b-price--inverse': index === 1 }"
+                class="plan-column__b2b-price"
+                :class="{ 'plan-column__b2b-price--inverse': index === 1 }"
               >
                 {{ b2bPlan.priceLabel }}
               </strong>
@@ -457,93 +442,51 @@ onMounted(() => {
 
 <style scoped>
 .plans-section {
-  padding-top: clamp(56px, 6vw, 88px);
-  padding-bottom: var(--section-space);
   overflow-x: clip;
 }
 
-/* Cabeçalho Editorial */
 .plans-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-4);
-  margin-bottom: clamp(36px, 4.5vw, 56px);
+  gap: var(--space-5);
+  margin-bottom: clamp(40px, 5vw, 60px);
 }
 
 .plans-header__title {
-  max-width: 18ch;
-}
-
-/* Toggle Pílula Tonal (Zero borda cinza) */
-.plans-segment {
-  margin-top: var(--space-1);
-  display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.3125rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  max-width: 100%;
-}
-
-.plans-segment__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.5rem 1.375rem;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  transition:
-    background-color var(--duration-normal) var(--ease-studio),
-    color var(--duration-normal) var(--ease-studio),
-    box-shadow var(--duration-normal) var(--ease-studio);
-}
-
-.plans-segment__btn:hover:not(.plans-segment__btn--active) {
-  color: var(--brand-navy);
-}
-
-.plans-segment__btn--active {
-  background-color: var(--brand-navy);
-  color: var(--text-inverse);
-  box-shadow: 0 6px 18px rgba(4, 25, 132, 0.18);
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  max-width: 22ch;
 }
 
 .plans-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-.plans-mobile-pills {
+.plans-mobile-switch {
   display: none;
 }
 
-/* Grade de 3 Cards Compactos (~460–500px) */
+/* 3 Colunas Arquiteturais Limpas (Zero Card-in-Card, Zero Bordas Cinzas) */
 .plans-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(20px, 2.4vw, 28px);
   align-items: stretch;
-  padding-top: 16px; /* respiro para o badge pop-out superior */
 }
 
-.plan-card {
+.plan-column {
   position: relative;
   min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: 1.125rem;
-  border-radius: 32px;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
   border: 0;
   background-color: var(--surface-secondary);
   transition:
@@ -551,167 +494,172 @@ onMounted(() => {
     box-shadow var(--duration-normal) var(--ease-studio);
 }
 
-/* Protagonismo Autoral no 600 Mega (#041984 + Ilha Branca + Pop-out Badge) */
-.plan-card--featured {
-  background: linear-gradient(165deg, #041984 0%, #020F53 100%);
+/* Destaque por Color-Blocking Profundo (#041984) */
+.plan-column--featured {
+  background-color: var(--brand-navy);
   color: var(--text-inverse);
-  box-shadow: 0 22px 52px rgba(2, 15, 83, 0.18);
+  box-shadow: var(--shadow-lg);
 }
 
-.plan-card__popbadge {
+.plan-column__arc {
   position: absolute;
-  top: -14px;
-  left: 26px;
-  z-index: 3;
-  box-shadow: 0 8px 20px rgba(21, 132, 232, 0.34);
-}
-
-/* Ilha Branca de Velocidade (Estilo 3D Telecom) */
-.plan-island {
-  position: relative;
-  overflow: hidden;
-  padding: 1.25rem 1.375rem;
-  border-radius: 22px;
-  background-color: var(--surface-primary);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.375rem;
-}
-
-.plan-island__smile {
-  position: absolute;
-  right: -14px;
-  top: 10px;
-  width: 104px;
+  top: 18px;
+  right: -18px;
+  width: 124px;
   height: auto;
-  opacity: 0.16;
+  opacity: 0.22;
+  filter: brightness(2.1);
   pointer-events: none;
 }
 
-.plan-island__kicker {
+.plan-column__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.plan-column--featured .plan-column__head {
+  border-bottom-color: var(--hairline-inverse);
+}
+
+/* Hierarquia tipográfica pura (Zero cápsula ou badge decorativo) */
+.plan-column__meta {
   font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-sm);
   color: var(--text-muted);
 }
 
-.plan-card--featured .plan-island__kicker {
-  color: var(--brand-blue);
+.plan-column--featured .plan-column__meta {
+  color: #8DC9FF;
 }
 
-.plan-island__speed {
-  margin-top: 0.125rem;
+/* H3 diferenciado por família/peso/cor mantendo --text-body (16px) */
+.plan-column__name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--brand-navy);
 }
 
-.plan-island__bandwidth {
-  font-size: var(--text-xs);
-  font-weight: 600;
+.plan-column--featured .plan-column__name {
+  color: var(--text-inverse);
+}
+
+.plan-column__speed {
+  margin-top: var(--space-2);
+}
+
+.plan-column--featured .plan-column__speed {
+  color: var(--text-inverse);
+}
+
+.plan-column--featured .plan-column__speed .speed-display__unit {
+  color: #8DC9FF;
+}
+
+.plan-column__bandwidth {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-/* 4 Benefícios Curtos Sem Caixinhas */
-.plan-features {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding-inline: 0.5rem;
+.plan-column--featured .plan-column__bandwidth {
+  color: var(--text-inverse-muted);
 }
 
-.plan-features__item {
+/* Lista de Benefícios em Escala Única --text-body (16px) */
+.plan-column__features {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.plan-column--featured .plan-column__features {
+  border-bottom-color: var(--hairline-inverse);
+}
+
+.plan-column__feature {
+  display: flex;
+  align-items: flex-start;
   gap: 0.625rem;
-  font-size: 0.9375rem;
-  line-height: 1.35;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--text-primary);
 }
 
-.plan-card--featured .plan-features__item {
-  color: rgba(255, 255, 255, 0.92);
+.plan-column--featured .plan-column__feature {
+  color: var(--text-inverse);
 }
 
-.plan-features__item--muted {
+.plan-column__feature--muted {
   color: var(--text-disabled);
 }
 
-.plan-features__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
+.plan-column__check {
+  margin-top: 0.25rem;
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-tint);
   color: var(--brand-blue);
 }
 
-.plan-card--featured .plan-features__icon {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: var(--brand-blue-soft);
+.plan-column--featured .plan-column__check {
+  color: #8DC9FF;
 }
 
-/* Rodapé: Preço Decomposto + Pill CTA */
-.plan-footer {
+.plan-column__minus {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  color: var(--text-disabled);
+}
+
+/* Rodapé Alinhado na Base */
+.plan-column__foot {
+  position: relative;
+  z-index: 1;
   margin-top: auto;
-  padding: 0.25rem 0.5rem 0.25rem;
+  padding-top: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.plan-b2b-price {
+.plan-column__b2b-price {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-body);
   font-weight: 700;
+  line-height: var(--leading-body);
   color: var(--brand-navy);
-  line-height: 1.2;
 }
 
-.plan-b2b-price--inverse {
+.plan-column__b2b-price--inverse {
   color: var(--text-inverse);
 }
 
-/* Mobile (< 860px): Pílulas Tonalizadas + Carrossel Scroll-Snap sem cortes */
 @media (max-width: 859px) {
-  .plans-segment {
-    width: 100%;
-    max-width: 380px;
-  }
-
-  .plans-segment__btn {
-    padding-inline: 0.875rem;
-    font-size: var(--text-xs);
-  }
-
-  .plans-mobile-pills {
+  .plans-mobile-switch {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
     width: 100%;
   }
 
-  .plans-mobile-pills__btn {
-    min-height: 46px;
-    padding: 0.5rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--surface-secondary);
-    font-family: var(--font-display);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--text-secondary);
-    transition:
-      background-color var(--duration-fast) var(--ease-studio),
-      color var(--duration-fast) var(--ease-studio);
-  }
-
-  .plans-mobile-pills__btn--active {
-    background-color: var(--brand-navy);
-    color: var(--text-inverse);
+  .plans-mobile-switch__option {
+    padding-inline: 0.5rem;
+    text-align: center;
   }
 
   .plans-grid {
@@ -721,8 +669,7 @@ onMounted(() => {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: var(--space-4);
-    padding-top: 18px;
-    padding-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
     width: 100%;
     max-width: 100%;
   }
@@ -731,10 +678,34 @@ onMounted(() => {
     display: none;
   }
 
-  .plan-card {
-    flex: 0 0 86%;
-    max-width: 332px;
+  .plan-column {
+    flex: 0 0 88%;
+    max-width: 340px;
     scroll-snap-align: center;
+    padding: var(--space-6);
   }
+}
+
+.plans-footnote {
+  margin: var(--space-6) auto 0;
+  max-width: 68ch;
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.plans-help {
+  margin: var(--space-3) auto 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.plans-help a {
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 </style>

@@ -1,36 +1,34 @@
 /* ==========================================================================
-   TOAÍ TELECOM — DESIGN SYSTEM TOKENS v2 (Padrão Estúdio Autoral)
-   DNA: Rubik (Squircle/Sorriso Toaí) + Instrument Sans | Grid 1320px | Zero Caixinhas
+   TOAÍ TELECOM: DESIGN SYSTEM TOKENS v3 (Gemini Frontend Design)
+   2 fontes (Rubik + Instrument Sans, tabular-nums)
+   3 tamanhos estritos abaixo da Hero (--text-heading, --text-body, --text-sm)
    ========================================================================== */
 
 :root {
   /* ------------------------------------------------------------------------
-     1. SUPERFÍCIES CLARAS & CONTRASTE TONAL PURO (75% do layout)
-     Cards flutuam por contraste de superfície (#F3F6FC <-> #FFFFFF), sem borda 1px!
+     1. SUPERFÍCIES CLARAS E CONTRASTE TONAL (75% do layout)
      ------------------------------------------------------------------------ */
   --surface-primary: #FFFFFF;
   --surface-secondary: #F3F6FC;
   --surface-tint: #E8F2FF;
-  --surface-warm: #FFF6F0;
   --surface-subtle: #F8FAFD;
   --surface-overlay: rgba(2, 15, 83, 0.62);
 
   /* ------------------------------------------------------------------------
-     2. AUTORIDADE INSTITUCIONAL TOAÍ (20% — marca, arcos, contraste profundo)
+     2. CORES INSTITUCIONAIS TOAÍ (20%)
      ------------------------------------------------------------------------ */
   --brand-navy: #041984;
   --brand-navy-hover: #092B9E;
   --brand-navy-deep: #020F53;
   --brand-blue: #1584E8;
   --brand-blue-hover: #1170C8;
-  --brand-blue-soft: #8DC9FF;
+  --brand-blue-soft: #9ED0FF;
   --brand-blue-alpha-08: rgba(21, 132, 232, 0.08);
   --brand-blue-alpha-16: rgba(21, 132, 232, 0.16);
   --brand-navy-alpha-06: rgba(4, 25, 132, 0.06);
 
   /* ------------------------------------------------------------------------
-     3. CONVERSÃO EXCLUSIVA (5% — MÁXIMO 1 BOTÃO LARANJA POR DOBRA!)
-     PROIBIDO usar --cta-orange em cards estáticos ou múltiplos botões juntos.
+     3. CONVERSÃO EXCLUSIVA (5%, no máximo 1 CTA primário por seção)
      ------------------------------------------------------------------------ */
   --cta-orange: #ED6306;
   --cta-orange-hover: #D95800;
@@ -38,22 +36,22 @@
   --cta-orange-ring: rgba(237, 99, 6, 0.28);
 
   /* ------------------------------------------------------------------------
-     4. TEXTOS, HAIRLINES DISCRETAS E SEMÂNTICOS SÓBRIOS
+     4. TEXTOS (WCAG AA >= 4.5:1), HAIRLINES E STATUS INTERATIVO
      ------------------------------------------------------------------------ */
   --text-primary: #0B132B;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-secondary: #3E4C63;
+  --text-muted: #52627A;
   --text-disabled: #94A3B8;
   --text-inverse: #FFFFFF;
-  --text-inverse-muted: rgba(255, 255, 255, 0.80);
-  --text-inverse-subtle: rgba(255, 255, 255, 0.62);
+  --text-inverse-muted: rgba(255, 255, 255, 0.82);
+  --text-inverse-subtle: rgba(255, 255, 255, 0.68);
 
-  --hairline: rgba(15, 23, 42, 0.08);
-  --hairline-inverse: rgba(255, 255, 255, 0.14);
-  --border-subtle: #E6ECF5;
+  --hairline: rgba(11, 19, 43, 0.10);
+  --hairline-inverse: rgba(255, 255, 255, 0.16);
+  --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
   --border-focus: #1584E8;
-  --border-inverse: rgba(255, 255, 255, 0.16);
+  --border-inverse: rgba(255, 255, 255, 0.18);
 
   --status-success: #15803D;
   --status-success-bg: #ECFDF5;
@@ -67,7 +65,7 @@
   --status-error-bg: #FEF2F2;
   --status-error-border: #FECACA;
 
-  --status-info: #1584E8;
+  --status-info: #041984;
   --status-info-bg: #E8F2FF;
   --status-info-border: #BFDBFE;
 
@@ -75,58 +73,68 @@
   --channel-whatsapp-hover: #0E7266;
 
   /* ------------------------------------------------------------------------
-     5. TIPOGRAFIA AUTORAL TOAÍ (Rubik + Instrument Sans | Piso estrito: 12px)
-     Rubik dialoga com o squircle e o 'a' de 2 andares da logo 'toaí'.
-     Permite contraste editorial 400 Regular + 700/800 Bold na mesma manchete!
+     5. DISCIPLINA TIPOGRÁFICA ESTRITA (SKILL.md §1 & §5)
+     Máx. 2 famílias, tabular-nums nativo, zero fonte monospace extra.
+     Abaixo da Hero: EXATAMENTE 3 tamanhos (--text-heading, --text-body, --text-sm).
      ------------------------------------------------------------------------ */
   --font-display: 'Rubik', 'Instrument Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
 
-  --text-xs: 0.75rem;      /* 12px — piso mínimo absoluto */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1rem;       /* 16px — corpo e inputs (evita zoom iOS) */
-  --text-lg: 1.125rem;     /* 18px */
-  --text-xl: 1.25rem;      /* 20px */
-  --text-2xl: 1.5rem;      /* 24px */
-  --text-3xl: clamp(1.75rem, 2.5vw, 2.25rem);
-  --text-h2: clamp(2rem, 3.6vw, 3.25rem);       /* 32px -> 52px escala de estúdio */
-  --text-h1: clamp(2.35rem, 4.6vw, 4.05rem);    /* 37.6px -> 64.8px impacto publicitário */
+  /* Token isento exclusivo para o H1 arquitetural da 1ª dobra */
+  --text-hero: clamp(3.25rem, 8.2vw, 7.25rem);
 
-  --leading-h1: 1.05;
-  --leading-h2: 1.10;
-  --leading-tight: 1.22;
-  --leading-normal: 1.5;
-  --leading-relaxed: 1.6;
+  /* OS 3 ÚNICOS TAMANHOS DO CORPO DA PÁGINA ABAIXO DA HERO */
+  --text-heading: clamp(2rem, 3.6vw, 3.25rem); /* H2 e valores/velocidades protagonistas */
+  --text-body: 1rem;                           /* 16px: parágrafos, listas, H3, botões, inputs */
+  --text-sm: 0.875rem;                         /* 14px: metadados, unidades R$ e /mês, rodapé */
 
-  --tracking-h1: -0.025em;
-  --tracking-h2: -0.02em;
+  /* Aliases compatíveis mapeados estritamente nos 3 degraus (zero tamanhos intermediários!) */
+  --text-h1: var(--text-hero);
+  --text-h2: var(--text-heading);
+  --text-3xl: var(--text-heading);
+  --text-2xl: var(--text-heading);
+  --text-xl: var(--text-body);
+  --text-lg: var(--text-body);
+  --text-base: var(--text-body);
+  --text-xs: var(--text-sm);
+
+  --leading-hero: 0.94;
+  --leading-h1: 0.94;
+  --leading-heading: 1.08;
+  --leading-h2: 1.08;
+  --leading-tight: 1.25;
+  --leading-body: 1.55;
+  --leading-normal: 1.55;
+  --leading-sm: 1.45;
+
+  --tracking-hero: -0.04em;
+  --tracking-h1: -0.04em;
+  --tracking-heading: -0.03em;
+  --tracking-h2: -0.03em;
   --tracking-tight: -0.015em;
-  --tracking-eyebrow: 0.08em;
 
-  /* Protagonismo numérico (Velocidade e Preço Decomposto em Rubik) */
-  --speed-number-size: clamp(2.25rem, 3.4vw, 2.875rem);
-  --speed-unit-size: 1.125rem;
-  --price-currency-size: 0.875rem;
-  --price-amount-size: clamp(2.125rem, 3vw, 2.625rem);
-  --price-cents-size: 1.125rem;
-  --price-period-size: 0.875rem;
+  /* Números de velocidade e preço mapeados estritamente nos 3 degraus */
+  --speed-number-size: var(--text-heading);
+  --speed-unit-size: var(--text-body);
+  --price-currency-size: var(--text-sm);
+  --price-amount-size: var(--text-heading);
+  --price-cents-size: var(--text-body);
+  --price-period-size: var(--text-sm);
 
   /* ------------------------------------------------------------------------
-     6. FORMAS PROPRIETÁRIAS DA MARCA ("BRAND SHAPES" — SQUIRCLE & SORRISO)
+     6. GEOMETRIA E PROPORÇÃO ARQUITETURAL
      ------------------------------------------------------------------------ */
   --radius-sm: 12px;
-  --radius-md: 16px;                           /* inputs/controles de formulário */
-  --radius-lg: 28px;                           /* cards tonais sem borda */
-  --radius-xl: 36px;                           /* modais e painéis amplos */
-  --radius-banner: clamp(28px, 3.8vw, 48px);   /* Hero/banner emoldurado estilo 3D Telecom */
-  --radius-asymmetric: 48px 16px 48px 16px;    /* Curva diagonal assinatura Toaí */
-  --radius-smile-card: 24px 24px 24px 64px;    /* Canto escultural sorriso */
-  --radius-arch-top: 48px 48px 0 0;            /* Abertura de seção imersiva (Total Plast) */
-  --radius-arch-bottom: 0 0 48px 48px;         /* Faixa pendente / base escultural */
-  --radius-pill: 9999px;                       /* Botões e pílulas generosas */
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-banner: clamp(28px, 3.8vw, 48px);
+  --radius-arch-top: 48px 48px 0 0;
+  --radius-arch-bottom: 0 0 48px 48px;
+  --radius-pill: 9999px;
 
   /* ------------------------------------------------------------------------
-     7. SOMBRAS DIFUSAS DE ESTÚDIO (quase invisíveis; contraste vem do fundo)
+     7. SOMBRAS SUTIS
      ------------------------------------------------------------------------ */
   --shadow-xs: 0 4px 14px rgba(4, 25, 132, 0.04);
   --shadow-sm: 0 10px 30px rgba(4, 25, 132, 0.05);
@@ -135,30 +143,30 @@
   --shadow-modal: 0 28px 72px rgba(2, 15, 83, 0.24);
 
   /* ------------------------------------------------------------------------
-     8. GRID AMPLO (1320px), RESPIRO DE REVISTA (80–120px) & TRANSIÇÕES
+     8. GRID AMPLO, ESPAÇAMENTO E MOVIMENTO CALIBRADO (160ms–240ms)
      ------------------------------------------------------------------------ */
   --container-max: 1320px;
   --container-gutter: clamp(16px, 4vw, 36px);
-  --header-height: 88px;
+  --header-height: 84px;
   --section-space: clamp(80px, 8.5vw, 120px);
 
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-8: 2rem;     /* 32px */
-  --space-10: 2.5rem;  /* 40px */
-  --space-12: 3rem;    /* 48px */
-  --space-16: 4rem;    /* 64px */
-  --space-20: 5rem;    /* 80px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-modal: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 200ms;
-  --duration-normal: 250ms;
+  --duration-fast: 160ms;
+  --duration-normal: 220ms;
 
   --z-header: 40;
   --z-fab: 45;

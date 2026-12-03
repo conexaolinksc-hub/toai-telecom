@@ -1,17 +1,17 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  MapPin,
-  SearchCheck,
-} from 'lucide-vue-next'
-import { ORIGIN_STORY, RESIDENTIAL_PLANS, formatCep } from '../data/siteData.js'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowRight, MapPin, MessageCircle, UserRound } from 'lucide-vue-next'
+import { CHANNELS, buildWhatsAppUrl, formatCep } from '../data/siteData.js'
 
 const props = defineProps({
   featuredPlan: {
     type: Object,
-    default: () => RESIDENTIAL_PLANS[2],
+    default: () => ({
+      id: '600',
+      speedNumber: '600',
+      speedUnit: 'Mega',
+      priceFormatted: 'R$ 99,90',
+    }),
   },
   initialCep: {
     type: String,
@@ -21,316 +21,231 @@ const props = defineProps({
 
 const emit = defineEmits(['open-assistant'])
 
-const activePlan = computed(() => props.featuredPlan || RESIDENTIAL_PLANS[2])
-const founders = computed(() => ORIGIN_STORY.founders || [])
-
+const SLIDE_COUNT = 2
 const cepInput = ref(formatCep(props.initialCep || ''))
 const activeSlide = ref(0)
 const isPaused = ref(false)
-let autoplayTimer = null
+let slideTimer = null
 
-const slides = [
-  { id: 'campanha-600', number: '01', label: 'Campanha Fibra 600 Mega' },
-  { id: 'sinergia-04-01', number: '02', label: 'Sinergia 04 para 01' },
-]
+const salesWhatsappHref = buildWhatsAppUrl(
+  'Olá! Vim pelo site da Toaí e quero falar com um vendedor sobre os planos de internet.'
+)
+const subscriberHref =
+  CHANNELS.subscriberPortalUrl ||
+  buildWhatsAppUrl('Olá! Quero acessar a 2ª via ou o atendimento do assinante Toaí.')
+const supportWhatsappHref = buildWhatsAppUrl(
+  'Olá! Sou cliente e preciso de suporte com a minha internet.'
+)
 
 watch(
   () => props.initialCep,
-  (val) => {
-    if (typeof val === 'string') {
-      const formatted = formatCep(val)
-      if (formatted !== cepInput.value) {
-        cepInput.value = formatted
-      }
+  (nextCep) => {
+    const formatted = formatCep(nextCep || '')
+    if (formatted !== cepInput.value) {
+      cepInput.value = formatted
     }
   }
 )
 
-function goToSlide(index) {
-  activeSlide.value = index
-  restartAutoplay()
-}
-
-function startAutoplay() {
-  stopAutoplay()
-  if (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return
-  }
-  autoplayTimer = window.setInterval(() => {
-    if (!isPaused.value) {
-      activeSlide.value = (activeSlide.value + 1) % slides.length
-    }
-  }, 6800)
-}
-
-function stopAutoplay() {
-  if (autoplayTimer) {
-    window.clearInterval(autoplayTimer)
-    autoplayTimer = null
-  }
-}
-
-function restartAutoplay() {
-  startAutoplay()
-}
-
 function handleCepInput(event) {
   const formatted = formatCep(event.target.value)
   cepInput.value = formatted
-  if (event.target.value !== formatted) {
-    event.target.value = formatted
-  }
+  event.target.value = formatted
 }
 
 function handleConsultCoverage() {
-  const formattedCep = formatCep(cepInput.value)
-  cepInput.value = formattedCep
   emit('open-assistant', {
-    cep: formattedCep,
-    planId: activePlan.value?.id || '600',
+    cep: cepInput.value,
+    planId: String(props.featuredPlan?.id || '600'),
   })
 }
 
-function handleSubscribeFeatured() {
-  emit('open-assistant', {
-    cep: formatCep(cepInput.value),
-    planId: activePlan.value?.id || '600',
-  })
+function selectSlide(index) {
+  activeSlide.value = index
 }
 
-function handleResumeProtocol() {
-  emit('open-assistant', {
-    resumeMode: true,
-  })
+function startCarousel() {
+  if (typeof window === 'undefined') return
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (reduced) return
+  stopCarousel()
+  slideTimer = window.setInterval(() => {
+    if (!isPaused.value) {
+      activeSlide.value = (activeSlide.value + 1) % SLIDE_COUNT
+    }
+  }, 7000)
+}
+
+function stopCarousel() {
+  if (slideTimer !== null) {
+    window.clearInterval(slideTimer)
+    slideTimer = null
+  }
 }
 
 onMounted(() => {
-  startAutoplay()
+  startCarousel()
 })
 
 onBeforeUnmount(() => {
-  stopAutoplay()
+  stopCarousel()
 })
 </script>
 
 <template>
   <section id="inicio" class="hero-stage">
     <div class="container">
-      <!-- Banner Principal Emoldurado sobre Palco Branco -->
       <div
         class="hero-banner"
-        role="region"
-        aria-roledescription="carrossel"
-        aria-label="Destaques Toaí Telecom"
         @mouseenter="isPaused = true"
         @mouseleave="isPaused = false"
         @focusin="isPaused = true"
         @focusout="isPaused = false"
       >
-        <div class="hero-slides">
-          <!-- SLIDE 01: Campanha Fibra 600 Mega + Embaixadora 4K sobre Arcos Toaí -->
-          <article
-            class="hero-slide hero-slide--campaign"
-            :class="{ 'hero-slide--active': activeSlide === 0 }"
-            :aria-hidden="activeSlide === 0 ? 'false' : 'true'"
+        <div class="hero-banner__atmosphere" aria-hidden="true">
+          <span class="hero-banner__glow"></span>
+          <img
+            src="/brand/smile-arc.svg"
+            alt=""
+            width="170"
+            height="70"
+            class="hero-banner__arc hero-banner__arc--outer"
+          />
+          <img
+            src="/brand/smile-arc.svg"
+            alt=""
+            width="170"
+            height="70"
+            class="hero-banner__arc hero-banner__arc--inner"
+          />
+        </div>
+
+        <!-- Os dois slides ocupam a mesma célula do grid: o banner nunca muda de tamanho -->
+        <div class="hero-banner__slides">
+          <!-- Slide 1: Planos residenciais -->
+          <div
+            class="hero-slide"
+            :class="{ 'is-active': activeSlide === 0 }"
+            :aria-hidden="activeSlide !== 0"
+            :inert="activeSlide !== 0 || undefined"
           >
             <div class="hero-slide__copy">
-              <span class="hero-pill">100% FIBRA ÓPTICA</span>
-
-              <h1 class="heading-editorial hero-slide__title">
-                Fibra ultrarrápida para a
-                <strong class="hero-keyword">
-                  casa inteira.
-                  <svg
-                    viewBox="0 0 240 18"
-                    fill="none"
-                    aria-hidden="true"
-                    class="hero-keyword__smile"
-                  >
-                    <path
-                      d="M6 5C68 15 172 15 234 5"
-                      stroke="#5EB5FF"
-                      stroke-width="4.5"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                </strong>
+              <h1 class="hero-slide__title">
+                Internet que chega forte até o quarto dos fundos.
               </h1>
-
               <p class="hero-slide__lead">
-                Estabilidade todo dia, Wi-Fi incluso e suporte humano local.
-              </p>
-
-              <button
-                type="button"
-                class="hero-offer-capsule"
-                :tabindex="activeSlide === 0 ? 0 : -1"
-                @click="handleSubscribeFeatured"
-              >
-                <span class="hero-offer-capsule__speed">
-                  ATÉ {{ activePlan.speedNumber }} {{ activePlan.speedUnit?.toUpperCase() || 'MEGA' }}
-                </span>
-                <span class="hero-offer-capsule__sep" aria-hidden="true">·</span>
-                <span class="hero-offer-capsule__price">
-                  {{ activePlan.priceFormatted || 'R$ 99,90' }}{{ activePlan.pricePeriod || '/mês' }}
-                </span>
-                <span class="hero-offer-capsule__icon" aria-hidden="true">
-                  <ArrowUpRight :size="16" :stroke-width="2.2" />
-                </span>
-              </button>
-            </div>
-
-            <!-- Composição Escultural: Arcos do Sorriso Toaí + Embaixadora 4K em Alfa -->
-            <div class="hero-slide__artwork">
-              <div class="hero-arcs" aria-hidden="true">
-                <span class="hero-arcs__glow"></span>
-                <img
-                  src="/brand/smile-arc.svg"
-                  alt=""
-                  width="160"
-                  height="58"
-                  class="hero-arcs__svg hero-arcs__svg--outer"
-                />
-                <img
-                  src="/brand/smile-arc.svg"
-                  alt=""
-                  width="160"
-                  height="58"
-                  class="hero-arcs__svg hero-arcs__svg--mid"
-                />
-                <img
-                  src="/brand/smile-arc.svg"
-                  alt=""
-                  width="160"
-                  height="58"
-                  class="hero-arcs__svg hero-arcs__svg--inner"
-                />
-              </div>
-
-              <img
-                src="/images/embaixadora-hero.webp"
-                alt="Embaixadora Toaí Telecom"
-                width="808"
-                height="1260"
-                fetchpriority="high"
-                decoding="async"
-                class="hero-ambassador"
-              />
-            </div>
-          </article>
-
-          <!-- SLIDE 02: Sinergia 04 -> 01 (União das 4 Operadoras Capixabas) -->
-          <article
-            class="hero-slide hero-slide--synergy"
-            :class="{ 'hero-slide--active': activeSlide === 1 }"
-            :aria-hidden="activeSlide === 1 ? 'false' : 'true'"
-          >
-            <div class="hero-slide__copy">
-              <span class="hero-pill">SINERGIA: 04 → 01</span>
-
-              <h2 class="heading-editorial hero-slide__title">
-                Quatro histórias locais.
-                <strong class="hero-keyword">
-                  Uma só rede fibra.
-                  <svg
-                    viewBox="0 0 240 18"
-                    fill="none"
-                    aria-hidden="true"
-                    class="hero-keyword__smile"
-                  >
-                    <path
-                      d="M6 5C68 15 172 15 234 5"
-                      stroke="#5EB5FF"
-                      stroke-width="4.5"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                </strong>
-              </h2>
-
-              <p class="hero-slide__lead">
-                NV7, Conect Mais, Conexão Link e WVN Fibra unidas na Toaí.
+                Wi-Fi incluso, instalação grátis e planos de 100 a 600 Mega a partir de R$ 79,90/mês.
               </p>
 
               <div class="hero-slide__actions">
+                <a href="#planos" class="btn btn--inverse">
+                  <span>Ver planos</span>
+                  <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+                </a>
                 <a
-                  href="#solucoes"
-                  class="btn btn--inverse"
-                  :tabindex="activeSlide === 1 ? 0 : -1"
+                  :href="salesWhatsappHref"
+                  class="hero-slide__text-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <span>Conhecer a união</span>
-                  <ArrowUpRight :size="18" :stroke-width="2" class="btn__arrow-diag" aria-hidden="true" />
+                  <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
+                  <span>Falar com um vendedor</span>
                 </a>
               </div>
             </div>
 
-            <!-- Grafismo Monumental Símbolo Sorriso + 4 Logos Oficiais -->
-            <div class="hero-synergy-art">
+            <div class="hero-slide__media">
               <img
-                src="/brand/symbol-smile-white.svg"
-                alt=""
-                width="205"
-                height="230"
-                aria-hidden="true"
-                class="hero-synergy-art__watermark"
+                src="/images/embaixadora-hero.webp"
+                alt="Cliente Toaí sorrindo"
+                width="808"
+                height="1260"
+                fetchpriority="high"
+                decoding="async"
+                class="hero-slide__ambassador"
               />
+            </div>
+          </div>
 
-              <div class="hero-synergy-art__panel">
-                <div class="hero-synergy-art__code">
-                  <span class="hero-synergy-art__num">04</span>
-                  <ArrowRight :size="24" :stroke-width="2.2" aria-hidden="true" />
-                  <span class="hero-synergy-art__num hero-synergy-art__num--accent">01</span>
-                </div>
+          <!-- Slide 2: Clientes das marcas antigas (2ª via e suporte) -->
+          <div
+            class="hero-slide"
+            :class="{ 'is-active': activeSlide === 1 }"
+            :aria-hidden="activeSlide !== 1"
+            :inert="activeSlide !== 1 || undefined"
+          >
+            <div class="hero-slide__copy">
+              <h2 class="hero-slide__title">
+                Era cliente NV7, Conect Mais, Conexão Link ou WVN? Agora é aqui.
+              </h2>
+              <p class="hero-slide__lead">
+                Sua internet continua igual. A 2ª via, o Pix e o suporte agora ficam todos na Toaí.
+              </p>
 
-                <div class="hero-synergy-art__founders">
-                  <div
-                    v-for="founder in founders"
-                    :key="founder.id"
-                    class="hero-synergy-pill"
-                  >
-                    <img
-                      :src="founder.logo"
-                      :alt="founder.name"
-                      loading="eager"
-                      decoding="async"
-                    />
-                  </div>
-                </div>
+              <div class="hero-slide__actions">
+                <a
+                  :href="subscriberHref"
+                  class="btn btn--inverse"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <UserRound :size="18" :stroke-width="2" aria-hidden="true" />
+                  <span>Área do cliente · 2ª via</span>
+                </a>
+                <a
+                  :href="supportWhatsappHref"
+                  class="hero-slide__text-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
+                  <span>Suporte no WhatsApp</span>
+                </a>
               </div>
             </div>
-          </article>
+
+            <div class="hero-slide__media">
+              <img
+                src="/images/embaixadora-b2b.webp"
+                alt="Atendente Toaí"
+                width="778"
+                height="1260"
+                loading="lazy"
+                decoding="async"
+                class="hero-slide__ambassador"
+              />
+            </div>
+          </div>
         </div>
 
-        <!-- Controles discretos 01 / 02 -->
-        <div class="hero-controls" role="tablist" aria-label="Selecionar destaque">
+        <div class="hero-banner__dots" role="tablist" aria-label="Destaques do banner">
           <button
-            v-for="(slide, index) in slides"
-            :key="slide.id"
             type="button"
             role="tab"
-            :aria-selected="activeSlide === index ? 'true' : 'false'"
-            :aria-label="`Slide ${slide.number}: ${slide.label}`"
-            class="hero-controls__btn"
-            :class="{ 'hero-controls__btn--active': activeSlide === index }"
-            @click="goToSlide(index)"
-          >
-            <span class="hero-controls__num">{{ slide.number }}</span>
-            <span class="hero-controls__bar" aria-hidden="true"></span>
-          </button>
+            :aria-selected="activeSlide === 0"
+            aria-label="Destaque 1: Planos residenciais"
+            class="hero-banner__dot"
+            :class="{ 'is-active': activeSlide === 0 }"
+            @click="selectSlide(0)"
+          ></button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeSlide === 1"
+            aria-label="Destaque 2: Para quem já é cliente"
+            class="hero-banner__dot"
+            :class="{ 'is-active': activeSlide === 1 }"
+            @click="selectSlide(1)"
+          ></button>
         </div>
       </div>
 
-      <!-- Barra Flutuante de Cobertura CEP (Ponte entre Banner e Planos — único CTA laranja da dobra) -->
-      <div class="hero-cep-bridge">
-        <form class="hero-cep-form" novalidate @submit.prevent="handleConsultCoverage">
-          <div class="hero-cep-form__field">
-            <label for="hero-cep-input" class="sr-only">
-              Digite seu CEP para consultar cobertura
-            </label>
-            <span class="hero-cep-form__pin" aria-hidden="true">
+      <!-- Ponte Flutuante de CEP + alternativa pelo WhatsApp -->
+      <div class="hero-bridge">
+        <form class="hero__cep-bar" novalidate @submit.prevent="handleConsultCoverage">
+          <div class="hero__cep-field">
+            <label for="hero-cep-input" class="sr-only">Seu CEP</label>
+            <span class="hero__cep-pin" aria-hidden="true">
               <MapPin :size="20" :stroke-width="2" />
             </span>
             <input
@@ -340,24 +255,24 @@ onBeforeUnmount(() => {
               inputmode="numeric"
               autocomplete="postal-code"
               maxlength="9"
-              placeholder="Digite seu CEP (00000-000)"
-              class="hero-cep-form__input"
+              placeholder="Seu CEP"
+              class="hero__cep-input"
               @input="handleCepInput"
             />
           </div>
 
-          <button type="submit" class="btn btn--cta hero-cep-form__submit">
-            <span>Consultar cobertura</span>
+          <button type="submit" class="btn btn--cta hero__cep-submit">
+            <span>Ver se chega aqui</span>
             <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
           </button>
         </form>
 
-        <div class="hero-resume-strip">
-          <button type="button" class="hero-resume-link" @click="handleResumeProtocol">
-            <SearchCheck :size="15" :stroke-width="2" aria-hidden="true" />
-            <span>Já iniciou um pedido? <strong>Retomar com protocolo</strong></span>
-          </button>
-        </div>
+        <p class="hero__alt">
+          Não sabe o CEP?
+          <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
+            Chame um vendedor no WhatsApp
+          </a>
+        </p>
       </div>
     </div>
   </section>
@@ -365,615 +280,373 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-stage {
-  position: relative;
   background-color: var(--surface-primary);
-  padding-top: clamp(8px, 1.4vw, 18px);
-  padding-bottom: clamp(16px, 2.5vw, 32px);
+  padding: clamp(6px, 1vw, 12px) 0 clamp(24px, 3vw, 36px);
 }
 
-/* Moldura Monumental do Banner */
+/* Banner com altura FIXA no desktop (não varia entre slides) */
 .hero-banner {
   position: relative;
-  width: 100%;
-  border-radius: var(--radius-banner);
   overflow: hidden;
-  background-color: #03146B;
-  box-shadow: 0 24px 60px rgba(2, 15, 83, 0.14);
+  border-radius: var(--radius-banner);
+  height: 520px;
+  background:
+    radial-gradient(
+      circle at 74% 52%,
+      rgba(158, 208, 255, 0.36) 0%,
+      rgba(21, 132, 232, 0.24) 36%,
+      rgba(4, 25, 132, 0) 68%
+    ),
+    linear-gradient(122deg, #020F53 0%, #041984 46%, #1584E8 100%);
+  color: var(--text-inverse);
 }
 
-.hero-slides {
+.hero-banner__atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-banner__glow {
+  position: absolute;
+  right: 8%;
+  top: 50%;
+  width: clamp(320px, 42vw, 560px);
+  height: clamp(320px, 42vw, 560px);
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(158, 208, 255, 0.14) 46%,
+    transparent 72%
+  );
+}
+
+.hero-banner__arc {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  filter: brightness(1.85);
+}
+
+.hero-banner__arc--outer {
+  right: -6%;
+  bottom: -24%;
+  width: clamp(380px, 44vw, 620px);
+  opacity: 0.22;
+  transform: rotate(-16deg);
+}
+
+.hero-banner__arc--inner {
+  right: 4%;
+  bottom: -14%;
+  width: clamp(280px, 32vw, 460px);
+  opacity: 0.28;
+  transform: rotate(-8deg);
+}
+
+.hero-banner__slides {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
 }
 
 .hero-slide {
   grid-area: 1 / 1;
-  position: relative;
-  min-height: clamp(490px, 55vh, 556px);
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  align-items: center;
-  padding: clamp(36px, 4.5vw, 60px) clamp(28px, 4.8vw, 68px) clamp(56px, 5.5vw, 72px);
-  color: var(--text-inverse);
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  align-items: end;
+  gap: clamp(20px, 3vw, 44px);
+  padding: clamp(36px, 4.5vw, 56px) clamp(28px, 4.5vw, 64px) 0;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-  z-index: 1;
   transition:
-    opacity 460ms var(--ease-studio),
-    visibility 460ms var(--ease-studio);
+    opacity 200ms var(--ease-studio),
+    visibility 0s linear 200ms;
 }
 
-.hero-slide--active {
+/* O slide novo só aparece depois que o anterior sumiu: sem textos sobrepostos */
+.hero-slide.is-active {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
-  z-index: 2;
+  transition:
+    opacity 280ms var(--ease-studio) 200ms,
+    visibility 0s linear 0s;
 }
 
-/* Fundos luminosos autorais (NADA de parede escura opaca) */
-.hero-slide--campaign {
-  background:
-    radial-gradient(
-      circle at 76% 45%,
-      rgba(182, 224, 255, 0.46) 0%,
-      rgba(21, 132, 232, 0.38) 32%,
-      rgba(7, 44, 166, 0) 66%
-    ),
-    linear-gradient(116deg, #03146B 0%, #072CA6 52%, #1584E8 100%);
-}
-
-.hero-slide--synergy {
-  background:
-    radial-gradient(
-      circle at 78% 48%,
-      rgba(141, 201, 255, 0.34) 0%,
-      rgba(21, 132, 232, 0.26) 36%,
-      transparent 68%
-    ),
-    linear-gradient(120deg, #020F53 0%, #041984 52%, #1068C8 100%);
-}
-
-/* Coluna Esquerda Editorial */
 .hero-slide__copy {
-  position: relative;
-  z-index: 3;
-  min-width: 0;
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
-  max-width: 590px;
-}
-
-.hero-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.4375rem 0.9375rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--text-inverse);
+  gap: var(--space-5);
+  max-width: 600px;
+  padding-bottom: clamp(48px, 5vw, 64px);
 }
 
 .hero-slide__title {
-  color: var(--text-inverse);
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.3vw, 3.85rem);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-}
-
-.hero-keyword {
-  position: relative;
-  display: inline-block;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   color: var(--text-inverse);
-  padding-bottom: 0.16em;
-}
-
-.hero-keyword__smile {
-  position: absolute;
-  left: 0;
-  bottom: -0.16em;
-  width: 100%;
-  height: 0.24em;
-  overflow: visible;
-  pointer-events: none;
 }
 
 .hero-slide__lead {
-  font-size: clamp(1rem, 1.35vw, 1.1875rem);
-  line-height: 1.48;
-  color: rgba(255, 255, 255, 0.86);
-  max-width: 44ch;
-  margin-top: var(--space-1);
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .hero-slide__actions {
-  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-1);
 }
 
-/* Cápsula compacta clicável ATÉ 600 MEGA · R$ 99,90/mês */
-.hero-offer-capsule {
-  margin-top: var(--space-2);
+.hero-slide__text-link {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  min-height: 50px;
-  padding: 0.4375rem 0.5rem 0.4375rem 1.125rem;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text-inverse);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--duration-fast) var(--ease-studio);
+}
+
+.hero-slide__text-link:hover {
+  text-decoration-color: var(--text-inverse);
+}
+
+.hero-slide__media {
+  align-self: end;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-slide__ambassador {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 470px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 36px rgba(2, 15, 83, 0.34));
+}
+
+.hero-banner__dots {
+  position: absolute;
+  left: clamp(28px, 4.5vw, 64px);
+  bottom: 44px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-banner__dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--text-inverse);
+  background-color: rgba(255, 255, 255, 0.36);
   transition:
-    background-color var(--duration-normal) var(--ease-studio),
-    transform var(--duration-normal) var(--ease-studio),
-    border-color var(--duration-normal) var(--ease-studio);
+    width var(--duration-fast) var(--ease-studio),
+    background-color var(--duration-fast) var(--ease-studio);
 }
 
-.hero-offer-capsule:hover {
-  background-color: rgba(255, 255, 255, 0.24);
-  border-color: rgba(255, 255, 255, 0.48);
-  transform: translateY(-2px);
+.hero-banner__dot.is-active {
+  width: 28px;
+  background-color: var(--surface-primary);
 }
 
-.hero-offer-capsule__speed {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--brand-blue-soft);
+/* Ponte Flutuante de CEP */
+.hero-bridge {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: -34px;
+  padding-inline: var(--space-4);
 }
 
-.hero-offer-capsule__sep {
-  color: rgba(255, 255, 255, 0.45);
+.hero__cep-bar {
+  width: 100%;
+  max-width: 740px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-primary);
+  box-shadow: 0 20px 44px rgba(2, 15, 83, 0.14);
+  border: 1px solid rgba(4, 25, 132, 0.08);
 }
 
-.hero-offer-capsule__price {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--text-inverse);
+.hero__cep-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: var(--space-4);
 }
 
-.hero-offer-capsule__icon {
+.hero__cep-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-primary);
-  color: var(--brand-navy);
-  transition: transform var(--duration-normal) var(--ease-studio);
-}
-
-.hero-offer-capsule:hover .hero-offer-capsule__icon {
-  transform: rotate(45deg);
-}
-
-/* Coluna Direita Slide 01: Arcos do Sorriso + Embaixadora Ancorada na Base */
-.hero-slide__artwork {
-  position: absolute;
-  top: 0;
-  right: clamp(16px, 4vw, 64px);
-  bottom: 0;
-  width: min(47%, 540px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.hero-arcs {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-arcs__glow {
-  position: absolute;
-  width: 420px;
-  height: 420px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(141, 201, 255, 0.2) 42%,
-    transparent 72%
-  );
-}
-
-.hero-arcs__svg {
-  position: absolute;
-  height: auto;
-  filter: brightness(2.2);
-}
-
-.hero-arcs__svg--outer {
-  width: 112%;
-  max-width: none;
-  bottom: 8%;
-  opacity: 0.18;
-  transform: rotate(-8deg);
-}
-
-.hero-arcs__svg--mid {
-  width: 88%;
-  max-width: none;
-  bottom: 18%;
-  opacity: 0.3;
-  transform: rotate(-6deg);
-}
-
-.hero-arcs__svg--inner {
-  width: 64%;
-  max-width: none;
-  bottom: 29%;
-  opacity: 0.45;
-  transform: rotate(-4deg);
-}
-
-.hero-ambassador {
-  position: relative;
-  z-index: 2;
-  height: clamp(430px, 51vh, 512px);
-  width: auto;
-  max-width: none;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 18px 36px rgba(2, 15, 83, 0.28));
-}
-
-/* Coluna Direita Slide 02: Sinergia 04 -> 01 */
-.hero-synergy-art {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-synergy-art__watermark {
-  position: absolute;
-  right: -12px;
-  top: -36px;
-  width: 300px;
-  height: auto;
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.hero-synergy-art__panel {
-  position: relative;
-  width: 100%;
-  max-width: 440px;
-  padding: var(--space-6);
-  border-radius: 32px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.hero-synergy-art__code {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--text-inverse);
-}
-
-.hero-synergy-art__code :deep(svg) {
-  color: var(--brand-blue-soft);
-}
-
-.hero-synergy-art__num--accent {
-  color: var(--brand-blue-soft);
-}
-
-.hero-synergy-art__founders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.hero-synergy-pill {
-  height: 68px;
-  padding: 12px 16px;
-  border-radius: 18px;
-  background-color: var(--surface-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-synergy-pill img {
-  max-height: 36px;
-  max-width: min(100%, 124px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-
-/* Controles discretos 01 / 02 */
-.hero-controls {
-  position: absolute;
-  left: clamp(28px, 4.8vw, 68px);
-  bottom: 48px;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.hero-controls__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0;
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.56);
-  transition: color var(--duration-fast) ease;
-}
-
-.hero-controls__btn:hover {
-  color: var(--text-inverse);
-}
-
-.hero-controls__btn--active {
-  color: var(--text-inverse);
-}
-
-.hero-controls__bar {
-  width: 22px;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.28);
-  transition:
-    width var(--duration-normal) var(--ease-studio),
-    background-color var(--duration-normal) var(--ease-studio);
-}
-
-.hero-controls__btn--active .hero-controls__bar {
-  width: 42px;
-  background-color: var(--brand-blue-soft);
-}
-
-/* Ponte Flutuante de Cobertura CEP (Método Nio — Único CTA Laranja da 1ª dobra) */
-.hero-cep-bridge {
-  position: relative;
-  z-index: 5;
-  max-width: 840px;
-  margin: -36px auto 0;
-  padding-inline: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.hero-cep-form {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-primary);
-  box-shadow: 0 20px 52px rgba(2, 15, 83, 0.14);
-}
-
-.hero-cep-form:focus-within {
-  box-shadow:
-    0 20px 52px rgba(2, 15, 83, 0.16),
-    0 0 0 3px var(--brand-blue-alpha-16);
-}
-
-.hero-cep-form__field {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.hero-cep-form__pin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: var(--radius-pill);
   background-color: var(--surface-tint);
   color: var(--brand-blue);
+  flex-shrink: 0;
 }
 
-.hero-cep-form__input {
+.hero__cep-input {
   width: 100%;
   min-width: 0;
   min-height: 48px;
   border: 0;
-  outline: none;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 1rem; /* 16px estrito sem auto-zoom iOS */
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: var(--text-body);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  outline: none;
 }
 
-.hero-cep-form__input::placeholder {
-  font-weight: 400;
+.hero__cep-input::placeholder {
   color: var(--text-muted);
 }
 
-.hero-cep-form__submit {
+.hero__cep-submit {
   flex-shrink: 0;
-  min-height: 54px;
-  padding-inline: 1.875rem;
 }
 
-.hero-resume-strip {
-  display: flex;
-  justify-content: center;
-}
-
-.hero-resume-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  padding: 0.3125rem 0.75rem;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 500;
+.hero__alt {
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
-  transition:
-    color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease;
+  text-align: center;
 }
 
-.hero-resume-link :deep(svg) {
-  color: var(--brand-blue);
-  flex-shrink: 0;
-}
-
-.hero-resume-link strong {
+.hero__alt a {
   font-weight: 700;
   color: var(--brand-navy);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.hero-resume-link:hover {
-  background-color: var(--surface-secondary);
-  color: var(--brand-navy);
+/* Tablet: empilhado, altura fixa e idêntica entre slides */
+@media (max-width: 980px) {
+  .hero-banner {
+    height: 660px;
+  }
+
+  .hero-slide {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    text-align: center;
+    padding-bottom: 0;
+  }
+
+  .hero-slide__copy {
+    align-items: center;
+    align-self: start;
+    max-width: 100%;
+    padding-bottom: 0;
+  }
+
+  .hero-slide__actions {
+    justify-content: center;
+  }
+
+  .hero-slide__ambassador {
+    height: 300px;
+  }
+
+  .hero-banner__dots {
+    left: 50%;
+    top: 18px;
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+
+  .hero-bridge {
+    margin-top: 16px;
+    padding-inline: 0;
+  }
 }
 
-/* Responsividade Tablet & Mobile (390x844 — Zero overflow horizontal) */
-@media (max-width: 960px) {
+@media (max-width: 600px) {
+  .hero-stage {
+    padding: 4px 0 var(--space-6);
+  }
+
   .hero-banner {
+    height: 620px;
     border-radius: 28px;
   }
 
   .hero-slide {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 28px 22px 0;
+    padding: 40px 20px 0;
     gap: var(--space-4);
   }
 
-  .hero-slide--synergy {
-    padding-bottom: 56px;
-  }
-
-  .hero-slide__copy {
-    max-width: 100%;
-    gap: var(--space-3);
-  }
-
   .hero-slide__title {
-    font-size: clamp(1.95rem, 7.6vw, 2.5rem);
+    font-size: 1.85rem;
   }
 
-  .hero-offer-capsule {
-    margin-top: var(--space-1);
-    max-width: 100%;
+  .hero-slide__ambassador {
+    height: 250px;
   }
 
-  .hero-slide__artwork {
-    position: relative;
-    right: auto;
-    top: auto;
-    bottom: auto;
-    width: 100%;
-    height: 256px;
-    margin-top: var(--space-1);
-  }
-
-  .hero-arcs__glow {
-    width: 260px;
-    height: 260px;
-  }
-
-  .hero-ambassador {
-    height: 252px;
-    max-width: 100%;
-  }
-
-  .hero-synergy-art__panel {
-    max-width: 100%;
-    padding: var(--space-4);
-  }
-
-  .hero-controls {
-    left: auto;
-    top: 28px;
-    right: 22px;
-    bottom: auto;
-    justify-content: flex-end;
-  }
-
-  .hero-cep-bridge {
-    margin-top: -22px;
-    padding-inline: var(--space-2);
-  }
-
-  .hero-cep-form {
+  .hero__cep-bar {
     flex-direction: column;
     align-items: stretch;
-    padding: 0.75rem;
     border-radius: 24px;
-    gap: 0.625rem;
+    padding: 10px;
+    gap: 8px;
   }
 
-  .hero-cep-form__field {
-    padding: 0 0.5rem;
-    border-radius: 16px;
-    background-color: var(--surface-secondary);
+  .hero__cep-field {
+    padding-left: var(--space-2);
   }
 
-  .hero-cep-form__pin {
-    width: 34px;
-    height: 34px;
-    background-color: var(--surface-primary);
-  }
-
-  .hero-cep-form__submit {
+  .hero__cep-submit {
     width: 100%;
-    min-height: 50px;
   }
 }
 
-@media (max-width: 380px) {
-  .hero-controls {
-    position: relative;
-    inset: auto;
-    padding: 0 22px 28px;
-    justify-content: flex-start;
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide.is-active,
+  .hero-banner__dot,
+  .hero-slide__text-link {
+    transition: none;
   }
 }
 </style>

@@ -12,17 +12,11 @@ import {
   ChevronUp,
   Clock,
   Copy,
-  CreditCard,
-  FileText,
   Home,
   Loader2,
-  MapPin,
   MessageCircle,
-  QrCode,
-  RefreshCw,
   Search,
   ShieldCheck,
-  UserCheck,
   Wifi,
   X,
 } from 'lucide-vue-next'
@@ -180,7 +174,7 @@ const progressPercentage = computed(() => {
   return `${step * 20}%`
 })
 
-/* Grade determinística 11x11 para renderização vetorial limpa do QR Code Pix */
+/* Grade determinística 13x13 para renderização vetorial limpa do QR Code Pix */
 const pixQrMatrix = computed(() => {
   const seedStr = protocol.value || 'TOAI-2026-849201'
   let hash = 2166136261
@@ -461,7 +455,7 @@ function stepSavedLabel(stepNum) {
         aria-labelledby="assistant-dialog-title"
       >
         <!-- ================================================================
-             SIDEBAR DESKTOP (>= 860px) — FIEL À MOLDURA APROVADA PELA GESTÃO
+             SIDEBAR DESKTOP (>= 860px): MOLDURA DE 5 PASSOS APROVADA PELA GESTÃO
              ================================================================ -->
         <aside class="assistant-sidebar" aria-label="Etapas e resumo do pedido">
           <div class="assistant-sidebar__brand">
@@ -482,7 +476,7 @@ function stepSavedLabel(stepNum) {
                 height="34"
               />
             </div>
-            <span class="assistant-sidebar__tag">ASSINATURA ASSISTIDA</span>
+            <span class="assistant-sidebar__subtitle">Contratar online</span>
           </div>
 
           <ol class="assistant-stepper">
@@ -524,12 +518,22 @@ function stepSavedLabel(stepNum) {
           </ol>
 
           <div class="assistant-summary">
-            <span class="assistant-summary__heading">SEU RESUMO</span>
+            <div class="assistant-summary__head">
+              <span class="assistant-summary__heading">Seu pedido</span>
+              <img
+                src="/brand/smile-arc.svg"
+                alt=""
+                class="assistant-summary__arc"
+                width="44"
+                height="18"
+                aria-hidden="true"
+              />
+            </div>
 
             <div class="assistant-summary__row">
               <Home :size="16" :stroke-width="1.9" class="assistant-summary__icon" aria-hidden="true" />
               <div class="assistant-summary__meta">
-                <span class="assistant-summary__caption">Instalação</span>
+                <span class="assistant-summary__caption">Endereço</span>
                 <strong class="assistant-summary__value">{{ compactAddressSummary }}</strong>
               </div>
             </div>
@@ -537,22 +541,22 @@ function stepSavedLabel(stepNum) {
             <div class="assistant-summary__row">
               <Wifi :size="16" :stroke-width="1.9" class="assistant-summary__icon" aria-hidden="true" />
               <div class="assistant-summary__meta">
-                <span class="assistant-summary__caption">Plano escolhido</span>
+                <span class="assistant-summary__caption">Plano</span>
                 <strong class="assistant-summary__value">
                   {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}
                 </strong>
               </div>
             </div>
 
-            <div v-if="protocol" class="assistant-protocol-pill">
-              <div class="assistant-protocol-pill__info">
-                <span class="assistant-protocol-pill__label">Protocolo único</span>
-                <strong class="assistant-protocol-pill__code">{{ protocol }}</strong>
+            <div v-if="protocol" class="assistant-protocol-row">
+              <div class="assistant-protocol-row__info">
+                <span class="assistant-protocol-row__label">Nº do pedido</span>
+                <strong class="assistant-protocol-row__code">{{ protocol }}</strong>
               </div>
               <button
                 type="button"
-                class="assistant-protocol-pill__copy"
-                :aria-label="`Copiar protocolo ${protocol}`"
+                class="assistant-protocol-row__copy"
+                :aria-label="`Copiar pedido ${protocol}`"
                 @click="copyTextToClipboard(protocol, 'protocol')"
               >
                 <Check v-if="copiedProtocol" :size="14" :stroke-width="2.3" aria-hidden="true" />
@@ -563,22 +567,13 @@ function stepSavedLabel(stepNum) {
 
             <div class="assistant-security-seal">
               <ShieldCheck :size="15" :stroke-width="2" aria-hidden="true" />
-              <span>Conexão criptografada · Proteção LGPD</span>
+              <span>Seus dados protegidos (LGPD)</span>
             </div>
           </div>
-
-          <img
-            src="/brand/smile-arc.svg"
-            alt=""
-            class="assistant-sidebar__arc"
-            width="160"
-            height="58"
-            aria-hidden="true"
-          />
         </aside>
 
         <!-- ================================================================
-             BARRA SUPERIOR COMPACTA MOBILE (< 860px) COM PÍLULA EXPANSÍVEL
+             BARRA SUPERIOR COMPACTA MOBILE (< 860px) COM RESUMO EXPANSÍVEL
              ================================================================ -->
         <header class="assistant-mobile-bar">
           <div class="assistant-mobile-bar__top">
@@ -587,7 +582,7 @@ function stepSavedLabel(stepNum) {
                 {{ resumePanelOpen ? 'Retomada' : `Passo ${currentStep} de 5` }}
               </span>
               <strong class="assistant-mobile-bar__title">
-                {{ resumePanelOpen ? 'Protocolo TOAI' : currentStepMeta.label }}
+                {{ resumePanelOpen ? 'Protocolo Toaí' : currentStepMeta.label }}
               </strong>
             </div>
 
@@ -598,7 +593,7 @@ function stepSavedLabel(stepNum) {
                 :aria-expanded="mobileSummaryExpanded"
                 @click="mobileSummaryExpanded = !mobileSummaryExpanded"
               >
-                <span>{{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}</span>
+                <span class="tabular">{{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}</span>
                 <ChevronUp v-if="mobileSummaryExpanded" :size="15" :stroke-width="2.2" aria-hidden="true" />
                 <ChevronDown v-else :size="15" :stroke-width="2.2" aria-hidden="true" />
               </button>
@@ -626,18 +621,20 @@ function stepSavedLabel(stepNum) {
               </div>
               <div>
                 <span class="assistant-mobile-drawer__label">Plano selecionado</span>
-                <strong>{{ activePlan?.name }} ({{ activePlan?.priceFormatted }}/mês)</strong>
+                <strong class="tabular">
+                  Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} ({{ activePlan?.priceFormatted }}/mês)
+                </strong>
               </div>
             </div>
 
             <div v-if="protocol" class="assistant-mobile-drawer__proto">
               <div>
-                <span class="assistant-mobile-drawer__label">Protocolo TOAI</span>
-                <strong>{{ protocol }}</strong>
+                <span class="assistant-mobile-drawer__label">Nº do pedido</span>
+                <strong class="tabular">{{ protocol }}</strong>
               </div>
               <button
                 type="button"
-                class="assistant-protocol-pill__copy"
+                class="assistant-protocol-row__copy"
                 @click="copyTextToClipboard(protocol, 'protocol')"
               >
                 <Check v-if="copiedProtocol" :size="14" :stroke-width="2.3" aria-hidden="true" />
@@ -653,7 +650,7 @@ function stepSavedLabel(stepNum) {
                 @click="toggleResumeMode"
               >
                 <Search :size="14" :stroke-width="2" aria-hidden="true" />
-                <span>{{ resumePanelOpen ? 'Voltar ao pedido atual' : 'Já tem protocolo? Retomar pedido' }}</span>
+                <span>{{ resumePanelOpen ? 'Voltar ao pedido atual' : 'Já começou um pedido? Continuar' }}</span>
               </button>
             </div>
           </div>
@@ -663,16 +660,12 @@ function stepSavedLabel(stepNum) {
              PAINEL PRINCIPAL DIREITO (#FFFFFF)
              ================================================================ -->
         <div class="assistant-main">
-          <!-- Header Desktop -->
           <header class="assistant-header">
             <div class="assistant-header__bar">
               <div class="assistant-header__meta">
-                <span class="assistant-header__step">
-                  {{ resumePanelOpen ? 'Atendimento contínuo' : `Passo ${currentStep} de 5` }}
+                <span class="assistant-header__step tabular">
+                  {{ resumePanelOpen ? 'Atendimento contínuo' : `Passo ${currentStep} de 5 · ${currentStepMeta.label}` }}
                 </span>
-                <strong class="assistant-header__name">
-                  {{ resumePanelOpen ? 'Retomar pedido' : currentStepMeta.label }}
-                </strong>
               </div>
 
               <div class="assistant-header__right">
@@ -684,7 +677,7 @@ function stepSavedLabel(stepNum) {
                 >
                   <Search :size="14" :stroke-width="2" aria-hidden="true" />
                   <span>
-                    {{ resumePanelOpen ? 'Voltar ao preenchimento' : 'Já tem protocolo? Retomar pedido' }}
+                    {{ resumePanelOpen ? 'Voltar ao preenchimento' : 'Já começou um pedido? Continuar' }}
                   </span>
                 </button>
 
@@ -720,27 +713,23 @@ function stepSavedLabel(stepNum) {
                  ============================================================ -->
             <section v-if="resumePanelOpen" class="step-section">
               <div class="step-intro">
-                <div class="icon-box">
-                  <Search :size="22" :stroke-width="1.9" aria-hidden="true" />
-                </div>
-                <span class="eyebrow">CONTINUIDADE GARANTIDA</span>
-                <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                  Retome seu pedido pelo <strong>Protocolo TOAI</strong>
+                <h2 id="assistant-dialog-title" class="step-title">
+                  Retome seu pedido
                 </h2>
                 <p class="step-subtitle">
-                  Informe o código gerado anteriormente para voltar direto à etapa salva.
+                  Informe o código do seu protocolo para voltar direto à etapa salva.
                 </p>
               </div>
 
               <form class="form-stack" @submit.prevent="resumeByProtocol()">
                 <div class="field-group">
-                  <label for="resume-protocol-input" class="field-label">Protocolo TOAI</label>
+                  <label for="resume-protocol-input" class="field-label">Protocolo Toaí</label>
                   <input
                     id="resume-protocol-input"
                     ref="resumeInputRef"
                     v-model="resumeProtocolInput"
                     type="text"
-                    class="field-input"
+                    class="field-input tabular"
                     :class="{ 'field-input--error': resumeError }"
                     placeholder="Ex.: TOAI-2026-123456"
                     autocomplete="off"
@@ -749,22 +738,26 @@ function stepSavedLabel(stepNum) {
                 </div>
 
                 <div v-if="savedOrdersList.length" class="saved-protocols">
-                  <span class="saved-protocols__title">Pedidos salvos neste dispositivo:</span>
-                  <div class="saved-protocols__list">
+                  <span class="saved-protocols__title">Pedidos salvos neste dispositivo</span>
+                  <div class="hairline-list">
                     <button
                       v-for="item in savedOrdersList"
                       :key="item.protocol"
                       type="button"
-                      class="saved-protocol-card"
+                      class="hairline-row saved-protocol-row"
                       @click="handleSelectSavedProtocol(item.protocol)"
                     >
-                      <div class="saved-protocol-card__main">
-                        <strong>{{ item.protocol }}</strong>
-                        <span>{{ item.address?.street ? `${item.address.street}${item.address.number ? `, ${item.address.number}` : ''}` : 'Consulta iniciada' }}</span>
+                      <div class="saved-protocol-row__main">
+                        <strong class="tabular">{{ item.protocol }}</strong>
+                        <span>
+                          {{
+                            item.address?.street
+                              ? `${item.address.street}${item.address.number ? `, ${item.address.number}` : ''}`
+                              : 'Consulta iniciada'
+                          }}
+                        </span>
                       </div>
-                      <div class="saved-protocol-card__meta">
-                        <span class="badge badge--brand">{{ stepSavedLabel(item.currentStep) }}</span>
-                      </div>
+                      <span class="saved-protocol-row__step">{{ stepSavedLabel(item.currentStep) }}</span>
                     </button>
                   </div>
                 </div>
@@ -772,31 +765,25 @@ function stepSavedLabel(stepNum) {
             </section>
 
             <!-- ============================================================
-                 PASSO 1 DE 5 — ENDEREÇO (VIABILIDADE ERP, 2ª INSTALAÇÃO & REDE NEUTRA)
+                 PASSO 1 DE 5: ENDEREÇO (VIABILIDADE, 2º PONTO E REDE NEUTRA)
                  ============================================================ -->
             <section v-else-if="currentStep === 1" class="step-section">
               <!-- 1A. Formulário Principal de Endereço -->
               <template v-if="addressSubstate === 'form'">
                 <div class="step-intro">
-                  <div class="step-intro__top-row">
-                    <div class="icon-box">
-                      <MapPin :size="22" :stroke-width="1.9" aria-hidden="true" />
-                    </div>
-                    <button
-                      type="button"
-                      class="mobile-inline-resume"
-                      @click="toggleResumeMode"
-                    >
-                      Já tem protocolo? Retomar
-                    </button>
-                  </div>
-                  <span class="eyebrow">VAMOS COMEÇAR POR AÍ</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Onde vamos instalar <strong>sua internet?</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Onde vai ser a instalação?
                   </h2>
                   <p class="step-subtitle">
-                    Digite o CEP para confirmar a cobertura fibra óptica na sua rua.
+                    Digite o CEP e a gente confere se a fibra chega na sua rua.
                   </p>
+                  <button
+                    type="button"
+                    class="mobile-inline-resume"
+                    @click="toggleResumeMode"
+                  >
+                    Já começou um pedido? Continuar
+                  </button>
                 </div>
 
                 <form class="form-stack" @submit.prevent="confirmAddressStep">
@@ -813,7 +800,7 @@ function stepSavedLabel(stepNum) {
                           autocomplete="postal-code"
                           maxlength="9"
                           placeholder="00000-000"
-                          class="field-input"
+                          class="field-input tabular"
                           :class="{ 'field-input--error': fieldErrors.cep }"
                           @input="handleCepInput"
                         />
@@ -855,7 +842,7 @@ function stepSavedLabel(stepNum) {
                         inputmode="text"
                         placeholder="Ex.: 100"
                         :disabled="address.isWithoutNumber"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.number }"
                         @input="fieldErrors.number = ''"
                       />
@@ -921,7 +908,7 @@ function stepSavedLabel(stepNum) {
                         :checked="address.isWithoutNumber"
                         @change="handleToggleWithoutNumber"
                       />
-                      <span>Endereço sem número predial (lote / S/N)</span>
+                      <span>Meu endereço não tem número (lote ou S/N)</span>
                     </label>
 
                     <label class="check-row">
@@ -929,7 +916,7 @@ function stepSavedLabel(stepNum) {
                         v-model="address.hasExistingInstallationFlag"
                         type="checkbox"
                       />
-                      <span>Já existe internet Toaí neste endereço (solicitar 2º ponto)</span>
+                      <span>Já tenho Toaí aqui e quero outro ponto</span>
                     </label>
                   </div>
 
@@ -939,7 +926,7 @@ function stepSavedLabel(stepNum) {
                       class="text-link"
                       @click="openSpecialAvailabilityFlow"
                     >
-                      Não encontrei meu CEP / Consultar disponibilidade especial
+                      Não achei meu CEP
                     </button>
                   </div>
                 </form>
@@ -948,21 +935,17 @@ function stepSavedLabel(stepNum) {
               <!-- 1B. Viabilidade Inconclusiva (Ex.: Endereço S/N) -->
               <template v-else-if="addressSubstate === 'inconclusive'">
                 <div class="step-intro">
-                  <div class="icon-box icon-box--warning">
-                    <AlertCircle :size="22" :stroke-width="1.9" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">VALIDAÇÃO DE LOCALIZAÇÃO</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Precisamos conferir o <strong>ponto na rua</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Vamos confirmar o ponto exato
                   </h2>
                   <p class="step-subtitle">
-                    Endereços sem número exato passam por confirmação rápida da nossa equipe técnica no mesmo protocolo.
+                    Sem número, nosso técnico precisa achar a caixa de fibra mais perto de você. Seu pedido nº {{ protocol }} já está guardado.
                   </p>
                 </div>
 
-                <div class="summary-box">
-                  <span class="summary-box__label">Endereço informado ({{ protocol }})</span>
-                  <strong class="summary-box__value">{{ fullAddressSummary }}</strong>
+                <div class="tonal-panel">
+                  <span class="tonal-panel__label">Endereço informado</span>
+                  <strong class="tonal-panel__value">{{ fullAddressSummary }}</strong>
                 </div>
 
                 <form class="form-stack" @submit.prevent="submitTechnicalValidationRequest">
@@ -992,7 +975,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="tel"
                         maxlength="15"
                         placeholder="(27) 99999-9999"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.leadPhone }"
                         @input="
                           leadContact.phone = formatPhone($event.target.value);
@@ -1008,22 +991,18 @@ function stepSavedLabel(stepNum) {
               <!-- 1C. Confirmação de Validação Técnica Solicitada -->
               <template v-else-if="addressSubstate === 'tech-validation-sent'">
                 <div class="step-intro">
-                  <div class="icon-box icon-box--success">
-                    <CheckCircle2 :size="22" :stroke-width="2" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">ANÁLISE TÉCNICA EM ANDAMENTO</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Validação técnica <strong>registrada com sucesso</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Anotado!
                   </h2>
                   <p class="step-subtitle">
-                    Nossa equipe conferirá a caixa óptica mais próxima e avisará você no WhatsApp.
+                    Vamos conferir a rua e te avisar pelo WhatsApp.
                   </p>
                 </div>
 
-                <div class="protocol-highlight-card">
+                <div class="protocol-bar">
                   <div>
-                    <span class="protocol-highlight-card__label">Protocolo do atendimento</span>
-                    <strong class="protocol-highlight-card__code">{{ protocol }}</strong>
+                    <span class="protocol-bar__label">Nº do pedido</span>
+                    <strong class="protocol-bar__code tabular">{{ protocol }}</strong>
                   </div>
                   <button
                     type="button"
@@ -1031,7 +1010,7 @@ function stepSavedLabel(stepNum) {
                     @click="copyTextToClipboard(protocol, 'protocol')"
                   >
                     <Copy :size="15" :stroke-width="2" aria-hidden="true" />
-                    <span>{{ copiedProtocol ? 'Copiado!' : 'Copiar protocolo' }}</span>
+                    <span>{{ copiedProtocol ? 'Copiado!' : 'Copiar número' }}</span>
                   </button>
                 </div>
               </template>
@@ -1039,21 +1018,17 @@ function stepSavedLabel(stepNum) {
               <!-- 1D. Instalação Já Existente no Endereço (2º Ponto) -->
               <template v-else-if="addressSubstate === 'second-install'">
                 <div class="step-intro">
-                  <div class="icon-box">
-                    <Home :size="22" :stroke-width="1.9" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">CONEXÃO ATIVA NO LOCAL</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Já existe conexão <strong>neste endereço</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Já tem Toaí neste endereço
                   </h2>
                   <p class="step-subtitle">
-                    Se for outro apartamento ou casa no terreno, revise o complemento. Para solicitar um 2º ponto, confirme seu contato abaixo.
+                    Se for outra casa ou apartamento no mesmo terreno, confira o complemento. Se quer um segundo ponto, confirme seu contato abaixo.
                   </p>
                 </div>
 
-                <div class="summary-box">
-                  <span class="summary-box__label">Local verificado</span>
-                  <strong class="summary-box__value">{{ fullAddressSummary }}</strong>
+                <div class="tonal-panel">
+                  <span class="tonal-panel__label">Local verificado</span>
+                  <strong class="tonal-panel__value">{{ fullAddressSummary }}</strong>
                 </div>
 
                 <form class="form-stack" @submit.prevent="authorizeSecondInstallationAndProceed">
@@ -1083,7 +1058,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="tel"
                         maxlength="15"
                         placeholder="(27) 99999-9999"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.leadPhone }"
                         @input="
                           leadContact.phone = formatPhone($event.target.value);
@@ -1096,15 +1071,14 @@ function stepSavedLabel(stepNum) {
                 </form>
               </template>
 
-              <!-- 1E. Sem Cobertura Direta / Consulta de Rede Neutra -->
+              <!-- 1E. Sem Cobertura Direta / Consulta de Rede Parceira -->
               <template v-else-if="addressSubstate === 'no-coverage'">
                 <div class="step-intro">
-                  <span class="badge badge--brand">EXPANSÃO E REDE PARCEIRA</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Vamos consultar <strong>disponibilidade na rua</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Sua rua ainda não tem rede própria da Toaí
                   </h2>
                   <p class="step-subtitle">
-                    Deixe seu nome e WhatsApp. Consultamos a viabilidade via rede neutra vinculada ao seu protocolo.
+                    Mas pode dar certo por uma rede parceira. Deixe seu nome e WhatsApp que a gente verifica no pedido nº {{ protocol }}.
                   </p>
                 </div>
 
@@ -1135,7 +1109,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="tel"
                         maxlength="15"
                         placeholder="(27) 99999-9999"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.leadPhone }"
                         @input="
                           leadContact.phone = formatPhone($event.target.value);
@@ -1147,38 +1121,34 @@ function stepSavedLabel(stepNum) {
                   </div>
 
                   <div class="field-group">
-                    <label for="rn-street" class="field-label">Rua / referência e bairro (opcional)</label>
+                    <label for="rn-street" class="field-label">Rua, número e bairro (opcional)</label>
                     <input
                       id="rn-street"
                       v-model="address.street"
                       type="text"
-                      placeholder="Ex.: Rua das Palmeiras, 45 — Serra/ES"
+                      placeholder="Ex.: Rua das Palmeiras, 45, Serra/ES"
                       class="field-input"
                     />
                   </div>
                 </form>
               </template>
 
-              <!-- 1F. Endereço Encaminhado para Análise Comercial de Rede Neutra -->
+              <!-- 1F. Endereço Encaminhado para Análise Comercial de Rede Parceira -->
               <template v-else-if="addressSubstate === 'neutral-sent'">
                 <div class="step-intro">
-                  <div class="icon-box icon-box--success">
-                    <CheckCircle2 :size="22" :stroke-width="2" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">ENDEREÇO EM ANÁLISE</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Seu endereço está em <strong>análise comercial</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Estamos verificando
                   </h2>
                   <p class="step-subtitle">
-                    Nossa equipe comercial avalia a disponibilidade via rede parceira e retornará no seu WhatsApp.
+                    Vamos ver se a rede parceira chega aí e te respondemos no WhatsApp.
                   </p>
                 </div>
 
-                <div class="protocol-highlight-card">
+                <div class="protocol-bar">
                   <div>
-                    <span class="protocol-highlight-card__label">Protocolo único vinculado</span>
-                    <strong class="protocol-highlight-card__code">{{ protocol }}</strong>
-                    <span class="protocol-highlight-card__sub">
+                    <span class="protocol-bar__label">Nº do pedido</span>
+                    <strong class="protocol-bar__code tabular">{{ protocol }}</strong>
+                    <span class="protocol-bar__sub tabular">
                       Atendimento #{{ ixcState.leadId }} · {{ leadContact.phone }}
                     </span>
                   </div>
@@ -1195,32 +1165,22 @@ function stepSavedLabel(stepNum) {
             </section>
 
             <!-- ============================================================
-                 PASSO 2 DE 5 — PLANOS (MAPEAMENTO DE OFERTA IXC EM 1 CLIQUE)
+                 PASSO 2 DE 5: PLANOS (SELEÇÃO EM 1 CLIQUE E RESOLUÇÃO IXC)
                  ============================================================ -->
             <section v-else-if="currentStep === 2" class="step-section">
               <div class="step-intro">
-                <div class="coverage-confirmed-bar">
-                  <span class="badge badge--success">
-                    <CheckCircle2 :size="14" :stroke-width="2.2" aria-hidden="true" />
-                    Cobertura confirmada
-                  </span>
-                  <span class="coverage-confirmed-bar__addr">
-                    {{ compactAddressSummary }}
-                  </span>
-                  <button
-                    type="button"
-                    class="text-link text-link--xs"
-                    @click="goToStep(1)"
-                  >
-                    Alterar
-                  </button>
-                </div>
-
-                <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                  Qual velocidade <strong>combina com você?</strong>
+                <h2 id="assistant-dialog-title" class="step-title">
+                  Escolha seu plano
                 </h2>
                 <p class="step-subtitle">
-                  Todos os planos incluem roteador Wi-Fi em comodato e instalação grátis.
+                  Boa notícia: a fibra chega em <strong>{{ compactAddressSummary }}</strong>. Todos os planos vêm com Wi-Fi e instalação grátis.
+                  <button
+                    type="button"
+                    class="text-link text-link--inline"
+                    @click="goToStep(1)"
+                  >
+                    Alterar endereço
+                  </button>
                 </p>
               </div>
 
@@ -1236,29 +1196,25 @@ function stepSavedLabel(stepNum) {
                   @click="selectPlan(plan.id)"
                 >
                   <div class="plan-option__left">
-                    <div class="plan-option__badges">
-                      <span
-                        v-if="String(plan.id) === String(activePlan?.id)"
-                        class="badge badge--featured"
-                      >
-                        Escolhido por você
-                      </span>
-                      <span
-                        v-else-if="plan.featured"
-                        class="badge badge--brand"
-                      >
-                        {{ plan.badge || 'Mais escolhido' }}
-                      </span>
-                      <span class="plan-option__tier">{{ plan.tierLabel }}</span>
-                    </div>
+                    <span class="plan-option__status">
+                      <template v-if="String(plan.id) === String(activePlan?.id)">
+                        Escolhido por você · {{ plan.tierLabel }}
+                      </template>
+                      <template v-else-if="plan.featured">
+                        Mais escolhido · {{ plan.name }}
+                      </template>
+                      <template v-else>
+                        {{ plan.tierLabel }} · {{ plan.name }}
+                      </template>
+                    </span>
 
                     <div class="speed-display">
                       <span class="speed-display__number">{{ plan.speedNumber }}</span>
                       <span class="speed-display__unit">{{ plan.speedUnit }}</span>
                     </div>
 
-                    <p class="plan-option__specs">
-                      {{ plan.wifiSpec }} · {{ plan.downloadMbps }}/{{ plan.uploadMbps }} Mbps
+                    <p class="plan-option__specs tabular">
+                      {{ plan.wifiSpec }} · {{ plan.downloadMbps }} Mbps download e {{ plan.uploadMbps }} Mbps upload
                     </p>
                   </div>
 
@@ -1281,30 +1237,26 @@ function stepSavedLabel(stepNum) {
                 </button>
               </div>
 
-              <div class="b2b-callout">
+              <div class="b2b-inline">
                 <Building2 :size="16" :stroke-width="1.9" aria-hidden="true" />
-                <span>Contratando para empresa (CNPJ) ou evento?</span>
+                <span>É pra empresa ou evento?</span>
                 <button type="button" class="text-link" @click="openBusinessConsultant">
-                  Falar com consultor corporativo
+                  Fale com um consultor
                 </button>
               </div>
             </section>
 
             <!-- ============================================================
-                 PASSO 3 DE 5 — SEUS DADOS (TITULAR + PROPOSTA VERSIONADA IXC)
+                 PASSO 3 DE 5: SEUS DADOS (TITULAR + PROPOSTA + TEIAH)
                  ============================================================ -->
             <section v-else-if="currentStep === 3" class="step-section">
               <template v-if="customerSubstate === 'form'">
                 <div class="step-intro">
-                  <div class="icon-box">
-                    <UserCheck :size="22" :stroke-width="1.9" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">DADOS DO TITULAR</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Quem será o <strong>titular da assinatura?</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Quem vai ser o titular?
                   </h2>
                   <p class="step-subtitle">
-                    Seus dados geram a proposta vinculada ao protocolo {{ protocol }}.
+                    Precisamos dos dados de quem vai assinar o contrato (pedido nº <span class="tabular">{{ protocol }}</span>).
                   </p>
                 </div>
 
@@ -1334,7 +1286,7 @@ function stepSavedLabel(stepNum) {
                         inputmode="numeric"
                         maxlength="14"
                         placeholder="000.000.000-00"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.cpf }"
                         @input="
                           customer.cpf = formatCpf($event.target.value);
@@ -1354,7 +1306,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="tel"
                         maxlength="15"
                         placeholder="(27) 99999-9999"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.phone }"
                         @input="
                           customer.phone = formatPhone($event.target.value);
@@ -1366,7 +1318,7 @@ function stepSavedLabel(stepNum) {
                   </div>
 
                   <div class="field-group">
-                    <label for="cust-email" class="field-label">E-mail para envio do contrato</label>
+                    <label for="cust-email" class="field-label">E-mail (o contrato chega por aqui)</label>
                     <input
                       id="cust-email"
                       v-model="customer.email"
@@ -1381,7 +1333,7 @@ function stepSavedLabel(stepNum) {
                     <span v-if="fieldErrors.email" class="field-error">{{ fieldErrors.email }}</span>
                   </div>
 
-                  <div v-if="stepProcessing" class="processing-pill" role="status" aria-live="polite">
+                  <div v-if="stepProcessing" class="processing-row" role="status" aria-live="polite">
                     <Loader2 :size="18" class="spin-icon" aria-hidden="true" />
                     <span>{{ stepProcessingLabel }}</span>
                   </div>
@@ -1391,178 +1343,181 @@ function stepSavedLabel(stepNum) {
               <!-- Caso de análise cadastral pendente -->
               <template v-else>
                 <div class="step-intro">
-                  <div class="icon-box">
-                    <Clock :size="22" :stroke-width="1.9" aria-hidden="true" />
-                  </div>
-                  <span class="eyebrow">VALIDAÇÃO CADASTRAL</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Estamos concluindo a <strong>confirmação cadastral</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Falta só confirmar seu cadastro
                   </h2>
                   <p class="step-subtitle">
-                    {{ props.workflowConfig?.inconclusiveCreditNote || 'Consulta em revisão comercial.' }} Seu protocolo {{ protocol }} já está garantido.
+                    Não conseguimos concluir a análise do seu CPF agora. Seu pedido nº <span class="tabular">{{ protocol }}</span> está guardado e a gente termina com você pelo WhatsApp.
                   </p>
                 </div>
               </template>
             </section>
 
             <!-- ============================================================
-                 PASSO 4 DE 5 — PAGAMENTO (RESUMO + ANTECIPAÇÃO + ACEITE + CHECKOUT 05:00)
+                 PASSO 4 DE 5: PAGAMENTO (RESUMO + ACEITE + CHECKOUT 05:00)
                  ============================================================ -->
             <section v-else-if="currentStep === 4" class="step-section">
               <!-- 4A. Revisão da Oferta, Antecipação, Recorrência e Aceite Formal -->
               <template v-if="paymentSubstate === 'review'">
-                <div class="step-intro step-intro--compact">
-                  <span class="eyebrow">RESUMO E CONFIRMAÇÃO</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Revise sua oferta antes de <strong>confirmar</strong>
+                <div class="step-intro">
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    Confira seu pedido
                   </h2>
                   <p class="step-subtitle">
-                    {{ props.workflowConfig?.reviewOfferLabel || 'Revisar endereço, plano, mensalidade, taxas e valor a pagar hoje' }}.
+                    Veja se está tudo certo antes de confirmar.
                   </p>
                 </div>
 
-                <!-- Card Limpo de Resumo da Oferta -->
-                <div class="offer-review-card">
-                  <div class="offer-review-card__row">
+                <!-- Lista Arquitetural com Hairlines (Zero caixas aninhadas) -->
+                <div class="hairline-list review-list">
+                  <div class="hairline-row review-list__row">
                     <div>
-                      <span class="offer-review-card__label">Endereço de instalação</span>
-                      <strong class="offer-review-card__val">{{ fullAddressSummary }}</strong>
+                      <span class="review-list__label">Endereço</span>
+                      <strong class="review-list__val">{{ fullAddressSummary }}</strong>
                     </div>
-                    <button type="button" class="text-link text-link--xs" @click="goToStep(1)">
+                    <button type="button" class="text-link text-link--sm" @click="goToStep(1)">
                       Editar
                     </button>
                   </div>
 
-                  <div class="offer-review-card__row">
+                  <div class="hairline-row review-list__row">
                     <div>
-                      <span class="offer-review-card__label">Plano escolhido</span>
-                      <strong class="offer-review-card__val">
-                        {{ activePlan?.name }} · {{ activePlan?.wifiSpec }}
+                      <span class="review-list__label">Plano</span>
+                      <strong class="review-list__val tabular">
+                        Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.wifiSpec }}
                       </strong>
                     </div>
-                    <button type="button" class="text-link text-link--xs" @click="goToStep(2)">
+                    <button type="button" class="text-link text-link--sm" @click="goToStep(2)">
                       Trocar
                     </button>
                   </div>
 
-                  <div class="offer-review-card__metrics">
+                  <div class="hairline-row review-list__metrics">
                     <div>
-                      <span class="offer-review-card__label">Mensalidade</span>
-                      <strong>{{ activePlan?.priceFormatted }}/mês</strong>
+                      <span class="review-list__label">Mensalidade</span>
+                      <strong class="tabular">{{ activePlan?.priceFormatted }}/mês</strong>
                     </div>
                     <div>
-                      <span class="offer-review-card__label">Taxas e instalação</span>
-                      <span class="badge badge--success">Grátis</span>
+                      <span class="review-list__label">Instalação</span>
+                      <strong class="review-list__free">Grátis (R$ 0,00)</strong>
                     </div>
                     <div>
-                      <span class="offer-review-card__label">Valor a pagar hoje</span>
-                      <strong class="offer-review-card__today">{{ amountDueTodayFormatted }}</strong>
+                      <span class="review-list__label">Total hoje</span>
+                      <strong class="review-list__today tabular">{{ amountDueTodayFormatted }}</strong>
                     </div>
                   </div>
                 </div>
 
-                <!-- Política Comercial de Pagamento Inicial (R$ 0 hoje vs. Antecipação Online) -->
-                <div class="choice-block">
-                  <span class="choice-block__title">Como prefere iniciar sua assinatura?</span>
+                <!-- Escolha de Pagamento Inicial (Controles Radio Reais) -->
+                <div class="choice-block" role="radiogroup" aria-label="Quando iniciar o pagamento">
+                  <span class="choice-block__title">Quando deseja realizar o primeiro pagamento?</span>
 
                   <div class="choice-grid">
                     <button
                       v-if="ixcState.creditStatus !== 'advance_required'"
                       type="button"
-                      class="choice-card"
+                      role="radio"
+                      :aria-checked="ixcState.advanceMode === 'post_install'"
+                      class="choice-option"
                       :class="{ 'is-selected': ixcState.advanceMode === 'post_install' }"
                       @click="setAdvanceMode('post_install')"
                     >
-                      <div class="choice-card__top">
-                        <strong>Pagar apenas na 1ª fatura após instalação</strong>
-                        <span class="badge badge--neutral">R$ 0,00 hoje</span>
+                      <div class="choice-option__top">
+                        <strong>Pagar só depois da instalação</strong>
+                        <span class="choice-option__price tabular">R$ 0,00 hoje</span>
                       </div>
-                      <p>Você só começa a pagar depois que sua fibra estiver instalada e ativa.</p>
+                      <p>A primeira fatura chega depois que a internet estiver funcionando.</p>
                     </button>
 
                     <button
                       type="button"
-                      class="choice-card"
+                      role="radio"
+                      :aria-checked="ixcState.advanceMode === 'advance_online'"
+                      class="choice-option"
                       :class="{ 'is-selected': ixcState.advanceMode === 'advance_online' }"
                       @click="setAdvanceMode('advance_online')"
                     >
-                      <div class="choice-card__top">
-                        <strong>Antecipar pagamento online agora — Pix, Crédito ou Débito</strong>
-                        <span class="badge badge--brand">{{ activePlan?.priceFormatted }} hoje</span>
+                      <div class="choice-option__top">
+                        <strong>Pagar a 1ª mensalidade agora (Pix ou cartão)</strong>
+                        <span class="choice-option__price tabular">{{ activePlan?.priceFormatted }} hoje</span>
                       </div>
                       <p>
-                        Quita antecipadamente a {{ advanceTargetLabel }} com abatimento integral na fatura.
+                        O valor é descontado da sua primeira fatura.
                       </p>
                     </button>
                   </div>
                 </div>
 
-                <!-- Oferta Enxuta de Cobrança Automática (Recorrência) com Fallback sem bloqueio -->
+                <!-- Recorrência usando .segmented-control não-botão (SKILL.md §4) -->
                 <div class="choice-block">
                   <span class="choice-block__title">
-                    {{ props.workflowConfig?.recurrencePrompt || 'Autoriza a recorrência?' }}
+                    {{ props.workflowConfig?.recurrencePrompt || 'Quer que a mensalidade seja cobrada automático no cartão?' }}
                   </span>
-                  <div class="recurrence-pills">
+                  <div
+                    class="segmented-control segmented-control--wrap"
+                    role="radiogroup"
+                    aria-label="Forma de pagamento das próximas faturas"
+                  >
                     <button
                       type="button"
-                      class="recurrence-pill"
-                      :class="{ 'is-selected': ixcState.recurrenceChoice === 'auto' }"
+                      role="radio"
+                      :aria-checked="ixcState.recurrenceChoice === 'auto'"
+                      class="segmented-control__option"
+                      :class="{ 'is-active': ixcState.recurrenceChoice === 'auto' }"
                       @click="setRecurrenceChoice('auto')"
                     >
-                      <RefreshCw :size="15" :stroke-width="2" aria-hidden="true" />
-                      <span>Sim, cobrança automática (Cartão / Pix Automático)</span>
+                      Sim, cobrar automático
                     </button>
 
                     <button
                       type="button"
-                      class="recurrence-pill"
-                      :class="{ 'is-selected': ixcState.recurrenceChoice === 'manual' }"
+                      role="radio"
+                      :aria-checked="ixcState.recurrenceChoice === 'manual'"
+                      class="segmented-control__option"
+                      :class="{ 'is-active': ixcState.recurrenceChoice === 'manual' }"
                       @click="setRecurrenceChoice('manual')"
                     >
-                      <FileText :size="15" :stroke-width="2" aria-hidden="true" />
-                      <span>Prefiro Pix ou Boleto mensal</span>
+                      Não, prefiro Pix ou boleto todo mês
                     </button>
                   </div>
                 </div>
 
                 <!-- Checkbox Obrigatório de Aceite Formal Auditável -->
-                <div class="acceptance-box" :class="{ 'has-error': fieldErrors.offerAccepted }">
+                <div class="acceptance-panel" :class="{ 'has-error': fieldErrors.offerAccepted }">
                   <label class="check-row check-row--strong">
                     <input
                       v-model="ixcState.offerAccepted"
                       type="checkbox"
                       @change="fieldErrors.offerAccepted = ''"
                     />
-                    <span>Li e aceito o resumo da oferta e os termos de contratação</span>
+                    <span>Li e concordo com o resumo da oferta e os termos do contrato</span>
                   </label>
 
-                  <div class="acceptance-box__links">
+                  <div class="acceptance-panel__links">
                     <button
                       type="button"
-                      class="text-link text-link--xs"
+                      class="text-link text-link--sm"
                       @click="showContractTerms = !showContractTerms"
                     >
                       {{ showContractTerms ? 'Ocultar resumo contratual' : `Ver resumo contratual (${ixcState.offerVersion})` }}
                     </button>
                   </div>
 
-                  <div v-if="showContractTerms" class="contract-terms-drawer">
-                    <p>
-                      <strong>Resumo auditável ({{ ixcState.offerVersion }}):</strong> Contratação do plano
-                      {{ activePlan?.name }} ({{ activePlan?.downloadMbps }} Mbps download /
-                      {{ activePlan?.uploadMbps }} Mbps upload) por {{ activePlan?.priceFormatted }}/mês, com
-                      roteador Wi-Fi em comodato gratuito e instalação isenta. Proposta comercial
-                      #{{ ixcState.proposalId || 'registrada' }} vinculada ao titular {{ customer.fullName }} e
-                      ao protocolo {{ protocol }}.
-                    </p>
-                  </div>
+                  <p v-if="showContractTerms" class="acceptance-panel__terms">
+                    Resumo auditável ({{ ixcState.offerVersion }}): plano Toaí {{ activePlan?.speedNumber }}
+                    {{ activePlan?.speedUnit }} ({{ activePlan?.downloadMbps }} Mbps download e
+                    {{ activePlan?.uploadMbps }} Mbps upload) por {{ activePlan?.priceFormatted }}/mês, com
+                    roteador Wi-Fi em comodato gratuito e instalação isenta. Proposta comercial
+                    #{{ ixcState.proposalId || 'registrada' }} vinculada a {{ customer.fullName }} no
+                    protocolo {{ protocol }}.
+                  </p>
 
                   <span v-if="fieldErrors.offerAccepted" class="field-error">
                     {{ fieldErrors.offerAccepted }}
                   </span>
                 </div>
 
-                <div v-if="stepProcessing" class="processing-pill" role="status" aria-live="polite">
+                <div v-if="stepProcessing" class="processing-row" role="status" aria-live="polite">
                   <Loader2 :size="18" class="spin-icon" aria-hidden="true" />
                   <span>{{ stepProcessingLabel }}</span>
                 </div>
@@ -1570,18 +1525,14 @@ function stepSavedLabel(stepNum) {
 
               <!-- 4B. Checkout Online Seguro (Pix | Crédito | Débito) com Cronômetro 05:00 -->
               <template v-else-if="paymentSubstate === 'checkout'">
-                <div class="checkout-header">
-                  <div>
-                    <span class="eyebrow">PAGAMENTO ONLINE SEGURO</span>
-                    <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                      Conclua o pagamento de <strong>{{ amountDueTodayFormatted }}</strong>
-                    </h2>
-                  </div>
-
-                  <div class="countdown-badge" role="timer" aria-live="off">
-                    <Clock :size="15" :stroke-width="2.1" aria-hidden="true" />
-                    <span>Expira em <strong>{{ formattedCountdown }}</strong></span>
-                  </div>
+                <div class="step-intro">
+                  <h2 id="assistant-dialog-title" class="step-title tabular">
+                    Pagamento de {{ amountDueTodayFormatted }}
+                  </h2>
+                  <p class="countdown-line tabular" role="timer" aria-live="off">
+                    <Clock :size="16" :stroke-width="2" aria-hidden="true" />
+                    <span>Pague em até 5 minutos: <strong>{{ formattedCountdown }}</strong></span>
+                  </p>
                 </div>
 
                 <div
@@ -1593,67 +1544,72 @@ function stepSavedLabel(stepNum) {
                   <span>{{ paymentDeclineMessage }}</span>
                 </div>
 
-                <!-- Abas Rápidas: Pix | Cartão de Crédito | Cartão de Débito -->
-                <div class="payment-tabs" role="tablist" aria-label="Meios de pagamento">
+                <!-- Controle Segmentado Conectado: Pix | Cartão de crédito | Cartão de débito -->
+                <div
+                  class="segmented-control segmented-control--full"
+                  role="tablist"
+                  aria-label="Meios de pagamento"
+                >
                   <button
                     type="button"
                     role="tab"
                     :aria-selected="ixcState.paymentMethod === 'pix'"
-                    class="payment-tab"
+                    class="segmented-control__option"
                     :class="{ 'is-active': ixcState.paymentMethod === 'pix' }"
                     @click="selectPaymentMethod('pix')"
                   >
-                    <QrCode :size="16" :stroke-width="2" aria-hidden="true" />
-                    <span>Pix (QR Code / Copia e Cola)</span>
+                    Pix (QR e Copia e Cola)
                   </button>
 
                   <button
                     type="button"
                     role="tab"
                     :aria-selected="ixcState.paymentMethod === 'credit'"
-                    class="payment-tab"
+                    class="segmented-control__option"
                     :class="{ 'is-active': ixcState.paymentMethod === 'credit' }"
                     @click="selectPaymentMethod('credit')"
                   >
-                    <CreditCard :size="16" :stroke-width="2" aria-hidden="true" />
-                    <span>Cartão de Crédito</span>
+                    Cartão de crédito
                   </button>
 
                   <button
                     type="button"
                     role="tab"
                     :aria-selected="ixcState.paymentMethod === 'debit'"
-                    class="payment-tab"
+                    class="segmented-control__option"
                     :class="{ 'is-active': ixcState.paymentMethod === 'debit' }"
                     @click="selectPaymentMethod('debit')"
                   >
-                    <CreditCard :size="16" :stroke-width="2" aria-hidden="true" />
-                    <span>Cartão de Débito</span>
+                    Cartão de débito
                   </button>
                 </div>
 
-                <!-- Painel Pix -->
-                <div v-if="ixcState.paymentMethod === 'pix'" class="pix-box">
-                  <div class="pix-box__qr" aria-hidden="true">
-                    <svg viewBox="0 0 120 120" width="116" height="116">
-                      <rect width="120" height="120" rx="10" fill="#FFFFFF" />
-                      <rect
-                        v-for="cell in pixQrMatrix"
-                        :key="cell.key"
-                        :x="cell.x"
-                        :y="cell.y"
-                        width="6.5"
-                        height="6.5"
-                        rx="1.2"
-                        fill="#020F53"
-                      />
-                    </svg>
-                  </div>
+                <!-- Painel Pix (Superfície tonal simples, sem caixas aninhadas) -->
+                <div v-if="ixcState.paymentMethod === 'pix'" class="pix-panel">
+                  <svg
+                    class="pix-panel__qr"
+                    viewBox="0 0 120 120"
+                    width="120"
+                    height="120"
+                    aria-hidden="true"
+                  >
+                    <rect width="120" height="120" rx="14" fill="#FFFFFF" />
+                    <rect
+                      v-for="cell in pixQrMatrix"
+                      :key="cell.key"
+                      :x="cell.x"
+                      :y="cell.y"
+                      width="6.5"
+                      height="6.5"
+                      rx="1.2"
+                      fill="#020F53"
+                    />
+                  </svg>
 
-                  <div class="pix-box__content">
-                    <span class="pix-box__title">Escaneie o QR Code ou use o Pix Copia e Cola</span>
-                    <p class="pix-box__hint">
-                      Valor referente à {{ advanceTargetLabel }} ({{ amountDueTodayFormatted }}), abatido automaticamente no seu contrato.
+                  <div class="pix-panel__content">
+                    <h3 class="pix-panel__title">Escaneie o QR Code ou copie o código Pix</h3>
+                    <p class="pix-panel__hint">
+                      Valor referente à {{ advanceTargetLabel }} ({{ amountDueTodayFormatted }}), abatido integralmente no contrato.
                     </p>
 
                     <div class="pix-copy-row">
@@ -1662,7 +1618,7 @@ function stepSavedLabel(stepNum) {
                         readonly
                         :value="pixCopyPasteCode"
                         aria-label="Código Pix Copia e Cola"
-                        class="field-input pix-copy-row__input"
+                        class="field-input pix-copy-row__input tabular"
                       />
                       <button
                         type="button"
@@ -1671,7 +1627,7 @@ function stepSavedLabel(stepNum) {
                       >
                         <Check v-if="copiedPix" :size="15" :stroke-width="2.3" aria-hidden="true" />
                         <Copy v-else :size="15" :stroke-width="2" aria-hidden="true" />
-                        <span>{{ copiedPix ? 'Código copiado!' : 'Copiar Pix' }}</span>
+                        <span>{{ copiedPix ? 'Copiado!' : 'Copiar Pix' }}</span>
                       </button>
                     </div>
                   </div>
@@ -1691,7 +1647,7 @@ function stepSavedLabel(stepNum) {
                       autocomplete="cc-number"
                       maxlength="19"
                       placeholder="0000 0000 0000 0000"
-                      class="field-input"
+                      class="field-input tabular"
                       :class="{ 'field-input--error': fieldErrors.cardNumber }"
                       @input="
                         cardForm.number = formatCardNumber($event.target.value);
@@ -1727,7 +1683,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="cc-exp"
                         maxlength="5"
                         placeholder="MM/AA"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.cardExpiry }"
                         @input="
                           cardForm.expiry = formatCardExpiry($event.target.value);
@@ -1747,7 +1703,7 @@ function stepSavedLabel(stepNum) {
                         autocomplete="cc-csc"
                         maxlength="4"
                         placeholder="123"
-                        class="field-input"
+                        class="field-input tabular"
                         :class="{ 'field-input--error': fieldErrors.cardCvv }"
                         @input="
                           cardForm.cvv = onlyDigits($event.target.value).slice(0, 4);
@@ -1759,28 +1715,27 @@ function stepSavedLabel(stepNum) {
                   </div>
                 </form>
 
-                <div v-if="stepProcessing" class="processing-pill" role="status" aria-live="polite">
+                <div v-if="stepProcessing" class="processing-row" role="status" aria-live="polite">
                   <Loader2 :size="18" class="spin-icon" aria-hidden="true" />
                   <span>{{ stepProcessingLabel }}</span>
                 </div>
               </template>
 
-              <!-- 4C. Tela Acolhedora de Expiração de 5 Minutos (Monitoramento Assíncrono Mantido) -->
+              <!-- 4C. Expiração de 5 Minutos (Monitoramento Assíncrono Mantido) -->
               <template v-else-if="paymentSubstate === 'timeout'">
                 <div class="step-intro">
-                  <span class="badge badge--brand">PEDIDO PRESERVADO</span>
-                  <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                    Protocolo garantido! Avisaremos <strong>no WhatsApp.</strong>
+                  <h2 id="assistant-dialog-title" class="step-title">
+                    O tempo acabou, mas seu pedido continua guardado
                   </h2>
                   <p class="step-subtitle">
-                    Assim que o pagamento compensar, avisaremos no seu WhatsApp sem cobrar duas vezes — ou tente novamente neste mesmo protocolo.
+                    Já pagou? Fique tranquilo: avisamos no WhatsApp assim que o Pix cair, sem cobrar duas vezes. Ainda não pagou? É só tentar de novo aqui.
                   </p>
                 </div>
 
-                <div class="protocol-highlight-card">
+                <div class="protocol-bar">
                   <div>
-                    <span class="protocol-highlight-card__label">Protocolo do seu pedido</span>
-                    <strong class="protocol-highlight-card__code">{{ protocol }}</strong>
+                    <span class="protocol-bar__label">Nº do pedido</span>
+                    <strong class="protocol-bar__code tabular">{{ protocol }}</strong>
                   </div>
                   <button
                     type="button"
@@ -1788,7 +1743,7 @@ function stepSavedLabel(stepNum) {
                     @click="copyTextToClipboard(protocol, 'protocol')"
                   >
                     <Copy :size="15" :stroke-width="2" aria-hidden="true" />
-                    <span>{{ copiedProtocol ? 'Copiado!' : 'Copiar protocolo' }}</span>
+                    <span>{{ copiedProtocol ? 'Copiado!' : 'Copiar número' }}</span>
                   </button>
                 </div>
 
@@ -1805,26 +1760,22 @@ function stepSavedLabel(stepNum) {
             </section>
 
             <!-- ============================================================
-                 PASSO 5 DE 5 — TUDO PRONTO (PROTOCOLO + CONTRATO + OS + REGRA DE AGENDAMENTO)
+                 PASSO 5 DE 5: TUDO PRONTO (PROTOCOLO + CONTRATO + OS + AGENDAMENTO)
                  ============================================================ -->
             <section v-else-if="currentStep === 5" class="step-section">
-              <div class="step-intro step-intro--compact">
-                <div class="icon-box icon-box--success">
-                  <CheckCircle2 :size="24" :stroke-width="2" aria-hidden="true" />
-                </div>
-                <span class="eyebrow">INSTALAÇÃO SOLICITADA</span>
-                <h2 id="assistant-dialog-title" class="step-title heading-editorial">
-                  Tudo pronto! Fibra Toaí <strong>a caminho.</strong>
+              <div class="step-intro">
+                <h2 id="assistant-dialog-title" class="step-title">
+                  Pedido confirmado!
                 </h2>
                 <p class="step-subtitle">
-                  Contrato gerado e Ordem de Serviço encaminhada para nossa equipe técnica local.
+                  Seu contrato foi gerado e o pedido de instalação já está com nossa equipe técnica.
                 </p>
               </div>
 
-              <div class="protocol-highlight-card protocol-highlight-card--featured">
+              <div class="protocol-bar">
                 <div>
-                  <span class="protocol-highlight-card__label">Protocolo oficial do pedido</span>
-                  <strong class="protocol-highlight-card__code">{{ protocol }}</strong>
+                  <span class="protocol-bar__label">Nº do pedido</span>
+                  <strong class="protocol-bar__code tabular">{{ protocol }}</strong>
                 </div>
                 <button
                   type="button"
@@ -1833,25 +1784,27 @@ function stepSavedLabel(stepNum) {
                 >
                   <Check v-if="copiedProtocol" :size="15" :stroke-width="2.3" aria-hidden="true" />
                   <Copy v-else :size="15" :stroke-width="2" aria-hidden="true" />
-                  <span>{{ copiedProtocol ? 'Protocolo copiado!' : 'Copiar protocolo' }}</span>
+                  <span>{{ copiedProtocol ? 'Número copiado!' : 'Copiar número' }}</span>
                 </button>
               </div>
 
-              <div class="done-details-grid">
-                <div class="done-detail-item">
-                  <span class="done-detail-item__label">Ordem de Serviço (OS)</span>
-                  <strong>#{{ ixcState.serviceOrderId }} · Encaminhada à operação</strong>
+              <div class="hairline-list done-list">
+                <div class="hairline-row done-list__row">
+                  <span class="done-list__label">Nº da ordem de serviço</span>
+                  <strong class="tabular">#{{ ixcState.serviceOrderId }} · Com a equipe técnica</strong>
                 </div>
-                <div class="done-detail-item">
-                  <span class="done-detail-item__label">Contrato vinculado</span>
-                  <strong>#{{ ixcState.contractId }} ({{ activePlan?.name }})</strong>
+                <div class="hairline-row done-list__row">
+                  <span class="done-list__label">Contrato</span>
+                  <strong class="tabular">
+                    #{{ ixcState.contractId }} · Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}
+                  </strong>
                 </div>
-                <div class="done-detail-item">
-                  <span class="done-detail-item__label">Endereço confirmado</span>
+                <div class="hairline-row done-list__row">
+                  <span class="done-list__label">Endereço</span>
                   <strong>{{ fullAddressSummary }}</strong>
                 </div>
-                <div class="done-detail-item">
-                  <span class="done-detail-item__label">Condição financeira</span>
+                <div class="hairline-row done-list__row">
+                  <span class="done-list__label">Pagamento</span>
                   <strong>
                     <template v-if="ixcState.advanceLinkedToInvoice">
                       {{ advanceTargetLabel }} quitada ·
@@ -1869,19 +1822,19 @@ function stepSavedLabel(stepNum) {
               </div>
 
               <!-- REGRA ESTRITA DO FLUXOGRAMA: Exibir data e período APENAS se agendados -->
-              <div class="schedule-box">
+              <div class="tonal-panel schedule-panel">
                 <template v-if="ixcState.scheduleConfirmed">
-                  <div class="schedule-box__confirmed">
-                    <div class="schedule-box__confirmed-info">
+                  <div class="schedule-panel__confirmed">
+                    <div class="schedule-panel__confirmed-info">
                       <Calendar :size="18" :stroke-width="2" aria-hidden="true" />
                       <div>
-                        <span class="schedule-box__kicker">AGENDAMENTO CONFIRMADO</span>
-                        <strong>{{ ixcState.scheduledDate }} · {{ ixcState.scheduledPeriod }}</strong>
+                        <span class="schedule-panel__label">Agendamento confirmado</span>
+                        <strong class="tabular">{{ ixcState.scheduledDate }} · {{ ixcState.scheduledPeriod }}</strong>
                       </div>
                     </div>
                     <button
                       type="button"
-                      class="text-link text-link--xs"
+                      class="text-link text-link--sm"
                       @click="
                         clearInstallationSchedule();
                         handleOpenSchedulePicker()
@@ -1893,9 +1846,9 @@ function stepSavedLabel(stepNum) {
                 </template>
 
                 <template v-else>
-                  <div class="schedule-box__unscheduled">
+                  <div class="schedule-panel__unscheduled">
                     <p>
-                      Nossa equipe confirmará a data e o período de instalação diretamente com você pelo WhatsApp informado ({{ customer.phone }}).
+                      Vamos combinar o dia da instalação pelo WhatsApp <span class="tabular">{{ customer.phone }}</span>.
                     </p>
                     <button
                       v-if="!showSchedulePicker"
@@ -1903,38 +1856,45 @@ function stepSavedLabel(stepNum) {
                       class="text-link"
                       @click="handleOpenSchedulePicker"
                     >
-                      Deseja escolher data e turno agora? Selecionar horário
+                      Quer escolher agora? Selecionar horário
                     </button>
                   </div>
 
                   <div v-if="showSchedulePicker" class="schedule-picker">
-                    <span class="schedule-picker__label">Escolha a data e o período disponível:</span>
-                    <div class="schedule-picker__chips">
+                    <span class="schedule-picker__label">Escolha a data preferencial</span>
+                    <div class="segmented-control segmented-control--wrap" role="radiogroup" aria-label="Datas disponíveis">
                       <button
                         v-for="slot in availableScheduleSlots"
                         :key="slot.id"
                         type="button"
-                        class="slot-chip"
-                        :class="{ 'is-selected': selectedSlotDate === slot.display }"
+                        role="radio"
+                        :aria-checked="selectedSlotDate === slot.display"
+                        class="segmented-control__option tabular"
+                        :class="{ 'is-active': selectedSlotDate === slot.display }"
                         @click="selectedSlotDate = slot.display"
                       >
                         {{ slot.display }}
                       </button>
                     </div>
 
-                    <div class="schedule-picker__chips">
+                    <span class="schedule-picker__label">Escolha o período</span>
+                    <div class="segmented-control segmented-control--wrap" role="radiogroup" aria-label="Períodos disponíveis">
                       <button
                         type="button"
-                        class="slot-chip"
-                        :class="{ 'is-selected': selectedSlotPeriod === 'Manhã (08h às 12h)' }"
+                        role="radio"
+                        :aria-checked="selectedSlotPeriod === 'Manhã (08h às 12h)'"
+                        class="segmented-control__option tabular"
+                        :class="{ 'is-active': selectedSlotPeriod === 'Manhã (08h às 12h)' }"
                         @click="selectedSlotPeriod = 'Manhã (08h às 12h)'"
                       >
                         Manhã (08h às 12h)
                       </button>
                       <button
                         type="button"
-                        class="slot-chip"
-                        :class="{ 'is-selected': selectedSlotPeriod === 'Tarde (13h às 18h)' }"
+                        role="radio"
+                        :aria-checked="selectedSlotPeriod === 'Tarde (13h às 18h)'"
+                        class="segmented-control__option tabular"
+                        :class="{ 'is-active': selectedSlotPeriod === 'Tarde (13h às 18h)' }"
                         @click="selectedSlotPeriod = 'Tarde (13h às 18h)'"
                       >
                         Tarde (13h às 18h)
@@ -1947,7 +1907,7 @@ function stepSavedLabel(stepNum) {
                         class="btn btn--ghost btn--sm"
                         @click="showSchedulePicker = false"
                       >
-                        Confirmar depois no WhatsApp
+                        Prefiro combinar depois
                       </button>
                       <button
                         type="button"
@@ -1962,7 +1922,7 @@ function stepSavedLabel(stepNum) {
               </div>
 
               <div class="inline-links-row">
-                <button type="button" class="text-link text-link--xs" @click="handleStartFreshOrder">
+                <button type="button" class="text-link text-link--sm" @click="handleStartFreshOrder">
                   Iniciar consulta para outro endereço
                 </button>
               </div>
@@ -1970,7 +1930,7 @@ function stepSavedLabel(stepNum) {
           </div>
 
           <!-- ================================================================
-               RODAPÉ DE AÇÃO FIXO (STICKY MOBILE / FIXO DESKTOP)
+               RODAPÉ DE AÇÃO FIXO (MÁX. 1 BOTÃO PRIMÁRIO LARANJA .btn--cta)
                ================================================================ -->
           <footer class="assistant-footer">
             <!-- Rodapé Modo Retomada -->
@@ -1998,7 +1958,7 @@ function stepSavedLabel(stepNum) {
               </template>
 
               <template v-else-if="addressSubstate === 'inconclusive'">
-                <button type="button" class="btn btn--outline" @click="returnToAddressForm('address')">
+                <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
                   Revisar endereço
                 </button>
                 <button type="button" class="btn btn--cta" @click="submitTechnicalValidationRequest">
@@ -2008,7 +1968,7 @@ function stepSavedLabel(stepNum) {
               </template>
 
               <template v-else-if="addressSubstate === 'second-install'">
-                <button type="button" class="btn btn--outline" @click="handleAdjustComplement">
+                <button type="button" class="btn btn--ghost" @click="handleAdjustComplement">
                   Revisar complemento
                 </button>
                 <button type="button" class="btn btn--cta" @click="authorizeSecondInstallationAndProceed">
@@ -2029,7 +1989,7 @@ function stepSavedLabel(stepNum) {
               </template>
 
               <template v-else-if="addressSubstate === 'tech-validation-sent' || addressSubstate === 'neutral-sent'">
-                <button type="button" class="btn btn--outline" @click="closeModal">
+                <button type="button" class="btn btn--ghost" @click="closeModal">
                   Voltar ao site
                 </button>
                 <a
@@ -2055,7 +2015,7 @@ function stepSavedLabel(stepNum) {
                 <span>Voltar</span>
               </button>
               <button type="button" class="btn btn--cta" @click="confirmPlanStep">
-                <span>Continuar com {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}</span>
+                <span class="tabular">Continuar com {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}</span>
                 <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
               </button>
             </template>
@@ -2074,7 +2034,7 @@ function stepSavedLabel(stepNum) {
                 rel="noopener noreferrer"
               >
                 <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
-                <span>Concluir pelo WhatsApp</span>
+                <span>Terminar pelo WhatsApp</span>
               </a>
               <button
                 v-else
@@ -2083,7 +2043,7 @@ function stepSavedLabel(stepNum) {
                 :disabled="stepProcessing"
                 @click="confirmCustomerStep"
               >
-                <span>{{ stepProcessing ? 'Validando...' : 'Continuar para pagamento' }}</span>
+                <span>{{ stepProcessing ? 'Validando...' : 'Ir para o pagamento' }}</span>
                 <ArrowRight v-if="!stepProcessing" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
               </button>
             </template>
@@ -2101,11 +2061,11 @@ function stepSavedLabel(stepNum) {
                   :disabled="stepProcessing"
                   @click="confirmOfferAndProceed"
                 >
-                  <span>
+                  <span class="tabular">
                     {{
                       amountDueToday > 0
                         ? `Ir para pagamento (${amountDueTodayFormatted})`
-                        : 'Confirmar assinatura'
+                        : 'Confirmar pedido'
                     }}
                   </span>
                   <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
@@ -2128,12 +2088,12 @@ function stepSavedLabel(stepNum) {
                   :disabled="stepProcessing"
                   @click="submitOnlinePayment"
                 >
-                  <span>
+                  <span class="tabular">
                     {{
                       stepProcessing
                         ? 'Processando...'
                         : ixcState.paymentMethod === 'pix'
-                          ? 'Já paguei · Confirmar Pix'
+                          ? 'Já paguei'
                           : `Pagar ${amountDueTodayFormatted}`
                     }}
                   </span>
@@ -2142,7 +2102,7 @@ function stepSavedLabel(stepNum) {
               </template>
 
               <template v-else-if="paymentSubstate === 'timeout'">
-                <button type="button" class="btn btn--outline" @click="restartPaymentWindow()">
+                <button type="button" class="btn btn--ghost" @click="restartPaymentWindow()">
                   Tentar novamente
                 </button>
                 <a
@@ -2159,7 +2119,7 @@ function stepSavedLabel(stepNum) {
 
             <!-- Rodapé Passo 5 -->
             <template v-else-if="currentStep === 5">
-              <button type="button" class="btn btn--outline" @click="closeModal">
+              <button type="button" class="btn btn--ghost" @click="closeModal">
                 Voltar ao site
               </button>
               <a
@@ -2181,8 +2141,14 @@ function stepSavedLabel(stepNum) {
 
 <style scoped>
 /* ==========================================================================
-   MODAL CONTAINER & BACKDROP (DESKTOP SPLIT >= 860px | MOBILE SHEET < 860px)
+   DISCIPLINA v3 (GEMINI FRONTEND DESIGN)
+   Exatamente 3 tamanhos: var(--text-heading), var(--text-body), var(--text-sm).
+   Separação por espaço, hairlines e superfícies tonais simples.
    ========================================================================== */
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 .assistant-backdrop {
   position: fixed;
   inset: 0;
@@ -2196,13 +2162,13 @@ function stepSavedLabel(stepNum) {
 
 .assistant-dialog {
   width: min(100%, 1080px);
-  height: min(92dvh, 740px);
+  height: min(92dvh, 750px);
   min-height: 560px;
   background-color: var(--surface-primary);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-modal);
   display: grid;
-  grid-template-columns: 292px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr);
   overflow: hidden;
   animation: modalEnter var(--duration-normal) var(--ease-modal);
 }
@@ -2210,7 +2176,7 @@ function stepSavedLabel(stepNum) {
 @keyframes modalEnter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -2219,10 +2185,9 @@ function stepSavedLabel(stepNum) {
 }
 
 /* ==========================================================================
-   SIDEBAR ESQUERDA (--brand-navy-deep: #020F53)
+   SIDEBAR ESQUERDA (#020F53, SENTENCE CASE E MARCA OFICIAL)
    ========================================================================== */
 .assistant-sidebar {
-  position: relative;
   background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
   padding: 28px 24px 24px;
@@ -2234,12 +2199,10 @@ function stepSavedLabel(stepNum) {
 }
 
 .assistant-sidebar__brand {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.625rem;
+  gap: 0.5rem;
 }
 
 .assistant-sidebar__lockup {
@@ -2259,22 +2222,10 @@ function stepSavedLabel(stepNum) {
   height: auto;
 }
 
-.assistant-sidebar__arc {
-  position: absolute;
-  right: -20px;
-  bottom: -14px;
-  width: 164px;
-  height: auto;
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.assistant-sidebar__tag {
+.assistant-sidebar__subtitle {
   font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--brand-blue-soft);
 }
 
@@ -2292,12 +2243,12 @@ function stepSavedLabel(stepNum) {
   padding: 0.625rem 0.75rem;
   border-radius: var(--radius-md);
   color: var(--text-inverse-subtle);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-weight: 500;
   text-align: left;
   transition:
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease;
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
 }
 
 .assistant-stepper__btn:disabled {
@@ -2317,23 +2268,23 @@ function stepSavedLabel(stepNum) {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
   transition:
-    background-color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease,
-    color var(--duration-fast) ease;
+    background-color var(--duration-fast) var(--ease-studio),
+    border-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
 }
 
 .assistant-stepper__item.is-active .assistant-stepper__btn {
   background-color: rgba(21, 132, 232, 0.16);
-  border: 1px solid rgba(141, 201, 255, 0.22);
   color: var(--text-inverse);
   font-weight: 700;
 }
@@ -2354,22 +2305,35 @@ function stepSavedLabel(stepNum) {
   color: var(--brand-blue-soft);
 }
 
-/* Bloco SEU RESUMO na base da Sidebar */
+/* Bloco Seu resumo na base da Sidebar */
 .assistant-summary {
   margin-top: auto;
   padding-top: var(--space-5);
-  border-top: 1px solid var(--border-inverse);
+  border-top: 1px solid var(--hairline-inverse);
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
 }
 
+.assistant-summary__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .assistant-summary__heading {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-inverse-subtle);
+}
+
+.assistant-summary__arc {
+  width: 42px;
+  height: auto;
+  opacity: 0.85;
+  flex-shrink: 0;
 }
 
 .assistant-summary__row {
@@ -2380,7 +2344,7 @@ function stepSavedLabel(stepNum) {
 
 .assistant-summary__icon {
   color: var(--brand-blue-soft);
-  margin-top: 2px;
+  margin-top: 3px;
   flex-shrink: 0;
 }
 
@@ -2392,63 +2356,63 @@ function stepSavedLabel(stepNum) {
 }
 
 .assistant-summary__caption {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-inverse-subtle);
 }
 
 .assistant-summary__value {
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-inverse);
-  line-height: 1.3;
+  line-height: 1.35;
   word-break: break-word;
 }
 
-.assistant-protocol-pill {
+.assistant-protocol-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.625rem 0.75rem;
-  border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline-inverse);
 }
 
-.assistant-protocol-pill__info {
+.assistant-protocol-row__info {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
 }
 
-.assistant-protocol-pill__label {
-  font-size: var(--text-xs);
+.assistant-protocol-row__label {
+  font-size: var(--text-sm);
   color: var(--text-inverse-subtle);
 }
 
-.assistant-protocol-pill__code {
+.assistant-protocol-row__code {
   font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--brand-blue-soft);
-  letter-spacing: 0.02em;
 }
 
-.assistant-protocol-pill__copy {
+.assistant-protocol-row__copy {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: var(--radius-sm);
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.12);
   color: var(--text-inverse);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  transition: background-color var(--duration-fast) ease;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
-.assistant-protocol-pill__copy:hover {
+.assistant-protocol-row__copy:hover {
   background-color: rgba(255, 255, 255, 0.22);
 }
 
@@ -2456,7 +2420,7 @@ function stepSavedLabel(stepNum) {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-inverse-subtle);
 }
 
@@ -2491,26 +2455,13 @@ function stepSavedLabel(stepNum) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: 18px 36px 14px;
-}
-
-.assistant-header__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  padding: 16px 36px 14px;
 }
 
 .assistant-header__step {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-muted);
-}
-
-.assistant-header__name {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 800;
-  color: var(--brand-navy);
 }
 
 .assistant-header__right {
@@ -2523,13 +2474,16 @@ function stepSavedLabel(stepNum) {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.4375rem 0.75rem;
+  min-height: 38px;
+  padding: 0.375rem 0.875rem;
   border-radius: var(--radius-pill);
   background-color: var(--surface-secondary);
   color: var(--brand-navy);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  transition: background-color var(--duration-fast) ease;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
 }
 
 .assistant-resume-trigger:hover {
@@ -2538,35 +2492,34 @@ function stepSavedLabel(stepNum) {
 }
 
 .assistant-close-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--surface-primary);
+  background-color: var(--surface-secondary);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition:
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease;
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
 }
 
 .assistant-close-btn:hover {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
+  background-color: var(--surface-tint);
+  color: var(--brand-navy);
 }
 
 .assistant-progress {
   width: 100%;
   height: 3px;
-  background-color: var(--border-subtle);
+  background-color: var(--surface-secondary);
   overflow: hidden;
 }
 
 .assistant-progress__fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--brand-navy) 0%, var(--brand-blue) 100%);
+  background-color: var(--brand-blue);
   transition: width var(--duration-normal) var(--ease-out);
 }
 
@@ -2580,7 +2533,6 @@ function stepSavedLabel(stepNum) {
 
 .assistant-banner-compact {
   margin-bottom: var(--space-4);
-  padding: 0.75rem 1rem;
 }
 
 .step-section {
@@ -2596,39 +2548,20 @@ function stepSavedLabel(stepNum) {
   gap: 0.5rem;
 }
 
-.step-intro--compact {
-  gap: 0.375rem;
-}
-
-.step-intro__top-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.25rem;
-}
-
 .step-title {
-  font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
   color: var(--brand-navy);
 }
 
-.step-title.heading-editorial {
-  font-weight: 400;
-}
-
-.step-title.heading-editorial strong {
-  font-weight: 700;
-}
-
 .step-subtitle {
-  font-size: var(--text-sm);
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--text-secondary);
-  max-width: 54ch;
+  max-width: 58ch;
 }
 
 /* ==========================================================================
@@ -2654,7 +2587,7 @@ function stepSavedLabel(stepNum) {
 }
 
 .form-row--locality {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 82px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px;
 }
 
 .form-row--two {
@@ -2691,7 +2624,7 @@ function stepSavedLabel(stepNum) {
 .address-options {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
   padding-top: 0.25rem;
 }
 
@@ -2699,7 +2632,8 @@ function stepSavedLabel(stepNum) {
   display: inline-flex;
   align-items: flex-start;
   gap: 0.625rem;
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
@@ -2708,7 +2642,7 @@ function stepSavedLabel(stepNum) {
 .check-row input[type='checkbox'] {
   width: 18px;
   height: 18px;
-  margin-top: 2px;
+  margin-top: 3px;
   accent-color: var(--brand-blue);
   flex-shrink: 0;
   cursor: pointer;
@@ -2731,48 +2665,52 @@ function stepSavedLabel(stepNum) {
   align-items: center;
   gap: 0.25rem;
   color: var(--brand-blue);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: var(--text-body);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-align: left;
+  transition: color var(--duration-fast) var(--ease-studio);
 }
 
 .text-link:hover {
   color: var(--brand-navy);
 }
 
-.text-link--xs {
-  font-size: var(--text-xs);
+.text-link--sm {
+  font-size: var(--text-sm);
 }
 
-/* Boxes de apoio tonais v2 (sem bordas cinzas) */
-.summary-box {
-  padding: 0.9375rem 1.125rem;
+.text-link--inline {
+  margin-left: 0.35rem;
+  font-size: var(--text-sm);
+}
+
+/* Superfícies tonais simples de 1 camada (zero card-in-card) */
+.tonal-panel {
+  padding: 1rem 1.25rem;
   border-radius: var(--radius-md);
   background-color: var(--surface-secondary);
-  border: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.summary-box__label {
-  font-size: var(--text-xs);
+.tonal-panel__label {
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-muted);
 }
 
-.summary-box__value {
-  font-size: var(--text-sm);
+.tonal-panel__value {
+  font-size: var(--text-body);
   color: var(--text-primary);
 }
 
-.protocol-highlight-card {
+.protocol-bar {
   padding: 1.125rem 1.375rem;
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
   background-color: var(--surface-tint);
-  border: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2780,30 +2718,25 @@ function stepSavedLabel(stepNum) {
   gap: var(--space-3);
 }
 
-.protocol-highlight-card--featured {
-  background-color: var(--surface-secondary);
-}
-
-.protocol-highlight-card__label {
+.protocol-bar__label {
   display: block;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-.protocol-highlight-card__code {
+.protocol-bar__code {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 800;
+  font-size: var(--text-body);
+  font-weight: 700;
   color: var(--brand-navy);
-  letter-spacing: -0.01em;
 }
 
-.protocol-highlight-card__sub {
+.protocol-bar__sub {
   display: block;
   margin-top: 2px;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -2811,81 +2744,57 @@ function stepSavedLabel(stepNum) {
 .saved-protocols {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.5rem;
   padding-top: var(--space-2);
 }
 
 .saved-protocols__title {
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
-.saved-protocols__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.saved-protocol-card {
+.saved-protocol-row {
   width: 100%;
-  padding: 0.9375rem 1.125rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid transparent;
-  background-color: var(--surface-secondary);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding-inline: 0.5rem;
   text-align: left;
-  transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) ease;
 }
 
-.saved-protocol-card:hover {
-  border-color: var(--brand-blue);
-  background-color: var(--surface-tint);
-  transform: translateY(-1px);
+.saved-protocol-row:hover {
+  background-color: var(--surface-secondary);
 }
 
-.saved-protocol-card__main {
+.saved-protocol-row__main {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.saved-protocol-card__main strong {
+.saved-protocol-row__main strong {
   font-family: var(--font-display);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   color: var(--brand-navy);
 }
 
-.saved-protocol-card__main span {
-  font-size: var(--text-xs);
+.saved-protocol-row__main span {
+  font-size: var(--text-sm);
   color: var(--text-secondary);
+}
+
+.saved-protocol-row__step {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brand-blue);
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
-   PASSO 2 — CARDS SELECIONÁVEIS DE PLANOS
+   PASSO 2: OPÇÕES DE PLANOS (RADIOGROUP EM SUPERFÍCIE TONAL)
    ========================================================================== */
-.coverage-confirmed-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem;
-  margin-bottom: 0.25rem;
-}
-
-.coverage-confirmed-bar__addr {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
 .plan-picker {
   display: flex;
   flex-direction: column;
@@ -2904,10 +2813,9 @@ function stepSavedLabel(stepNum) {
   gap: var(--space-4);
   text-align: left;
   transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
+    border-color var(--duration-fast) var(--ease-studio),
+    background-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .plan-option:hover {
@@ -2916,9 +2824,8 @@ function stepSavedLabel(stepNum) {
 }
 
 .plan-option.is-selected {
-  border: 2px solid var(--brand-blue);
+  border-color: var(--brand-blue);
   background-color: var(--surface-tint);
-  box-shadow: var(--shadow-xs);
 }
 
 .plan-option__left {
@@ -2927,21 +2834,14 @@ function stepSavedLabel(stepNum) {
   gap: 0.35rem;
 }
 
-.plan-option__badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.plan-option__tier {
-  font-size: var(--text-xs);
+.plan-option__status {
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--brand-blue);
 }
 
 .plan-option__specs {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -2961,6 +2861,9 @@ function stepSavedLabel(stepNum) {
   align-items: center;
   justify-content: center;
   color: var(--text-inverse);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    border-color var(--duration-fast) var(--ease-studio);
 }
 
 .plan-option.is-selected .plan-option__radio {
@@ -2968,19 +2871,18 @@ function stepSavedLabel(stepNum) {
   border-color: var(--brand-blue);
 }
 
-.b2b-callout {
+.b2b-inline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  background-color: var(--surface-secondary);
-  font-size: var(--text-xs);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
-.processing-pill {
+.processing-row {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -2988,55 +2890,53 @@ function stepSavedLabel(stepNum) {
   border-radius: var(--radius-md);
   background-color: var(--surface-tint);
   color: var(--brand-navy);
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-weight: 600;
 }
 
 /* ==========================================================================
-   PASSO 4 — REVISÃO DA OFERTA, ANTECIPAÇÃO, ACEITE & CHECKOUT 05:00
+   PASSO 4: REVISÃO EM HAIRLINES, CONTROLES SEGMENTADOS E PIX 05:00
    ========================================================================== */
-.offer-review-card {
-  padding: 1.125rem 1.375rem;
-  border-radius: 22px;
-  background-color: var(--surface-secondary);
-  border: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-.offer-review-card__row {
+.review-list__row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--hairline);
+  padding-block: 0.875rem;
 }
 
-.offer-review-card__label {
+.review-list__label {
   display: block;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   margin-bottom: 2px;
 }
 
-.offer-review-card__val {
-  font-size: var(--text-sm);
+.review-list__val {
+  font-size: var(--text-body);
   color: var(--text-primary);
 }
 
-.offer-review-card__metrics {
+.review-list__metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
-  align-items: center;
+  align-items: baseline;
+  padding-block: 0.875rem;
 }
 
-.offer-review-card__today {
+.review-list__metrics strong {
+  font-size: var(--text-body);
+  color: var(--text-primary);
+}
+
+.review-list__free {
+  color: var(--status-success);
+}
+
+.review-list__today {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brand-navy);
 }
 
@@ -3047,7 +2947,7 @@ function stepSavedLabel(stepNum) {
 }
 
 .choice-block__title {
-  font-size: var(--text-sm);
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -3058,7 +2958,7 @@ function stepSavedLabel(stepNum) {
   gap: 0.75rem;
 }
 
-.choice-card {
+.choice-option {
   padding: 1rem 1.125rem;
   border-radius: 20px;
   border: 2px solid transparent;
@@ -3068,75 +2968,60 @@ function stepSavedLabel(stepNum) {
   gap: 0.375rem;
   text-align: left;
   transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease;
+    border-color var(--duration-fast) var(--ease-studio),
+    background-color var(--duration-fast) var(--ease-studio);
 }
 
-.choice-card:hover {
+.choice-option:hover {
   background-color: var(--surface-tint);
 }
 
-.choice-card.is-selected {
+.choice-option.is-selected {
   border-color: var(--brand-blue);
   background-color: var(--surface-tint);
 }
 
-.choice-card__top {
+.choice-option__top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.choice-card__top strong {
+.choice-option__top strong {
+  font-size: var(--text-body);
+  color: var(--brand-navy);
+  line-height: 1.35;
+}
+
+.choice-option__price {
   font-size: var(--text-sm);
-  color: var(--brand-navy);
-  line-height: 1.3;
-}
-
-.choice-card p {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
-.recurrence-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-}
-
-.recurrence-pill {
-  flex: 1 1 220px;
-  min-height: 46px;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
-  background-color: var(--surface-secondary);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--text-xs);
   font-weight: 700;
+  color: var(--brand-blue);
+  white-space: nowrap;
+}
+
+.choice-option p {
+  font-size: var(--text-sm);
   color: var(--text-secondary);
-  text-align: left;
-  transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease;
+  line-height: var(--leading-sm);
 }
 
-.recurrence-pill:hover {
-  background-color: var(--surface-tint);
+.segmented-control--wrap {
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 18px;
 }
 
-.recurrence-pill.is-selected {
-  border-color: var(--brand-blue);
-  background-color: var(--surface-tint);
-  color: var(--brand-navy);
+.segmented-control--full {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  border-radius: 18px;
 }
 
-.acceptance-box {
+.acceptance-panel {
   padding: 1rem 1.125rem;
   border-radius: 20px;
   border: 1.5px solid transparent;
@@ -3146,122 +3031,62 @@ function stepSavedLabel(stepNum) {
   gap: 0.5rem;
 }
 
-.acceptance-box.has-error {
+.acceptance-panel.has-error {
   border-color: var(--status-error);
   background-color: var(--status-error-bg);
 }
 
-.acceptance-box__links {
+.acceptance-panel__links {
   padding-left: 1.75rem;
 }
 
-.contract-terms-drawer {
+.acceptance-panel__terms {
   margin-left: 1.75rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-subtle);
-}
-
-.contract-terms-drawer p {
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-
-/* Checkout Online */
-.checkout-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.countdown-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-tint);
-  border: 1px solid var(--status-info-border);
-  color: var(--brand-navy);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.payment-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.payment-tab {
-  min-height: 46px;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
-  background-color: var(--surface-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  font-size: var(--text-xs);
-  font-weight: 700;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--text-secondary);
-  transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease;
 }
 
-.payment-tab:hover {
-  background-color: var(--surface-tint);
-}
-
-.payment-tab.is-active {
-  border-color: var(--brand-blue);
-  background-color: var(--surface-tint);
+.countdown-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-sm);
   color: var(--brand-navy);
 }
 
-.pix-box {
-  padding: 1.125rem 1.375rem;
+.pix-panel {
+  padding: 1.25rem;
   border-radius: 22px;
-  border: 0;
   background-color: var(--surface-secondary);
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: var(--space-4);
   align-items: center;
 }
 
-.pix-box__qr {
-  width: 124px;
-  height: 124px;
-  padding: 4px;
-  border-radius: var(--radius-md);
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-subtle);
-  display: grid;
-  place-items: center;
+.pix-panel__qr {
+  flex-shrink: 0;
 }
 
-.pix-box__content {
+.pix-panel__content {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.pix-box__title {
-  font-size: var(--text-sm);
+.pix-panel__title {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--brand-navy);
 }
 
-.pix-box__hint {
-  font-size: var(--text-xs);
+.pix-panel__hint {
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -3272,49 +3097,39 @@ function stepSavedLabel(stepNum) {
 }
 
 .pix-copy-row__input {
-  font-size: var(--text-base);
+  font-size: var(--text-body);
   color: var(--text-muted);
   background-color: var(--surface-primary);
   text-overflow: ellipsis;
 }
 
 /* ==========================================================================
-   PASSO 5 — RESUMO OPERACIONAL & AGENDAMENTO OPCIONAL ESTRITO
+   PASSO 5: RESUMO OPERACIONAL EM HAIRLINES E AGENDAMENTO OPCIONAL
    ========================================================================== */
-.done-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.done-detail-item {
-  padding: 0.9375rem 1.125rem;
-  border-radius: 18px;
-  background-color: var(--surface-secondary);
-  border: 0;
+.done-list__row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: 0.75rem;
 }
 
-.done-detail-item__label {
-  font-size: var(--text-xs);
+.done-list__label {
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
-.done-detail-item strong {
-  font-size: var(--text-sm);
+.done-list__row strong {
+  font-size: var(--text-body);
   color: var(--text-primary);
 }
 
-.schedule-box {
-  padding: 1.125rem 1.25rem;
-  border-radius: 22px;
-  border: 0;
-  background-color: var(--surface-secondary);
+.schedule-panel {
+  gap: 0.75rem;
 }
 
-.schedule-box__confirmed {
+.schedule-panel__confirmed {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3322,73 +3137,48 @@ function stepSavedLabel(stepNum) {
   gap: var(--space-3);
 }
 
-.schedule-box__confirmed-info {
+.schedule-panel__confirmed-info {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   color: var(--status-success);
 }
 
-.schedule-box__kicker {
+.schedule-panel__label {
   display: block;
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
-.schedule-box__confirmed-info strong {
-  font-size: var(--text-sm);
+.schedule-panel__confirmed-info strong {
+  font-size: var(--text-body);
   color: var(--text-primary);
 }
 
-.schedule-box__unscheduled {
+.schedule-panel__unscheduled {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
 }
 
-.schedule-box__unscheduled p {
-  font-size: var(--text-sm);
+.schedule-panel__unscheduled p {
+  font-size: var(--text-body);
   color: var(--text-primary);
 }
 
 .schedule-picker {
-  margin-top: 0.875rem;
   padding-top: 0.875rem;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
 }
 
 .schedule-picker__label {
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-secondary);
-}
-
-.schedule-picker__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.slot-chip {
-  min-height: 38px;
-  padding: 0.375rem 0.875rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-strong);
-  background-color: var(--surface-primary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.slot-chip.is-selected {
-  border-color: var(--brand-blue);
-  background-color: var(--brand-blue);
-  color: var(--text-inverse);
 }
 
 .schedule-picker__actions {
@@ -3404,7 +3194,7 @@ function stepSavedLabel(stepNum) {
 .assistant-footer {
   flex-shrink: 0;
   padding: 16px 36px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--hairline);
   background-color: var(--surface-primary);
   display: flex;
   align-items: center;
@@ -3413,7 +3203,7 @@ function stepSavedLabel(stepNum) {
 }
 
 /* ==========================================================================
-   RESPONSIVIDADE MOBILE-FIRST (< 860px — OTIMIZADO PARA 390x844)
+   RESPONSIVIDADE MOBILE-FIRST (< 860px, TESTADO PARA 390x844)
    ========================================================================== */
 @media (max-width: 859px) {
   .assistant-backdrop {
@@ -3459,15 +3249,15 @@ function stepSavedLabel(stepNum) {
   }
 
   .assistant-mobile-bar__kicker {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     color: var(--brand-blue-soft);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .assistant-mobile-bar__title {
     font-family: var(--font-display);
-    font-size: var(--text-sm);
-    font-weight: 800;
+    font-size: var(--text-body);
+    font-weight: 700;
     color: var(--text-inverse);
     white-space: nowrap;
     overflow: hidden;
@@ -3482,17 +3272,17 @@ function stepSavedLabel(stepNum) {
   }
 
   .assistant-mobile-pill {
-    min-height: 36px;
-    padding: 0.35rem 0.65rem;
+    min-height: 38px;
+    padding: 0.35rem 0.7rem;
     border-radius: var(--radius-pill);
     background-color: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
     color: var(--text-inverse);
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: var(--text-xs);
-    font-weight: 700;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: background-color var(--duration-fast) var(--ease-studio);
   }
 
   .assistant-mobile-close {
@@ -3510,14 +3300,10 @@ function stepSavedLabel(stepNum) {
     background-color: rgba(255, 255, 255, 0.16);
   }
 
-  .assistant-progress--mobile .assistant-progress__fill {
-    background: var(--brand-blue);
-  }
-
   .assistant-mobile-drawer {
     padding: 12px 14px 14px;
-    border-top: 1px solid var(--border-inverse);
-    background-color: rgba(2, 15, 83, 0.98);
+    border-top: 1px solid var(--hairline-inverse);
+    background-color: var(--brand-navy-deep);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -3527,12 +3313,12 @@ function stepSavedLabel(stepNum) {
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.5rem;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
 
   .assistant-mobile-drawer__label {
     display: block;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     color: var(--text-inverse-subtle);
   }
 
@@ -3541,10 +3327,9 @@ function stepSavedLabel(stepNum) {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-md);
-    background-color: rgba(255, 255, 255, 0.08);
-    font-size: var(--text-xs);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--hairline-inverse);
+    font-size: var(--text-sm);
   }
 
   .assistant-mobile-drawer__footer {
@@ -3557,16 +3342,16 @@ function stepSavedLabel(stepNum) {
     align-items: center;
     gap: 0.375rem;
     color: var(--brand-blue-soft);
-    font-size: var(--text-xs);
-    font-weight: 700;
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-decoration: underline;
   }
 
   .mobile-inline-resume {
     display: inline-flex;
     color: var(--brand-blue);
-    font-size: var(--text-xs);
-    font-weight: 700;
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -3577,21 +3362,20 @@ function stepSavedLabel(stepNum) {
   }
 
   .assistant-body {
-    padding: 18px 16px 24px;
+    padding: 20px 16px 24px;
     -webkit-overflow-scrolling: touch;
   }
 
   .form-row--cep,
   .form-row--num,
   .form-row--two,
-  .choice-grid,
-  .done-details-grid {
+  .choice-grid {
     grid-template-columns: 1fr;
     gap: 0.875rem;
   }
 
   .form-row--locality {
-    grid-template-columns: minmax(0, 1fr) 74px;
+    grid-template-columns: minmax(0, 1fr) 78px;
   }
 
   .form-row--locality .field-group:first-child {
@@ -3601,31 +3385,31 @@ function stepSavedLabel(stepNum) {
   .plan-option {
     flex-direction: column;
     align-items: stretch;
-    padding: 0.9375rem 1rem;
+    padding: 1rem;
     gap: 0.75rem;
   }
 
   .plan-option__right {
     justify-content: space-between;
     padding-top: 0.625rem;
-    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-top: 1px solid var(--hairline);
   }
 
-  .offer-review-card__metrics {
+  .review-list__metrics {
     grid-template-columns: 1fr 1fr;
   }
 
-  .offer-review-card__metrics > div:last-child {
+  .review-list__metrics > div:last-child {
     grid-column: 1 / -1;
     padding-top: 0.5rem;
-    border-top: 1px dashed var(--border-subtle);
+    border-top: 1px solid var(--hairline);
   }
 
-  .payment-tabs {
+  .segmented-control--full {
     grid-template-columns: 1fr;
   }
 
-  .pix-box {
+  .pix-panel {
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
@@ -3640,6 +3424,11 @@ function stepSavedLabel(stepNum) {
     width: 100%;
   }
 
+  .done-list__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .assistant-footer {
     position: sticky;
     bottom: 0;
@@ -3650,7 +3439,28 @@ function stepSavedLabel(stepNum) {
   .assistant-footer .btn--cta {
     flex: 1;
     padding-inline: 1rem;
-    font-size: var(--text-sm);
+    font-size: var(--text-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-dialog,
+  .spin-icon {
+    animation: none;
+  }
+
+  .assistant-stepper__btn,
+  .assistant-stepper__circle,
+  .assistant-protocol-row__copy,
+  .assistant-resume-trigger,
+  .assistant-close-btn,
+  .assistant-progress__fill,
+  .text-link,
+  .plan-option,
+  .plan-option__radio,
+  .choice-option,
+  .assistant-mobile-pill {
+    transition: none;
   }
 }
 </style>

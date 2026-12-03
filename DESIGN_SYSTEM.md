@@ -1,84 +1,55 @@
-# Toaí Telecom — Design System v2 (Padrão Estúdio Autoral)
+# Toaí Telecom: Design System v3 (Gemini Frontend Design)
 
-> **Diretriz Criativa v2:** Sair definitivamente da aparência de *"dashboard SaaS cheio de caixinhas e texto"* e elevar o site da **Toaí Telecom** ao padrão dos melhores estúdios autorais brasileiros (**3D Telecom**, **Total Plast**, **Vitta Laranja**, **Açosul** e **Aventa**), preservando o DNA oficial da marca (`#041984`, `#020F53`, `#1584E8`, `#ED6306`) e a moldura de 5 etapas da **Assinatura Assistida**.
-
----
-
-## 1. Os 6 Pilares da Direção de Arte v2
-
-1. **Tipografia com Personalidade da Marca (`Rubik` + `Instrument Sans`):**
-   - `--font-display: 'Rubik'` (`400`, `500`, `600`, `700`, `800`) — herda os cantos *squircle* sutilmente arredondados e o `a` de dois andares da logomarca `toaí`, entregando algarismos monumentais (`100` / `300` / `600 Mega`, `R$ 99,90`) sem parecer infantil nem clichê de IA.
-   - `--font-body: 'Instrument Sans'` (`400`, `500`, `600`, `700`) — a mesma família limpa e contemporânea da referência de telecom **3D Telecom**.
-   - **Contraste interno de peso nas manchetes (`.heading-editorial`):** Títulos em `400 Regular` com palavras-chave em `<strong>` (`700 Bold`) ou `<em>` (`700 Bold` em `--brand-blue` / `--brand-blue-soft`), criando ritmo visual imediato.
-2. **Logo Limpa no Header (`/brand/logo-wordmark.svg`):**
-   - Regra expressa do usuário: no cabeçalho principal usar **apenas a palavra estilizada `toaí`** (`/brand/logo-wordmark.svg`), sem caixa ao redor e sem o subtítulo `Telecom`, com altura generosa e respiro.
-3. **Formas Proprietárias Derivadas da Marca (*Brand Shapes*):**
-   - O **arco do sorriso** (`/brand/smile-arc.svg`) e o **squircle** da Toaí viram arquitetura de página: banner principal emoldurado (`--radius-banner: clamp(28px, 3.8vw, 48px)`), cantos assimétricos (`--radius-asymmetric: 48px 16px 48px 16px`, `--radius-smile-card: 24px 24px 24px 64px`) e aberturas/fechamentos curvos de seção (`--radius-arch-top: 48px 48px 0 0`, `--radius-arch-bottom: 0 0 48px 48px`).
-4. **Quebra de Moldura (`Pop-out`) com a Embaixadora 4K em Alfa:**
-   - Recortes transparentes de estúdio (`/images/embaixadora-hero.webp` e `/images/embaixadora-b2b.webp`) prontos para emergir por cima de arcos concêntricos e bordas superiores de banners/cards (`.card--popout`), exatamente como na **3D Telecom** e **Açosul**.
-5. **Fim das "Caixinhas com Borda Cinza":**
-   - Grid amplo `--container-max: 1320px` e respiro vertical `--section-space: clamp(80px, 8.5vw, 120px)`.
-   - Cards flutuam por **puro contraste tonal de superfície** (`#F3F6FC` sobre `#FFFFFF` e `#FFFFFF` sobre `#F3F6FC`, `border: 0`). Listas e FAQs usam divisores finos abertos (`.hairline-list` / `.hairline-row`) em vez de pilhas de retângulos engessados.
-   - **Hierarquia rigorosa de conversão:** **NO MÁXIMO 1 botão `--cta-orange` (`.btn--cta`) visível por dobra!** Demais ações usam `.btn--navy`, `.btn--outline` ou `.circle-arrow`.
-6. **Metade do Texto, Dobro do Impacto (450–700 palavras na home):**
-   - Máx. 4 itens curtos por plano (sem repetir Download/Upload/Wi-Fi em dois lugares), títulos diretos de 4 a 7 palavras e seção **"Sinergia: 04 → 01"** exibindo as **4 logomarcas oficiais reais** sobre cápsulas brancas padronizadas (`.founder-pill`).
+> **Diretriz Mestra v3:** Evolução integral guiada por `gemini-frontend-design/SKILL.md`: abertura arquitetural sem template 50/50 engessado, disciplina estrita de **3 tamanhos tipográficos abaixo da Hero**, **zero eyebrows ou chips decorativos**, separação arquitetural por espaço/hairlines/superfícies tonais e higiene total de copy e transições.
 
 ---
 
-## 2. Tokens Principais (`src/design-system/tokens.css`)
+## 1. Disciplina Tipográfica Estrita (`SKILL.md` §1 & §5)
 
-- **Superfícies (75%):** `--surface-primary: #FFFFFF` · `--surface-secondary: #F3F6FC` · `--surface-tint: #E8F2FF` · `--surface-warm: #FFF6F0`
-- **Marca (20%):** `--brand-navy: #041984` (`--brand-navy-hover: #092B9E`) · `--brand-navy-deep: #020F53` · `--brand-blue: #1584E8` · `--brand-blue-soft: #8DC9FF`
-- **Conversão Exclusiva (5% — máx. 1 por dobra):** `--cta-orange: #ED6306` (`--cta-orange-hover: #D95800`)
-- **Escala Tipográfica (Piso estrito `12px` / `0.75rem`):**
-  - `--text-h1: clamp(2.35rem, 4.6vw, 4.05rem)` (`lh: 1.05`, `-0.025em`)
-  - `--text-h2: clamp(2rem, 3.6vw, 3.25rem)` (`lh: 1.10`, `-0.02em`)
-  - Inputs `.field-input`: sempre `1rem` (`16px`).
-- **Botões Pill & Microinterações (`src/design-system/components.css`):**
-  - `.btn`: `border-radius: 9999px`, `min-height: 50px`, `padding: 0 28px`, curva `cubic-bezier(0.22, 1, 0.36, 1)` (`250ms`).
-  - No `:hover` de `.btn`, ícones `.btn__arrow` / `.lucide-arrow-right` deslizam `translateX(4px)` e ícones `.btn__arrow-diag` / `.lucide-arrow-up-right` rotacionam `-45deg`.
-  - `.circle-arrow`: botão/indicador circular `44x44px` cuja seta `↗` rotaciona `-45deg` e preenche em `--brand-blue` no hover do card/linha.
-
----
-
-## 3. Manifesto Completo de Ativos v2 (`public/`)
-
-> **Regra Vite (`base: './'`):** Em tags estáticas `<template>`, use `src="/brand/..."` ou `src="/images/..."`. Em binds JS/CSS dinâmicos, use `publicAsset('...')` de `src/data/siteData.js`.
-
-### 3.1. Marca Toaí (`public/brand/`)
-| Arquivo | Uso Recomendado |
-| :--- | :--- |
-| `/brand/logo-wordmark.svg` | **Obrigatório no `SiteHeader`** — apenas `toaí` estilizado (`to` `#041984` + `aí` `#1584E8`), sem caixa e sem `Telecom`. |
-| `/brand/logo-wordmark-white.svg` | Wordmark `toaí` negativo (`to` `#FFFFFF` + `aí` `#1584E8`) para rodapé/superfícies escuras. |
-| `/brand/symbol-smile.svg` / `/brand/symbol-smile-white.svg` | Símbolo isolado (`t` + sorriso, sem moldura) nas versões positiva e negativa para selos e marcas d'água. |
-| `/brand/smile-arc.svg` | **Assinatura gráfica pura:** apenas o arco do sorriso azul (`#1584E8`) em curvas Bézier perfeitas para sublinhados curvos e arcos monumentais em camadas atrás da embaixadora. |
-| `/brand/logo-positive.svg` / `/brand/logo-negative.svg` | Assinaturas horizontais completas com `TELECOM` (quando necessário em documentos/modal). |
-| `/brand/favicon.svg` / `/brand/favicon.png` | Favicon oficial squircle. |
-
-### 3.2. As 4 Logos Oficiais das Marcas Formadoras (`public/brand/founders/`)
-Sempre renderizar sobre `.founder-pill` (`#FFFFFF`, `height: 82px`, `border-radius: 20px`) na seção **"Sinergia: 04 → 01"**:
-| Marca | Arquivo Principal | Formato / Tratamento |
-| :--- | :--- | :--- |
-| **NV7 Telecom** | `/brand/founders/nv7.webp` (`.png`) | Oficial transparente recortada no bbox exato (`25.5 KB`). |
-| **Conect Mais Telecom** | `/brand/founders/conect-mais.webp` (`.png`) | Oficial grafite + vermelho com desmixagem subpixel em alfa puro sem halo (`12.9 KB`). |
-| **Conexão Link** | `/brand/founders/conexao-link.svg` | Vetorial oficial 100% transparente (`12.6 KB`). |
-| **WVN Fibra** | `/brand/founders/wvn-fibra.webp` (`.png`) | Oficial transparente recortada no bbox exato (`17.2 KB`). |
-
-### 3.3. Embaixadora 4K em Alfa & Fotografias (`public/images/`)
-| Arquivo | Dimensões | Peso | Papel Editorial |
-| :--- | :---: | :---: | :--- |
-| `/images/embaixadora-hero.webp` | `808×1260` (RGBA) | `146.2 KB` | **Protagonista pop-out da Hero** — sorriso espontâneo segurando óculos azuis, base reta pronta para ancorar sobre arcos da Toaí. |
-| `/images/embaixadora-b2b.webp` | `778×1260` (RGBA) | `164.5 KB` | **Protagonista pop-out B2B / CTA** — olhar confiante sobre os óculos azuis, recorte de estúdio sem fundo. |
-| `/images/atendimento-toai.webp` | `1024×776` | `116.8 KB` | Foto real da central de atendimento Toaí Telecom (`96% satisfação`, `02:18 espera`). |
-| `/images/casa-conectada.webp` | `1280×960` | `142.6 KB` | Cena residencial luminosa sem artefatos. |
-| `/images/empresas-operacao.webp` | `900×1202` | `153.9 KB` | Operação empresarial em estúdio. |
-| `/images/eventos-conexao.webp` | `1440×636` | `149.7 KB` | Transmissão e conectividade ao vivo para eventos. |
-| `/images/hero-familia.webp` | `1520×760` | `134.3 KB` | Foto lifestyle complementar. |
+- **Máximo de 2 famílias tipográficas** (ambas com `font-variant-numeric: tabular-nums`; **zero 3ª fonte monospace** para preços, cronômetros ou protocolos):
+  - `--font-display: 'Rubik'` (`400;500;600;700;800`)
+  - `--font-body: 'Instrument Sans'` (`400;500;600;700`)
+- **Exatamente 3 degraus de tamanho abaixo da Hero (`src/design-system/tokens.css`):**
+  1. `--text-heading: clamp(2rem, 3.6vw, 3.25rem)` (`line-height: 1.08`, `letter-spacing: -0.03em`) para `<h2>` de seção e números protagonistas de velocidade/preço.
+  2. `--text-body: 1rem` (`16px`, `line-height: 1.55`) para **todos** os parágrafos, **todas** as listas de benefícios, **todos** os `<h3>` (diferenciados por peso `Rubik 700` e cor `--brand-navy`, nunca por tamanhos `18px–24px`), **todos** os botões e **todos** os inputs (`16px`).
+  3. `--text-sm: 0.875rem` (`14px`, `line-height: 1.45`) para metadados compactos, unidades (`R$`, `/mês`), notas e rodapé (**zero texto `< 13px` em toda a página**).
+- **Token isento exclusivo para a 1ª dobra:**
+  - `--text-hero: clamp(3.25rem, 8.2vw, 7.25rem)` (`line-height: 0.94`, `letter-spacing: -0.04em`) para o `<h1>` monumental da Hero.
+- **Sentence case obrigatório:** Todos os rótulos de navegação, tabelas, controles e botões usam *sentence case* (`Planos`, `Sinergia`, `Atendimento`, `Empresas`, `Dúvidas`, `Área do cliente`). **Proibido** usar micro-rótulos `ALL CAPS` espaçados.
 
 ---
 
-## 4. Contratos de Dados (`src/data/siteData.js`) & Componentes (`src/App.vue`)
+## 2. Higiene de UI, Separação Arquitetural e Movimento (`SKILL.md` §2, §3 & §4)
 
-- **`ORIGIN_STORY`:** Contém `conceptTitle: 'Sinergia: 04 → 01'`, `headline`, `description` enxuta e `founders` (array com os 4 objetos `{ id, name, logo, logoFallback, aspect }`).
-- **`ADHESION_WORKFLOW_CONFIG`:** Atualizado conforme `Diagrama wizard TOAI.drawio.pdf`, adotando o bureau **`TEIAH`** (`creditBureau: 'TEIAH'`, `creditCheckLabel: 'Consultar crédito na TEIAH'`).
-- **Contratos `props`/`emits` em `src/App.vue`:** Mantidos 100% estáveis (`SiteHeader`, `HeroSection`, `PlansSection`, `ServiceConstellation`, `SupportSection`, `BusinessSection`, `FaqSection`, `SiteFooter`, `SubscriptionAssistant`, `B2bModal`).
+1. **Zero poluição decorativa pré-título:**
+   - Seções começam **diretamente pelo `<h1>` ou `<h2>`**.
+   - **Proibidos** `.eyebrow` / `.kicker` acima de títulos, **proibidos** chips/badges decorativos não-interativos (arredondados ou retangulares) sobre fotos ou dentro de cards, **proibida** numeração decorativa (`01`, `02`, `[01 / 02]`) em seções não-sequenciais e **proibidas** barras de KPI/especificações no rodapé da Hero.
+2. **Zero "button walls" e zero gaiolas aninhadas ("card-in-card"):**
+   - **No máximo 1 botão CTA primário por seção de conteúdo** (`--cta-orange: #ED6306`).
+   - Para alternar modos ou segmentos (ex.: `Para sua casa` / `Para sua empresa`), usar controle de seleção conectado não-botão (`.segmented-control` + `.segmented-control__option` com `role="tablist"` / `role="tab"`).
+   - Agrupar informações por espaço em branco, divisores finos de `1px` (`.hairline-list` / `.hairline-row`) e contraste de superfície tonal (`#FFFFFF` vs `#F3F6FC`), sem aninhar caixas com borda dentro de outras caixas.
+3. **Movimento calibrado e explícito:**
+   - **Zero `transition: all`** em todo o projeto. Sempre declarar propriedades explícitas (`transform`, `opacity`, `background-color`, `border-color`, `color`, `box-shadow`) em `160ms–220ms cubic-bezier(0.22, 1, 0.36, 1)` e respeitar `@media (prefers-reduced-motion: reduce)`.
+4. **Higiene estrita de copy:**
+   - Títulos (`<h1>` a `<h3>`) inteiros (sem quebras `<br><em>`), diretos e liderados pelo benefício ao cliente (não por especificações brutas).
+   - **Zero travessões (`—`) ou en-dashes espaçados (` – `)** em todo o HTML e JS gerado.
+   - Preservação literal de **`Sinergia = 1>4`**, das 4 marcas reais (`NV7`, `Conect Mais`, `Conexão Link`, `WVN Fibra` via `.founder-tile`), dos 3 planos (`100`, `300`, `600 Mega`) e do bureau **`TEIAH`** no workflow de adesão.
+
+---
+
+## 3. Ativos Oficiais Prontos (`public/`)
+
+- **Marca Toaí (`public/brand/`):**
+  - `/brand/logo-completa.svg` e `/brand/logo-completa-white.svg` (`viewBox="0 0 968 327"`, derivados diretamente de `referencias/Logmarcas/Toai/Logo completa.svg`: assinatura principal do `SiteHeader` tanto em `y = 0` sobre o fundo escuro quanto após rolar sobre `#FFFFFF`, além de Sinergia `1>4`, Rodapé e Sidebar do Modal).
+  - `/brand/logo-wordmark.svg` e `/brand/logo-wordmark-white.svg` (variante auxiliar somente com `toaí`).
+  - `/brand/smile-arc.svg` (`viewBox="38 132 170 70"` sem corte) e `/brand/symbol-smile*.svg` (`viewBox="-4 -4 214 240"`).
+- **Marcas Formadoras (`public/brand/founders/`):**
+  - `/brand/founders/nv7.webp`, `/brand/founders/conect-mais.webp`, `/brand/founders/conexao-link.svg`, `/brand/founders/wvn-fibra.webp` (exibidas em `.founder-tile`).
+- **Fotografias e Recortes 4K (`public/images/`):**
+  - `/images/embaixadora-hero.webp` (`808×1260` RGBA), `/images/embaixadora-b2b.webp` (`778×1260` RGBA), `/images/atendimento-toai.webp` (`1024×776`), `/images/casa-conectada.webp`, `/images/empresas-operacao.webp`, `/images/eventos-conexao.webp`, `/images/hero-familia.webp`.
+
+---
+
+## 4. Contratos Estáveis em `src/App.vue` e `src/data/siteData.js`
+
+- Todos os exports de `src/data/siteData.js` (`BRAND_INFO`, `CHANNELS`, `NAV_LINKS`, `RESIDENTIAL_PLANS`, `PLAN_COMPARISON_ROWS`, `BUSINESS_PLANS`, `BUSINESS_SOLUTIONS`, `ORIGIN_STORY`, `CONSTELLATION_CARDS`, `SUPPORT_CENTER`, `FAQ_ITEMS`, `ADHESION_WORKFLOW_CONFIG`, `publicAsset`, `buildWhatsAppUrl`, `formatCep`, `generateToaiProtocol`) e todos os contratos `props`/`emits` em `src/App.vue` permanecem 100% compatíveis.
