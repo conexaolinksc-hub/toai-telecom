@@ -24,65 +24,6 @@
   padding-top: calc(var(--section-space) * 0.22);
 }
 
-/* --------------------------------------------------------------------------
-   ELEMENTOS DE APOIO DA MARCA (derivados do sorriso e do squircle da logo)
-   -------------------------------------------------------------------------- */
-
-/* Assinatura do sorriso abaixo dos títulos de seção */
-.brand-smile::after {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 16px;
-  margin-top: 10px;
-  background-color: var(--brand-blue);
-  -webkit-mask: url('/brand/smile-arc.svg') center / contain no-repeat;
-  mask: url('/brand/smile-arc.svg') center / contain no-repeat;
-}
-
-.brand-smile--center::after {
-  margin-inline: auto;
-}
-
-.brand-smile--inverse::after {
-  background-color: var(--brand-blue-soft);
-}
-
-/* Sorriso gigante e quase invisível como textura de fundo */
-.brand-arc-bg {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.brand-arc-bg::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: clamp(420px, 52vw, 820px);
-  aspect-ratio: 160 / 58;
-  right: -12%;
-  bottom: -6%;
-  background-color: var(--brand-blue);
-  opacity: 0.06;
-  -webkit-mask: url('/brand/smile-arc.svg') center / contain no-repeat;
-  mask: url('/brand/smile-arc.svg') center / contain no-repeat;
-  pointer-events: none;
-}
-
-.brand-arc-bg--left::before {
-  right: auto;
-  left: -14%;
-  bottom: auto;
-  top: 8%;
-  transform: rotate(180deg);
-}
-
-/* Moldura squircle (mesmo arredondamento do ícone da marca) */
-.brand-squircle {
-  border-radius: 22%;
-}
-
 .section--primary {
   background-color: var(--surface-primary);
 }
@@ -429,7 +370,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. SEPARAÇÃO ARQUITETURAL: HAIRLINES, SUPERFÍCIES TONAIS E FOUNDER TILES
+   5. SEPARAÇÃO ARQUITETURAL: HAIRLINES E SUPERFÍCIES TONAIS
    Zero gaiolas aninhadas ("card-in-card") e zero bordas cinzas redundantes
    -------------------------------------------------------------------------- */
 .hairline-list {
@@ -529,37 +470,6 @@ button:hover .circle-arrow,
 .card--popout {
   position: relative;
   overflow: visible;
-}
-
-/* Tiles limpos para as 4 logomarcas reais da Sinergia 04 -> 01 (sem gaiolas aninhadas) */
-.founder-tile,
-.founder-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 80px;
-  padding: 14px 22px;
-  border-radius: 20px;
-  background-color: var(--surface-primary);
-  overflow: hidden;
-  transition:
-    transform var(--duration-normal) var(--ease-studio),
-    opacity var(--duration-normal) var(--ease-studio);
-}
-
-.founder-tile:hover,
-.founder-pill:hover {
-  transform: translateY(-2px);
-}
-
-.founder-tile img,
-.founder-pill img {
-  max-height: 42px;
-  max-width: min(100%, 160px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
 }
 
 /* --------------------------------------------------------------------------

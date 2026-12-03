@@ -3,10 +3,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowRight,
   ArrowUpRight,
-  Clock,
   FileText,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
   ShieldCheck,
@@ -16,8 +14,8 @@ import {
   BRAND_INFO,
   CHANNELS,
   NAV_LINKS,
-  ORIGIN_STORY,
   buildWhatsAppUrl,
+  publicAsset,
 } from '../data/siteData.js'
 
 const props = defineProps({
@@ -33,10 +31,6 @@ const props = defineProps({
     type: Array,
     default: () => NAV_LINKS,
   },
-  originStory: {
-    type: Object,
-    default: () => ORIGIN_STORY,
-  },
 })
 
 const emit = defineEmits(['open-assistant', 'open-b2b'])
@@ -47,19 +41,19 @@ const LEGAL_TOPICS = {
   contracts: {
     title: 'Contratos de prestação de serviço (SCM)',
     paragraphs: [
-      'Nossos contratos seguem as regras da Anatel para internet fixa (Resolução nº 614/2013) e o Regulamento Geral de Direitos do Consumidor (Resolução nº 765/2023).',
-      'Ao contratar, você recebe por e-mail um resumo com o plano, o preço, as condições de instalação e as regras do roteador emprestado (comodato). Tudo fica ligado ao número do seu pedido.',
-      'Se você era cliente da NV7, Conect Mais, Conexão Link ou WVN Fibra, seus direitos de contrato continuam os mesmos.',
+      'Nossos contratos seguem integralmente as normas da Anatel para internet fixa (Resolução nº 614/2013) e o Regulamento Geral de Direitos do Consumidor (Resolução nº 765/2023).',
+      'Ao contratar, você recebe o resumo da oferta com plano, valor mensal, condições de instalação e regras de comodato do equipamento Wi-Fi vinculados ao número do seu pedido.',
+      'Você pode solicitar a segunda via do contrato vigente a qualquer momento pelos nossos canais oficiais de atendimento.',
     ],
     whatsappPrompt: 'Olá! Gostaria de solicitar a cópia vigente do Contrato SCM da Toaí Telecom.',
-    ctaText: 'Pedir meu contrato no WhatsApp',
+    ctaText: 'Solicitar contrato no WhatsApp',
   },
   privacy: {
     title: 'Política de privacidade e LGPD',
     paragraphs: [
-      'Pedimos só os dados que precisamos para ver se a fibra chega no seu endereço, analisar seu cadastro, emitir a fatura e agendar a instalação (Lei nº 13.709/2018, a LGPD).',
-      'Não vendemos seus dados para ninguém.',
-      'Quer corrigir um dado ou tirar uma dúvida sobre privacidade? Fale com nosso atendimento pelos canais oficiais.',
+      'Coletamos apenas os dados necessários para consultar viabilidade técnica no seu endereço, validar o cadastro, emitir faturas e agendar a instalação (Lei nº 13.709/2018, LGPD).',
+      'Não comercializamos seus dados pessoais com terceiros.',
+      'Para atualizar informações cadastrais ou esclarecer dúvidas sobre privacidade, fale com nosso atendimento pelos canais oficiais.',
     ],
     whatsappPrompt: 'Olá! Gostaria de atendimento sobre Privacidade e Proteção de Dados (LGPD) na Toaí Telecom.',
     ctaText: 'Falar sobre meus dados',
@@ -76,10 +70,6 @@ const whatsappMainHref = computed(() =>
 
 const whatsappSecondCopyHref = computed(() =>
   buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
-)
-
-const whatsappSupportHref = computed(() =>
-  buildWhatsAppUrl('Olá! Preciso de suporte técnico para minha internet Toaí Telecom.')
 )
 
 function openLegalModal(topic) {
@@ -111,17 +101,8 @@ onBeforeUnmount(() => {
 
 <template>
   <footer id="contato" class="site-footer-v3">
-    <!-- Marca d'água sutil proprietária -->
-    <img
-      src="/brand/symbol-smile-white.svg"
-      alt=""
-      aria-hidden="true"
-      class="site-footer-v3__watermark"
-    />
-
-    <!-- Bloco de fechamento direto no H2 com apenas 1 botão primário .btn--cta -->
     <div class="container site-footer-v3__cta-band">
-      <h2 class="site-footer-v3__cta-heading brand-smile brand-smile--inverse">Vamos ver se a fibra chega aí?</h2>
+      <h2 class="site-footer-v3__cta-heading">Vamos ver se a fibra chega no seu endereço?</h2>
 
       <div class="site-footer-v3__cta-actions">
         <button
@@ -139,12 +120,11 @@ onBeforeUnmount(() => {
           rel="noopener noreferrer"
         >
           <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
-          Ou fale com um vendedor
+          Ou fale com um consultor
         </a>
       </div>
     </div>
 
-    <!-- Colunas Institucionais Enxutas (3 colunas respiradas) -->
     <div class="container site-footer-v3__grid">
       <div class="site-footer-v3__brand-col">
         <a
@@ -153,7 +133,7 @@ onBeforeUnmount(() => {
           :aria-label="`${props.brand.name}: voltar ao início`"
         >
           <img
-            src="/brand/logo-completa-white.svg"
+            :src="props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')"
             :alt="props.brand.name"
             width="148"
             height="50"
@@ -163,15 +143,15 @@ onBeforeUnmount(() => {
         </a>
 
         <p class="site-footer-v3__manifesto">
-          Provedor de fibra da Grande Vitória, com rede e equipe técnica próprias.
-          {{ props.originStory?.brandsInline || 'Antes NV7, Conect Mais, Conexão Link e WVN Fibra. Agora, Toaí.' }}
+          Provedor de fibra óptica na Grande Vitória, com rede e equipe técnica próprias.
         </p>
       </div>
 
       <nav class="site-footer-v3__col" aria-label="Atalhos do site">
         <h3 class="site-footer-v3__col-title">Atalhos</h3>
         <ul class="site-footer-v3__links">
-          <li><a href="#planos">Planos</a></li>
+          <li><a href="#planos">Planos de fibra</a></li>
+          <li><a href="#movel">Toaí Móvel</a></li>
           <li>
             <a :href="whatsappSecondCopyHref" target="_blank" rel="noopener noreferrer">
               {{ props.channels.subscriberPortalLabel }} e 2ª via
@@ -200,7 +180,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="site-footer-v3__col">
-        <h3 class="site-footer-v3__col-title">Fale com a gente</h3>
+        <h3 class="site-footer-v3__col-title">Canais oficiais</h3>
         <ul class="site-footer-v3__contacts">
           <li>
             <a
@@ -229,7 +209,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Barra Regulatória e Copyright -->
     <div class="container site-footer-v3__bottom">
       <div class="site-footer-v3__copy">
         <span>© {{ props.brand.copyrightYear }} {{ props.brand.name }} · {{ props.brand.region }}</span>
@@ -255,7 +234,6 @@ onBeforeUnmount(() => {
       </nav>
     </div>
 
-    <!-- Modal Regulatório / LGPD -->
     <Teleport to="body">
       <div
         v-if="currentLegalDoc"
@@ -311,28 +289,14 @@ onBeforeUnmount(() => {
 <style scoped>
 .site-footer-v3 {
   position: relative;
-  overflow: hidden;
   background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
-  border-radius: var(--radius-arch-top);
+  border-radius: 0;
   padding-top: clamp(36px, 4.2vw, 52px);
   padding-bottom: 72px;
 }
 
-.site-footer-v3__watermark {
-  position: absolute;
-  right: -48px;
-  bottom: -64px;
-  width: clamp(280px, 32vw, 440px);
-  height: auto;
-  opacity: 0.04;
-  pointer-events: none;
-  user-select: none;
-}
-
 .site-footer-v3__cta-band {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -343,6 +307,7 @@ onBeforeUnmount(() => {
 }
 
 .site-footer-v3__cta-heading {
+  margin: 0;
   font-size: var(--text-heading);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
@@ -369,10 +334,7 @@ onBeforeUnmount(() => {
   text-underline-offset: 4px;
 }
 
-/* Grid Institucional Enxuto (3 colunas) */
 .site-footer-v3__grid {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.85fr) minmax(240px, 1fr);
   gap: clamp(24px, 3.5vw, 48px);
@@ -390,16 +352,10 @@ onBeforeUnmount(() => {
 .site-footer-v3__lockup {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-}
-
-.site-footer-v3__symbol {
-  height: 40px;
-  width: auto;
 }
 
 .site-footer-v3__wordmark {
-  height: 46px;
+  height: 44px;
   width: auto;
 }
 
@@ -407,31 +363,9 @@ onBeforeUnmount(() => {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--text-inverse-muted);
-  max-width: 34ch;
+  max-width: 36ch;
 }
 
-.site-footer-v3__sinergia {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--brand-blue);
-}
-
-.site-footer-v3__sinergia-title {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--brand-blue-soft);
-}
-
-.site-footer-v3__sinergia-brands {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--text-inverse-subtle);
-}
-
-/* Colunas de Links em Sentence Case */
 .site-footer-v3__col {
   display: flex;
   flex-direction: column;
@@ -470,7 +404,6 @@ onBeforeUnmount(() => {
   color: var(--text-inverse);
 }
 
-/* Canais Oficiais */
 .site-footer-v3__contacts {
   display: flex;
   flex-direction: column;
@@ -500,36 +433,11 @@ onBeforeUnmount(() => {
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.site-footer-v3__contact span {
-  display: block;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--text-inverse-subtle);
-}
-
 .site-footer-v3__contact:hover strong {
   color: var(--brand-blue-soft);
 }
 
-.site-footer-v3__meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--text-inverse-subtle);
-}
-
-.site-footer-v3__meta svg {
-  flex-shrink: 0;
-  margin-top: 0.15rem;
-  color: var(--brand-blue-soft);
-}
-
-/* Barra Inferior */
 .site-footer-v3__bottom {
-  position: relative;
-  z-index: 1;
   padding-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
@@ -563,7 +471,6 @@ onBeforeUnmount(() => {
   color: var(--text-inverse);
 }
 
-/* Modal Regulatório */
 .legal-backdrop {
   position: fixed;
   inset: 0;
@@ -629,10 +536,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 640px) {
-  .site-footer-v3 {
-    border-radius: 32px 32px 0 0;
-  }
-
   .site-footer-v3__cta-band .btn {
     width: 100%;
   }

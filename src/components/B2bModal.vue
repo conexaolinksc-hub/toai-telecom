@@ -9,7 +9,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-vue-next'
-import { BUSINESS_SOLUTIONS, CHANNELS, buildWhatsAppUrl } from '../data/siteData.js'
+import { BUSINESS_SOLUTIONS, CHANNELS, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
 
 const props = defineProps({
   open: {
@@ -43,13 +43,13 @@ const DEMAND_OPTIONS = [
     id: 'fibra-empresarial',
     label: 'Fibra para empresa',
     shortHint: 'Planos CNPJ com atendimento técnico prioritário.',
-    placeholderNeed: 'Ex.: Loja com 3 caixas, quero Wi-Fi pros clientes...',
+    placeholderNeed: 'Ex.: Loja com 3 caixas e Wi-Fi para clientes...',
   },
   {
     id: 'evento',
     label: 'Evento',
-    shortHint: 'Internet temporária pra feira, show ou transmissão.',
-    placeholderNeed: 'Ex.: Evento de 3 dias em Serra, ES, com transmissão e PIX...',
+    shortHint: 'Internet temporária para feira, show ou transmissão.',
+    placeholderNeed: 'Ex.: Evento de 3 dias em Serra, ES, com transmissão e Pix...',
   },
 ]
 
@@ -299,13 +299,13 @@ onBeforeUnmount(() => {
           aria-modal="true"
           aria-labelledby="b2b-modal-title"
         >
-          <!-- Cabeçalho Direto em Sentence Case (Zero eyebrows ALL CAPS) -->
+          <!-- Cabeçalho institucional direto em sentence case -->
           <header class="b2b-header">
             <div class="b2b-header__titles">
               <div class="b2b-header__top-row">
                 <div class="b2b-header__lockup">
                   <img
-                    src="/brand/symbol-smile-white.svg"
+                    :src="publicAsset('brand/symbol-smile-white.svg')"
                     alt=""
                     aria-hidden="true"
                     width="24"
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
                     class="b2b-header__symbol"
                   />
                   <img
-                    src="/brand/logo-wordmark-white.svg"
+                    :src="publicAsset('brand/logo-wordmark-white.svg')"
                     alt="Toaí"
                     width="78"
                     height="30"

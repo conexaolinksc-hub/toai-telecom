@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { ArrowUpRight } from 'lucide-vue-next'
-import { CHANNELS, SUPPORT_CENTER, buildWhatsAppUrl } from '../data/siteData.js'
+import { CHANNELS, SUPPORT_CENTER, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
 
 const props = defineProps({
   support: {
@@ -16,9 +16,7 @@ const props = defineProps({
 
 const emit = defineEmits(['open-assistant'])
 
-const openMetrics = computed(() =>
-  Array.isArray(props.support?.kpis) ? props.support.kpis : []
-)
+const fleetBannerSrc = computed(() => publicAsset('images/banner-frota-strada.webp'))
 
 const secondCopyHref = computed(() =>
   buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
@@ -34,44 +32,31 @@ function openResumeProtocol() {
 </script>
 
 <template>
-  <section id="atendimento" class="section section--secondary support-v3 brand-arc-bg brand-arc-bg--left" aria-labelledby="support-v3-heading">
+  <section id="atendimento" class="section section--secondary support-v3" aria-labelledby="support-v3-heading">
     <div class="container support-v3__grid">
-      <!-- Coluna da Foto: Limpa em moldura assimétrica, legenda abaixo em --text-sm -->
       <figure class="support-v3__figure">
         <div class="support-v3__frame">
           <img
-            src="/images/atendimento-toai.webp"
-            :alt="props.support.imageAlt || 'Equipe de atendimento da Toaí Telecom na central de relacionamento'"
+            :src="fleetBannerSrc"
+            alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
             width="1024"
-            height="776"
+            height="571"
             class="support-v3__photo"
             loading="lazy"
           />
         </div>
         <figcaption class="support-v3__caption">
-          Nossa central fica no Espírito Santo. Quem aparece aqui é quem atende você.
+          Frota identificada e equipe técnica própria atendendo na Grande Vitória.
         </figcaption>
       </figure>
 
-      <!-- Coluna Editorial: Direto no H2, métricas abertas e hairline-list -->
       <div class="support-v3__editorial">
         <header class="support-v3__header">
-          <h2 id="support-v3-heading" class="brand-smile">Chamou, quem responde é gente. E gente daqui.</h2>
+          <h2 id="support-v3-heading">Rede própria, frota na rua e atendimento daqui.</h2>
           <p class="support-v3__lead">
-            {{ props.support.description || 'Nossa central fica no Espírito Santo. Quem atende conhece a rede e sabe onde fica sua rua.' }}
+            Nossa central e nossas equipes de campo ficam no Espírito Santo, prontas para atender você com agilidade pelo WhatsApp ou telefone.
           </p>
         </header>
-
-        <dl v-if="openMetrics.length" class="support-v3__metrics" aria-label="Indicadores de atendimento da central Toaí">
-          <div
-            v-for="metric in openMetrics"
-            :key="metric.label"
-            class="support-v3__metric"
-          >
-            <dd class="support-v3__metric-val">{{ metric.value }}</dd>
-            <dt class="support-v3__metric-label">{{ metric.label }}</dt>
-          </div>
-        </dl>
 
         <div class="hairline-list support-v3__actions" role="list">
           <a
@@ -83,7 +68,7 @@ function openResumeProtocol() {
           >
             <div class="support-v3__row-copy">
               <h3 class="support-v3__row-title">2ª via e Pix</h3>
-              <p class="support-v3__row-desc">Peça no WhatsApp e o boleto ou o código Pix chega na hora.</p>
+              <p class="support-v3__row-desc">Solicite no WhatsApp e receba o boleto ou o código Pix na hora.</p>
             </div>
             <span class="circle-arrow" aria-hidden="true">
               <ArrowUpRight :size="19" :stroke-width="2" />
@@ -98,7 +83,7 @@ function openResumeProtocol() {
           >
             <div class="support-v3__row-copy">
               <h3 class="support-v3__row-title">Continuar meu pedido</h3>
-              <p class="support-v3__row-desc">Começou a contratar e parou? Digite o número do pedido e siga de onde estava.</p>
+              <p class="support-v3__row-desc">Iniciou uma contratação e parou? Informe o número do pedido e continue de onde estava.</p>
             </div>
             <span class="circle-arrow" aria-hidden="true">
               <ArrowUpRight :size="19" :stroke-width="2" />
@@ -131,7 +116,7 @@ function openResumeProtocol() {
 <style scoped>
 .support-v3__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(24px, 3.8vw, 48px);
   align-items: center;
 }
@@ -144,16 +129,18 @@ function openResumeProtocol() {
 }
 
 .support-v3__frame {
-  border-radius: 40px 12px 40px 12px;
+  border-radius: 20px;
   overflow: hidden;
   background-color: var(--brand-navy-deep);
+  box-shadow: var(--shadow-sm);
 }
 
 .support-v3__photo {
   width: 100%;
   height: auto;
-  aspect-ratio: 1024 / 776;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
+  display: block;
 }
 
 .support-v3__caption {
@@ -178,52 +165,9 @@ function openResumeProtocol() {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-secondary);
-  max-width: 56ch;
+  max-width: 54ch;
 }
 
-/* Métricas Abertas em --text-heading separadas por 1px hairline */
-.support-v3__metrics {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: clamp(28px, 4.5vw, 52px);
-}
-
-.support-v3__metric {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.support-v3__metric + .support-v3__metric {
-  padding-left: clamp(28px, 4.5vw, 52px);
-  border-left: 1px solid var(--hairline);
-}
-
-.support-v3__metric-val {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-heading);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: var(--tracking-heading);
-  color: var(--brand-navy);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.support-v3__metric + .support-v3__metric .support-v3__metric-val {
-  color: var(--brand-blue);
-}
-
-.support-v3__metric-label {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-/* Hairline List com H3 em --text-body (Rubik 700) */
 .support-v3__row {
   width: 100%;
   padding-block: 0.75rem;
@@ -258,26 +202,6 @@ function openResumeProtocol() {
 @media (max-width: 960px) {
   .support-v3__grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .support-v3__frame {
-    border-radius: 28px 10px 28px 10px;
-  }
-
-  .support-v3__metrics {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .support-v3__metric {
-    min-width: 0;
-  }
-
-  .support-v3__metric + .support-v3__metric {
-    padding-left: var(--space-4);
   }
 }
 </style>

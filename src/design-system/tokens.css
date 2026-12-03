@@ -9,13 +9,13 @@
      1. SUPERFÍCIES CLARAS E CONTRASTE TONAL (75% do layout)
      ------------------------------------------------------------------------ */
   --surface-primary: #FFFFFF;
-  --surface-secondary: #F3F6FC;
+  --surface-secondary: #F5F7FB;
   --surface-tint: #E8F2FF;
   --surface-subtle: #F8FAFD;
   --surface-overlay: rgba(2, 15, 83, 0.62);
 
   /* ------------------------------------------------------------------------
-     2. CORES INSTITUCIONAIS TOAÍ (20%)
+     2. CORES INSTITUCIONAIS TOAÍ & SUBMARCA TOAÍ MÓVEL (20%)
      ------------------------------------------------------------------------ */
   --brand-navy: #041984;
   --brand-navy-hover: #092B9E;
@@ -26,6 +26,10 @@
   --brand-blue-alpha-08: rgba(21, 132, 232, 0.08);
   --brand-blue-alpha-16: rgba(21, 132, 232, 0.16);
   --brand-navy-alpha-06: rgba(4, 25, 132, 0.06);
+
+  --brand-green: #16A34A;
+  --brand-green-bright: #22C55E;
+  --brand-green-soft: #4ADE80;
 
   /* ------------------------------------------------------------------------
      3. CONVERSÃO EXCLUSIVA (5%, no máximo 1 CTA primário por seção)
@@ -84,9 +88,9 @@
   --text-hero: clamp(3.25rem, 8.2vw, 7.25rem);
 
   /* OS 3 ÚNICOS TAMANHOS DO CORPO DA PÁGINA ABAIXO DA HERO */
-  --text-heading: clamp(2rem, 3.6vw, 3.25rem); /* H2 e valores/velocidades protagonistas */
-  --text-body: 1rem;                           /* 16px: parágrafos, listas, H3, botões, inputs */
-  --text-sm: 0.875rem;                         /* 14px: metadados, unidades R$ e /mês, rodapé */
+  --text-heading: clamp(1.85rem, 3.1vw, 2.75rem); /* H2 e valores/velocidades protagonistas */
+  --text-body: 1rem;                              /* 16px: parágrafos, listas, H3, botões, inputs */
+  --text-sm: 0.875rem;                            /* 14px: metadados, unidades R$ e /mês, rodapé */
 
   /* Aliases compatíveis mapeados estritamente nos 3 degraus (zero tamanhos intermediários!) */
   --text-h1: var(--text-hero);
@@ -126,11 +130,11 @@
      ------------------------------------------------------------------------ */
   --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 28px;
-  --radius-xl: 36px;
-  --radius-banner: clamp(28px, 3.8vw, 48px);
-  --radius-arch-top: 48px 48px 0 0;
-  --radius-arch-bottom: 0 0 48px 48px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-banner: 24px;
+  --radius-arch-top: 24px 24px 0 0;
+  --radius-arch-bottom: 0 0 24px 24px;
   --radius-pill: 9999px;
 
   /* ------------------------------------------------------------------------

@@ -4,7 +4,6 @@ import { MessageCircle } from 'lucide-vue-next'
 
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
-import FoundersStrip from './components/FoundersStrip.vue'
 import PlansSection from './components/PlansSection.vue'
 import ServiceConstellation from './components/ServiceConstellation.vue'
 import SupportSection from './components/SupportSection.vue'
@@ -20,19 +19,14 @@ import {
   BUSINESS_PLANS,
   BUSINESS_SOLUTIONS,
   CHANNELS,
-  CONSTELLATION_CARDS,
   FAQ_ITEMS,
   NAV_LINKS,
-  ORIGIN_STORY,
   RESIDENTIAL_PLANS,
   SUPPORT_CENTER,
   buildWhatsAppUrl,
   formatCep,
 } from './data/siteData.js'
 
-/* --------------------------------------------------------------------------
-   ESTADO REATIVO COMPARTILHADO ENTRE TODA A EXPERIÊNCIA
-   -------------------------------------------------------------------------- */
 const assistantOpen = ref(false)
 const selectedPlanId = ref('600')
 const prefilledCep = ref('')
@@ -49,10 +43,6 @@ const whatsappFloatingHref = computed(() =>
   buildWhatsAppUrl('Olá! Vim pelo site da Toaí Telecom e gostaria de atendimento.')
 )
 
-/**
- * Abre o wizard de Assinatura Assistida preservando plano, CEP digitado ou modo retomada.
- * Aceita objeto { planId, cep, resumeMode }, string direta ('100'|'300'|'600') ou vazio.
- */
 function handleOpenAssistant(payload) {
   if (typeof payload === 'string' && payload.trim()) {
     selectedPlanId.value = payload.trim()
@@ -84,10 +74,6 @@ function handleSelectPlan(planId) {
   }
 }
 
-/**
- * Abre o modal consultivo B2B / Eventos (jamais mistura com checkout CPF residencial).
- * Aceita objeto { subject } ou string direta ('link-dedicado' | 'eventos' | etc.).
- */
 function handleOpenB2b(payload) {
   if (typeof payload === 'string' && payload.trim()) {
     b2bInitialSubject.value = payload.trim()
@@ -118,17 +104,12 @@ function handleCloseB2b() {
     />
 
     <main id="conteudo-principal">
-      <!-- 1. Primeira Dobra: Promessa direta + Consulta imediata de CEP + Oferta Âncora -->
       <HeroSection
         :featured-plan="featuredPlan"
         :initial-cep="prefilledCep"
         @open-assistant="handleOpenAssistant"
       />
 
-      <!-- 1b. Faixa das 4 marcas que formaram a Toaí (logo abaixo da primeira dobra) -->
-      <FoundersStrip :origin-story="ORIGIN_STORY" />
-
-      <!-- 2. Prioridade Comercial: Vitrine comparável lado a lado dos 3 planos residenciais -->
       <PlansSection
         :plans="RESIDENTIAL_PLANS"
         :business-plans="BUSINESS_PLANS"
@@ -138,29 +119,24 @@ function handleCloseB2b() {
         @open-b2b="handleOpenB2b"
       />
 
-      <!-- 3. Ecossistema de Soluções & União 04 -> 01 (NV7 · Conect Mais · Conexão Link · WVN Fibra) -->
       <ServiceConstellation
-        :cards="CONSTELLATION_CARDS"
-        :origin-story="ORIGIN_STORY"
+        :channels="CHANNELS"
         @open-assistant="handleOpenAssistant"
         @open-b2b="handleOpenB2b"
       />
 
-      <!-- 4. Autoridade Operacional & Atendimento Humano Real (Foto Central Toaí + KPIs 96% / 02:18) -->
       <SupportSection
         :support="SUPPORT_CENTER"
         :channels="CHANNELS"
         @open-assistant="handleOpenAssistant"
       />
 
-      <!-- 5. Soluções Corporativas, Link Dedicado e Eventos (Fluxo B2B separado) -->
       <BusinessSection
         :solutions="BUSINESS_SOLUTIONS"
         :channels="CHANNELS"
         @open-b2b="handleOpenB2b"
       />
 
-      <!-- 6. Perguntas Frequentes (Acordeão enxuto com 1ª aberta) -->
       <FaqSection
         :items="FAQ_ITEMS"
         :channels="CHANNELS"
@@ -169,17 +145,14 @@ function handleCloseB2b() {
       />
     </main>
 
-    <!-- 7. Rodapé Institucional Escuro com Logo Negativa Vetorial e Canais Reais -->
     <SiteFooter
       :brand="BRAND_INFO"
       :channels="CHANNELS"
       :nav-links="NAV_LINKS"
-      :origin-story="ORIGIN_STORY"
       @open-assistant="handleOpenAssistant"
       @open-b2b="handleOpenB2b"
     />
 
-    <!-- Modal Residencial: Assinatura Assistida (5 Etapas + Workflow IXC/SCPC/Protocolo TOAI) -->
     <SubscriptionAssistant
       :open="assistantOpen"
       :selected-plan-id="selectedPlanId"
@@ -195,7 +168,6 @@ function handleCloseB2b() {
       @open-b2b="handleOpenB2b"
     />
 
-    <!-- Modal Consultivo Empresarial & Eventos -->
     <B2bModal
       :open="b2bModalOpen"
       :initial-subject="b2bInitialSubject"
@@ -205,7 +177,6 @@ function handleCloseB2b() {
       @update:open="(val) => (b2bModalOpen = val)"
     />
 
-    <!-- Botão Flutuante Discreto de WhatsApp (oculto quando há modal aberto para não obstruir CTAs mobile) -->
     <a
       v-show="!assistantOpen && !b2bModalOpen"
       class="whatsapp-fab"
@@ -250,9 +221,9 @@ main {
   font-weight: 700;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   transition:
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
+    background-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio),
+    box-shadow var(--duration-fast) var(--ease-studio);
 }
 
 .whatsapp-fab:hover {

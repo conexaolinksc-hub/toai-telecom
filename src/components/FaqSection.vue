@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ArrowUpRight, Minus, Plus } from 'lucide-vue-next'
 import { CHANNELS, FAQ_ITEMS, buildWhatsAppUrl } from '../data/siteData.js'
 
@@ -16,8 +16,22 @@ const props = defineProps({
 
 defineEmits(['open-assistant', 'open-b2b'])
 
-const defaultOpenItem = props.items.find((item) => item.defaultOpen) || props.items[0]
-const openId = ref(defaultOpenItem ? defaultOpenItem.id : null)
+function pickDefaultId(list = []) {
+  const found = list.find((item) => item.defaultOpen) || list[0]
+  return found ? found.id : null
+}
+
+const openId = ref(pickDefaultId(props.items))
+
+watch(
+  () => props.items,
+  (nextItems) => {
+    if (!Array.isArray(nextItems) || !nextItems.length) return
+    if (!nextItems.some((item) => item.id === openId.value)) {
+      openId.value = pickDefaultId(nextItems)
+    }
+  }
+)
 
 const whatsappDoubtHref = computed(() =>
   buildWhatsAppUrl('Olá! Tenho uma dúvida sobre os planos e cobertura da Toaí Telecom.')
@@ -31,11 +45,10 @@ function toggleItem(id) {
 <template>
   <section id="duvidas" class="section section--primary faq-v3" aria-labelledby="faq-v3-heading">
     <div class="container faq-v3__grid">
-      <!-- Coluna Esquerda: Direto no H2 + 1 parágrafo + 1 link de contato -->
       <div class="faq-v3__intro">
-        <h2 id="faq-v3-heading" class="brand-smile">Perguntas frequentes</h2>
+        <h2 id="faq-v3-heading">Perguntas frequentes</h2>
         <p class="faq-v3__lead">
-          Não achou sua dúvida? Chama a gente no WhatsApp.
+          Não encontrou sua dúvida? Fale com nossa equipe pelo WhatsApp.
         </p>
 
         <a
@@ -51,7 +64,6 @@ function toggleItem(id) {
         </a>
       </div>
 
-      <!-- Coluna Direita: Acordeão Aberto sem Caixas (Perguntas e Respostas em --text-body 16px) -->
       <div class="hairline-list faq-v3__list">
         <article
           v-for="item in props.items"
@@ -134,7 +146,6 @@ function toggleItem(id) {
   color: var(--brand-blue);
 }
 
-/* Acordeão Aberto */
 .faq-v3__item {
   padding-block: 0;
 }

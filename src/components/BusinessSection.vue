@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowUpRight } from 'lucide-vue-next'
-import { BUSINESS_SOLUTIONS, CHANNELS } from '../data/siteData.js'
+import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
+import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
 
-const props = defineProps({
+defineProps({
   solutions: {
     type: Array,
     default: () => BUSINESS_SOLUTIONS,
@@ -16,12 +16,28 @@ const props = defineProps({
 
 const emit = defineEmits(['open-b2b'])
 
-const solutionRows = computed(() => {
-  if (Array.isArray(props.solutions) && props.solutions.length >= 3) {
-    return props.solutions.slice(0, 3)
-  }
-  return BUSINESS_SOLUTIONS
-})
+const studioBannerSrc = computed(() => publicAsset('images/banner-empresas-studio.webp'))
+
+const corporateRows = [
+  {
+    id: 'link-dedicado',
+    subject: 'link-dedicado',
+    title: 'Link dedicado',
+    description: 'Banda exclusiva simétrica, IP fixo e SLA em contrato para sistemas e servidores.',
+  },
+  {
+    id: 'fibra-cnpj',
+    subject: 'internet-empresarial',
+    title: 'Fibra para CNPJ',
+    description: 'Dimensionamento técnico do Wi-Fi, nota fiscal corporativa e prioridade no suporte.',
+  },
+  {
+    id: 'eventos-transmissoes',
+    subject: 'eventos',
+    title: 'Eventos e transmissões',
+    description: 'Estrutura óptica temporária para feiras, shows, bilheteria Pix e transmissões ao vivo.',
+  },
+]
 
 function openB2b(subject = 'projeto-corporativo') {
   emit('open-b2b', { subject })
@@ -31,64 +47,57 @@ function openB2b(subject = 'projeto-corporativo') {
 <template>
   <section id="empresas" class="section section--primary business-v3" aria-labelledby="empresas-v3-heading">
     <div class="container">
-      <div class="b2b-stage-card card--popout">
-        <!-- Coluna Editorial: Direto no H2, 3 soluções em hairline-list e 1 CTA .btn--navy -->
-        <div class="b2b-stage-card__editorial">
-          <h2 id="empresas-v3-heading" class="brand-smile">Internet para empresa, com atendimento de empresa</h2>
-          <p class="b2b-stage-card__lead">
-            Do comércio de bairro à operação com servidor próprio, a gente monta a conexão certa e acompanha a instalação.
-          </p>
+      <div class="b2b-banner">
+        <div class="b2b-banner__editorial">
+          <div class="b2b-banner__header">
+            <h2 id="empresas-v3-heading" class="b2b-banner__title">
+              Internet para empresas e eventos.
+            </h2>
+            <p class="b2b-banner__lead">
+              Do comércio e do escritório às transmissões ao vivo, dimensionamos o projeto certo com acompanhamento técnico.
+            </p>
+          </div>
 
-          <div class="hairline-list b2b-stage-card__list" role="list">
+          <div class="hairline-list hairline-list--inverse b2b-banner__list" role="list">
             <button
-              v-for="item in solutionRows"
+              v-for="item in corporateRows"
               :key="item.id"
               type="button"
               role="listitem"
-              class="hairline-row b2b-stage-card__row"
+              class="hairline-row b2b-banner__row"
               @click="openB2b(item.subject)"
             >
-              <div class="b2b-stage-card__row-copy">
-                <h3 class="b2b-stage-card__row-title">{{ item.title }}</h3>
-                <p class="b2b-stage-card__row-desc">{{ item.description }}</p>
+              <div class="b2b-banner__row-copy">
+                <h3 class="b2b-banner__row-title">{{ item.title }}</h3>
+                <p class="b2b-banner__row-desc">{{ item.description }}</p>
               </div>
-              <span class="circle-arrow" aria-hidden="true">
+              <span class="circle-arrow b2b-banner__arrow" aria-hidden="true">
                 <ArrowUpRight :size="18" :stroke-width="2" />
               </span>
             </button>
           </div>
 
-          <div class="b2b-stage-card__cta">
+          <div class="b2b-banner__cta">
             <button
               type="button"
-              class="btn btn--navy"
+              class="btn btn--cta"
               @click="openB2b('projeto-corporativo')"
             >
-              Falar com um consultor
-              <ArrowUpRight :size="18" :stroke-width="2" class="btn__arrow-diag" aria-hidden="true" />
+              <span>Falar com um consultor</span>
+              <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <!-- Coluna Visual: Embaixadora 4K em primeiro plano sobre janela em arco e curva suave -->
-        <div class="b2b-stage-card__visual">
+        <div class="b2b-banner__media">
           <img
-            src="/brand/smile-arc.svg"
-            alt=""
-            aria-hidden="true"
-            class="b2b-stage-card__arc"
-          />
-
-          <div class="b2b-stage-card__arch" aria-hidden="true"></div>
-
-          <img
-            src="/images/embaixadora-b2b.webp"
-            alt="Consultora corporativa Toaí Telecom"
-            width="778"
-            height="1260"
-            class="b2b-stage-card__ambassador"
+            :src="studioBannerSrc"
+            alt="Equipe em estúdio corporativo operando produção e transmissão conectada pela Toaí Telecom"
+            width="1024"
+            height="571"
             loading="lazy"
           />
+          <span class="b2b-banner__fade" aria-hidden="true"></span>
         </div>
       </div>
     </div>
@@ -96,182 +105,148 @@ function openB2b(subject = 'projeto-corporativo') {
 </template>
 
 <style scoped>
-.b2b-stage-card {
-  background-color: var(--surface-secondary);
-  border-radius: clamp(24px, 3vw, 36px);
+.b2b-banner {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: #03124F;
+  color: var(--text-inverse);
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   align-items: stretch;
-  gap: clamp(20px, 3vw, 36px);
+  box-shadow: var(--shadow-md);
 }
 
-.b2b-stage-card__editorial {
-  padding: clamp(24px, 3.2vw, 40px);
-  padding-right: clamp(12px, 1.5vw, 20px);
+.b2b-banner__editorial {
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 3.6vw, 48px);
+  padding-right: clamp(20px, 2.5vw, 32px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--space-5);
 }
 
-.b2b-stage-card__lead {
-  margin: calc(var(--space-5) * -0.4) 0 0;
-  font-size: var(--text-body);
-  line-height: 1.55;
-  color: var(--text-secondary);
-  max-width: 54ch;
+.b2b-banner__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.b2b-stage-card__row {
+.b2b-banner__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-inverse);
+}
+
+.b2b-banner__lead {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--text-inverse-muted);
+  max-width: 52ch;
+}
+
+.b2b-banner__row {
   width: 100%;
+  padding-block: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   text-align: left;
-  padding-block: 0.75rem;
 }
 
-.b2b-stage-card__row-copy {
+.b2b-banner__row-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  max-width: 54ch;
+  gap: 0.2rem;
+  max-width: 50ch;
 }
 
-.b2b-stage-card__row-title {
+.b2b-banner__row-title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-body);
   font-weight: 700;
   line-height: var(--leading-tight);
-  color: var(--brand-navy);
+  color: var(--text-inverse);
 }
 
-.b2b-stage-card__row-desc {
+.b2b-banner__row-desc {
+  margin: 0;
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--text-secondary);
+  color: var(--text-inverse-muted);
 }
 
-.b2b-stage-card__cta {
+.b2b-banner__arrow {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--text-inverse);
+}
+
+.b2b-banner__cta {
   display: flex;
   align-items: center;
 }
 
-/* Composição Visual Limpa (Zero chips flutuantes) */
-.b2b-stage-card__visual {
+.b2b-banner__media {
   position: relative;
-  min-height: 410px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-inline: var(--space-6);
-}
-
-.b2b-stage-card__arc {
-  position: absolute;
-  width: 240px;
-  right: 12px;
-  bottom: 20px;
-  opacity: 0.16;
-  pointer-events: none;
-}
-
-.b2b-stage-card__arch {
-  position: absolute;
-  bottom: 0;
-  right: clamp(28px, 4vw, 56px);
-  width: min(76%, 320px);
-  height: 348px;
-  border-radius: 190px 190px 0 0;
+  min-height: 440px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 30%, rgba(158, 208, 255, 0.45) 0%, rgba(21, 132, 232, 0) 62%),
-    linear-gradient(170deg, #1584E8 0%, #041984 70%, #020F53 100%);
 }
 
-.b2b-stage-card__arch img {
-  display: none;
+.b2b-banner__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% center;
+  display: block;
 }
 
-.b2b-stage-card__arch-scrim {
+.b2b-banner__fade {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    180deg,
-    rgba(4, 25, 132, 0.24) 0%,
-    rgba(2, 15, 83, 0.68) 100%
+    90deg,
+    #03124F 0%,
+    rgba(3, 18, 79, 0.62) 14%,
+    rgba(3, 18, 79, 0) 36%
   );
-}
-
-.b2b-stage-card__ambassador {
-  position: relative;
-  z-index: 2;
-  width: min(84%, 332px);
-  max-height: 448px;
-  height: auto;
-  margin-top: -26px;
-  margin-right: 24px;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 18px 30px rgba(2, 15, 83, 0.18));
   pointer-events: none;
 }
 
-@media (max-width: 980px) {
-  .b2b-stage-card {
+@media (max-width: 960px) {
+  .b2b-banner {
     grid-template-columns: 1fr;
-    gap: var(--space-3);
   }
 
-  .b2b-stage-card__editorial {
-    padding: var(--space-5) var(--space-5) var(--space-2);
+  .b2b-banner__media {
+    order: -1;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .b2b-banner__fade {
+    background: linear-gradient(
+      180deg,
+      rgba(3, 18, 79, 0) 58%,
+      #03124F 100%
+    );
+  }
+
+  .b2b-banner__editorial {
+    padding: var(--space-5) var(--space-5) var(--space-6);
     gap: var(--space-4);
-  }
-
-  .b2b-stage-card__visual {
-    min-height: 290px;
-    padding-top: var(--space-2);
-    overflow: hidden;
-    border-radius: 0 0 clamp(24px, 3vw, 36px) clamp(24px, 3vw, 36px);
-  }
-
-  .b2b-stage-card__arch {
-    right: 50%;
-    transform: translateX(56%);
-    width: min(72%, 260px);
-    height: 248px;
-  }
-
-  .b2b-stage-card__ambassador {
-    margin-top: 0;
-    margin-right: 18px;
-    width: min(74%, 260px);
-    max-height: 292px;
   }
 }
 
 @media (max-width: 560px) {
-  .b2b-stage-card__editorial {
-    padding: var(--space-5) var(--space-5) var(--space-2);
-    gap: var(--space-4);
-  }
-
-  .b2b-stage-card__cta .btn {
+  .b2b-banner__cta .btn {
     width: 100%;
-  }
-
-  .b2b-stage-card__visual {
-    min-height: 290px;
-  }
-
-  .b2b-stage-card__arch {
-    height: 248px;
-  }
-
-  .b2b-stage-card__ambassador {
-    max-height: 292px;
-    margin-right: 12px;
   }
 }
 </style>
