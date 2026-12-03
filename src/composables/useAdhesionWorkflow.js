@@ -1485,7 +1485,7 @@ export function useAdhesionWorkflow(options = {}) {
     const proto = protocol.value || 'TOAI'
     const planText = activePlan.value
       ? `Toaí ${activePlan.value.speedNumber} ${activePlan.value.speedUnit} (${activePlan.value.priceFormatted}/mês)`
-      : 'Fibra Toaí'
+      : 'Toaí Telecom'
     const addrText = fullAddressSummary.value || compactAddressSummary.value
 
     if (context === 'neutral') {
