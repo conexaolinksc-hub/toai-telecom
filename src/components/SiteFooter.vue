@@ -315,16 +315,15 @@ onBeforeUnmount(() => {
   background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
   border-radius: var(--radius-arch-top);
-  padding-top: clamp(56px, 6.5vw, 88px);
-  /* 92px de respiro inferior acima do FAB WhatsApp */
-  padding-bottom: 92px;
+  padding-top: clamp(36px, 4.2vw, 52px);
+  padding-bottom: 72px;
 }
 
 .site-footer-v3__watermark {
   position: absolute;
   right: -48px;
   bottom: -64px;
-  width: clamp(320px, 36vw, 500px);
+  width: clamp(280px, 32vw, 440px);
   height: auto;
   opacity: 0.04;
   pointer-events: none;
@@ -338,8 +337,8 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
-  padding-bottom: clamp(40px, 5vw, 60px);
+  gap: var(--space-4);
+  padding-bottom: clamp(24px, 3vw, 34px);
   border-bottom: 1px solid var(--hairline-inverse);
 }
 
@@ -376,8 +375,8 @@ onBeforeUnmount(() => {
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.85fr) minmax(240px, 1fr);
-  gap: clamp(32px, 4.5vw, 64px);
-  padding-block: clamp(36px, 4.5vw, 52px);
+  gap: clamp(24px, 3.5vw, 48px);
+  padding-block: clamp(24px, 3vw, 34px);
   border-bottom: 1px solid var(--hairline-inverse);
 }
 
@@ -385,7 +384,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
 .site-footer-v3__lockup {
@@ -436,7 +435,7 @@ onBeforeUnmount(() => {
 .site-footer-v3__col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .site-footer-v3__col-title {
@@ -450,7 +449,7 @@ onBeforeUnmount(() => {
 .site-footer-v3__links {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.5rem;
 }
 
 .site-footer-v3__links a,
@@ -475,7 +474,7 @@ onBeforeUnmount(() => {
 .site-footer-v3__contacts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 0.6rem;
 }
 
 .site-footer-v3__contact {
@@ -531,7 +530,7 @@ onBeforeUnmount(() => {
 .site-footer-v3__bottom {
   position: relative;
   z-index: 1;
-  padding-top: var(--space-6);
+  padding-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -640,7 +639,7 @@ onBeforeUnmount(() => {
 
   .site-footer-v3__grid {
     grid-template-columns: 1fr;
-    gap: var(--space-8);
+    gap: var(--space-5);
   }
 
   .legal-dialog {

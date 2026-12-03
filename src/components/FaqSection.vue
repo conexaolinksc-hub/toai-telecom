@@ -98,17 +98,17 @@ function toggleItem(id) {
 .faq-v3__grid {
   display: grid;
   grid-template-columns: minmax(280px, 0.38fr) minmax(0, 0.62fr);
-  gap: clamp(36px, 5.5vw, 80px);
+  gap: clamp(24px, 4vw, 52px);
   align-items: start;
 }
 
 .faq-v3__intro {
   position: sticky;
-  top: calc(var(--header-height) + 28px);
+  top: calc(var(--header-height) + 20px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .faq-v3__lead {
@@ -146,11 +146,11 @@ function toggleItem(id) {
 
 .faq-v3__trigger {
   width: 100%;
-  padding-block: var(--space-5);
+  padding-block: 0.875rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-4);
   text-align: left;
 }
 
@@ -174,8 +174,8 @@ function toggleItem(id) {
 }
 
 .faq-v3__indicator {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border-strong);
@@ -219,7 +219,7 @@ function toggleItem(id) {
 }
 
 .faq-v3__answer {
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-secondary);
@@ -229,7 +229,7 @@ function toggleItem(id) {
 @media (max-width: 920px) {
   .faq-v3__grid {
     grid-template-columns: 1fr;
-    gap: var(--space-8);
+    gap: var(--space-5);
   }
 
   .faq-v3__intro {

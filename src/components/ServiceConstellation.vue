@@ -55,7 +55,7 @@ function openResidential() {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
-  gap: clamp(28px, 5vw, 72px);
+  gap: clamp(24px, 3.6vw, 48px);
 }
 
 .home-feature__media {
@@ -77,7 +77,7 @@ function openResidential() {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .home-feature__title {

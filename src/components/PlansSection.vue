@@ -3,7 +3,6 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Check, Minus } from 'lucide-vue-next'
 import {
   BUSINESS_PLANS,
-  PLAN_COMPARISON_ROWS,
   RESIDENTIAL_PLANS,
   buildWhatsAppUrl,
 } from '../data/siteData.js'
@@ -53,28 +52,6 @@ function getPlanFeatures(plan) {
     label: item.label,
     included: item.included !== false,
   }))
-}
-
-function getPlanFeaturesLegacy(plan) {
-  const raw = Array.isArray(plan?.features) ? plan.features : []
-  if (!raw.length) return []
-  const byKey = new Map(raw.map((item) => [item.key, item]))
-
-  return PLAN_COMPARISON_ROWS.map((row, idx) => {
-    const match = byKey.get(row.key) || raw[idx]
-    if (!match) {
-      return {
-        key: row.key,
-        label: 'Não incluso',
-        included: false,
-      }
-    }
-    return {
-      key: match.key || row.key,
-      label: match.label,
-      included: match.included !== false,
-    }
-  })
 }
 
 function getShortB2bTabLabel(plan) {
@@ -459,8 +436,8 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-5);
-  margin-bottom: clamp(40px, 5vw, 60px);
+  gap: var(--space-3);
+  margin-bottom: clamp(22px, 2.8vw, 32px);
 }
 
 .plans-header__title {
@@ -473,7 +450,7 @@ onMounted(() => {
 .plans-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .plans-mobile-switch {
@@ -484,7 +461,7 @@ onMounted(() => {
 .plans-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 2.4vw, 28px);
+  gap: clamp(16px, 2vw, 22px);
   align-items: stretch;
 }
 
@@ -494,7 +471,7 @@ onMounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: var(--space-8);
+  padding: clamp(20px, 2.2vw, 26px);
   border-radius: var(--radius-lg);
   border: 0;
   background-color: var(--surface-secondary);
@@ -527,8 +504,8 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
-  padding-bottom: var(--space-5);
+  gap: 0.35rem;
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -593,8 +570,8 @@ onMounted(() => {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-block: var(--space-5);
+  gap: 0.6rem;
+  padding-block: var(--space-4);
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -641,10 +618,10 @@ onMounted(() => {
   position: relative;
   z-index: 1;
   margin-top: auto;
-  padding-top: var(--space-5);
+  padding-top: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .plan-column__b2b-price {
@@ -696,7 +673,7 @@ onMounted(() => {
 }
 
 .plans-footnote {
-  margin: var(--space-6) auto 0;
+  margin: var(--space-3) auto 0;
   max-width: 68ch;
   text-align: center;
   font-size: var(--text-sm);
@@ -705,7 +682,7 @@ onMounted(() => {
 }
 
 .plans-help {
-  margin: var(--space-3) auto 0;
+  margin: var(--space-2) auto 0;
   text-align: center;
   font-size: var(--text-sm);
   color: var(--text-secondary);

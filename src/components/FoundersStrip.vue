@@ -56,15 +56,15 @@ function handleImgFallback(event, fallbackSrc) {
 <style scoped>
 .founders-strip {
   background-color: var(--surface-secondary);
-  padding-block: clamp(32px, 4vw, 48px);
-  margin-top: clamp(8px, 1.5vw, 16px);
+  padding-block: clamp(20px, 2.5vw, 28px);
+  margin-top: 0;
 }
 
 .founders-strip__inner {
   display: grid;
   grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr);
   align-items: center;
-  gap: clamp(24px, 4vw, 56px);
+  gap: clamp(16px, 2.6vw, 36px);
 }
 
 .founders-strip__title {
@@ -97,19 +97,19 @@ function handleImgFallback(event, fallbackSrc) {
 .founders-strip__logo {
   flex: 1 1 0;
   min-width: 0;
-  height: 72px;
-  padding: 12px 16px;
+  height: 60px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background-color: var(--surface-primary);
   box-shadow: 0 6px 18px rgba(2, 15, 83, 0.06);
 }
 
 .founders-strip__logo img {
   max-width: 100%;
-  max-height: 44px;
+  max-height: 36px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -147,7 +147,7 @@ function handleImgFallback(event, fallbackSrc) {
 
   .founders-strip__logo {
     flex: 0 0 calc(50% - 9px);
-    height: 64px;
+    height: 54px;
   }
 
   .founders-strip__arrow {

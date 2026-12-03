@@ -96,30 +96,26 @@ function openB2b(subject = 'projeto-corporativo') {
 </template>
 
 <style scoped>
-.business-v3 {
-  padding-top: var(--section-space);
-}
-
 .b2b-stage-card {
   background-color: var(--surface-secondary);
-  border-radius: var(--radius-banner);
+  border-radius: clamp(24px, 3vw, 36px);
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
   align-items: stretch;
-  gap: clamp(24px, 4vw, 52px);
+  gap: clamp(20px, 3vw, 36px);
 }
 
 .b2b-stage-card__editorial {
-  padding: clamp(36px, 4.8vw, 64px);
-  padding-right: clamp(16px, 2vw, 24px);
+  padding: clamp(24px, 3.2vw, 40px);
+  padding-right: clamp(12px, 1.5vw, 20px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-5);
 }
 
 .b2b-stage-card__lead {
-  margin: calc(var(--space-8) * -0.5) 0 0;
+  margin: calc(var(--space-5) * -0.4) 0 0;
   font-size: var(--text-body);
   line-height: 1.55;
   color: var(--text-secondary);
@@ -133,7 +129,7 @@ function openB2b(subject = 'projeto-corporativo') {
   justify-content: space-between;
   gap: var(--space-4);
   text-align: left;
-  padding-block: var(--space-5);
+  padding-block: 0.75rem;
 }
 
 .b2b-stage-card__row-copy {
@@ -165,7 +161,7 @@ function openB2b(subject = 'projeto-corporativo') {
 /* Composição Visual Limpa (Zero chips flutuantes) */
 .b2b-stage-card__visual {
   position: relative;
-  min-height: 520px;
+  min-height: 410px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -174,9 +170,9 @@ function openB2b(subject = 'projeto-corporativo') {
 
 .b2b-stage-card__arc {
   position: absolute;
-  width: 280px;
+  width: 240px;
   right: 12px;
-  bottom: 24px;
+  bottom: 20px;
   opacity: 0.16;
   pointer-events: none;
 }
@@ -185,8 +181,8 @@ function openB2b(subject = 'projeto-corporativo') {
   position: absolute;
   bottom: 0;
   right: clamp(28px, 4vw, 56px);
-  width: min(76%, 356px);
-  height: 432px;
+  width: min(76%, 320px);
+  height: 348px;
   border-radius: 190px 190px 0 0;
   overflow: hidden;
   background:
@@ -211,11 +207,11 @@ function openB2b(subject = 'projeto-corporativo') {
 .b2b-stage-card__ambassador {
   position: relative;
   z-index: 2;
-  width: min(86%, 368px);
-  max-height: 576px;
+  width: min(84%, 332px);
+  max-height: 448px;
   height: auto;
-  margin-top: -40px;
-  margin-right: 28px;
+  margin-top: -26px;
+  margin-right: 24px;
   object-fit: contain;
   object-position: bottom center;
   filter: drop-shadow(0 18px 30px rgba(2, 15, 83, 0.18));
@@ -223,44 +219,42 @@ function openB2b(subject = 'projeto-corporativo') {
 }
 
 @media (max-width: 980px) {
-  .business-v3 {
-    padding-top: var(--section-space);
-  }
-
   .b2b-stage-card {
     grid-template-columns: 1fr;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .b2b-stage-card__editorial {
-    padding: var(--space-8) var(--space-6) var(--space-4);
+    padding: var(--space-5) var(--space-5) var(--space-2);
+    gap: var(--space-4);
   }
 
   .b2b-stage-card__visual {
-    min-height: 400px;
-    padding-top: var(--space-4);
+    min-height: 290px;
+    padding-top: var(--space-2);
     overflow: hidden;
-    border-radius: 0 0 var(--radius-banner) var(--radius-banner);
+    border-radius: 0 0 clamp(24px, 3vw, 36px) clamp(24px, 3vw, 36px);
   }
 
   .b2b-stage-card__arch {
     right: 50%;
     transform: translateX(56%);
-    width: min(74%, 296px);
-    height: 344px;
+    width: min(72%, 260px);
+    height: 248px;
   }
 
   .b2b-stage-card__ambassador {
     margin-top: 0;
-    margin-right: 20px;
-    width: min(76%, 296px);
-    max-height: 396px;
+    margin-right: 18px;
+    width: min(74%, 260px);
+    max-height: 292px;
   }
 }
 
 @media (max-width: 560px) {
   .b2b-stage-card__editorial {
-    padding: var(--space-6) var(--space-5) var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-2);
+    gap: var(--space-4);
   }
 
   .b2b-stage-card__cta .btn {
@@ -268,15 +262,15 @@ function openB2b(subject = 'projeto-corporativo') {
   }
 
   .b2b-stage-card__visual {
-    min-height: 344px;
+    min-height: 290px;
   }
 
   .b2b-stage-card__arch {
-    height: 290px;
+    height: 248px;
   }
 
   .b2b-stage-card__ambassador {
-    max-height: 336px;
+    max-height: 292px;
     margin-right: 12px;
   }
 }

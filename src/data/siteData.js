@@ -43,6 +43,7 @@ export const BRAND_INFO = {
     hero: publicAsset('images/embaixadora-hero.webp'),
     b2b: publicAsset('images/embaixadora-b2b.webp'),
   },
+  heroCasal: publicAsset('images/hero-casal.webp'),
 }
 
 export const CHANNELS = {

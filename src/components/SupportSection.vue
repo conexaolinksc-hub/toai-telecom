@@ -16,17 +16,9 @@ const props = defineProps({
 
 const emit = defineEmits(['open-assistant'])
 
-const openMetrics = computed(() => {
-  if (Array.isArray(props.support?.kpis) && props.support.kpis.length > 0) {
-    return props.support.kpis
-  }
-  return [
-    {
-      value: '96%',
-      label: 'Aprovação no atendimento',
-    },
-  ]
-})
+const openMetrics = computed(() =>
+  Array.isArray(props.support?.kpis) ? props.support.kpis : []
+)
 
 const secondCopyHref = computed(() =>
   buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
@@ -140,7 +132,7 @@ function openResumeProtocol() {
 .support-v3__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: clamp(36px, 5.5vw, 80px);
+  gap: clamp(24px, 3.8vw, 48px);
   align-items: center;
 }
 
@@ -173,13 +165,13 @@ function openResumeProtocol() {
 .support-v3__editorial {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-5);
 }
 
 .support-v3__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .support-v3__lead {
@@ -234,6 +226,7 @@ function openResumeProtocol() {
 /* Hairline List com H3 em --text-body (Rubik 700) */
 .support-v3__row {
   width: 100%;
+  padding-block: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;

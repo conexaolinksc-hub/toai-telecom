@@ -1,7 +1,9 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowRight, MapPin, MessageCircle, UserRound } from 'lucide-vue-next'
-import { CHANNELS, buildWhatsAppUrl, formatCep } from '../data/siteData.js'
+import { ref, watch } from 'vue'
+import { ArrowRight, MapPin } from 'lucide-vue-next'
+import { buildWhatsAppUrl, formatCep, publicAsset } from '../data/siteData.js'
+
+const heroPhotoSrc = publicAsset('images/hero-casal.webp')
 
 const props = defineProps({
   featuredPlan: {
@@ -21,20 +23,10 @@ const props = defineProps({
 
 const emit = defineEmits(['open-assistant'])
 
-const SLIDE_COUNT = 2
 const cepInput = ref(formatCep(props.initialCep || ''))
-const activeSlide = ref(0)
-const isPaused = ref(false)
-let slideTimer = null
 
 const salesWhatsappHref = buildWhatsAppUrl(
   'Olá! Vim pelo site da Toaí e quero falar com um vendedor sobre os planos de internet.'
-)
-const subscriberHref =
-  CHANNELS.subscriberPortalUrl ||
-  buildWhatsAppUrl('Olá! Quero acessar a 2ª via ou o atendimento do assinante Toaí.')
-const supportWhatsappHref = buildWhatsAppUrl(
-  'Olá! Sou cliente e preciso de suporte com a minha internet.'
 )
 
 watch(
@@ -54,487 +46,219 @@ function handleCepInput(event) {
 }
 
 function handleConsultCoverage() {
+  const formatted = formatCep(cepInput.value)
+  cepInput.value = formatted
   emit('open-assistant', {
-    cep: cepInput.value,
+    cep: formatted,
     planId: String(props.featuredPlan?.id || '600'),
   })
 }
-
-function selectSlide(index) {
-  activeSlide.value = index
-}
-
-function startCarousel() {
-  if (typeof window === 'undefined') return
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  if (reduced) return
-  stopCarousel()
-  slideTimer = window.setInterval(() => {
-    if (!isPaused.value) {
-      activeSlide.value = (activeSlide.value + 1) % SLIDE_COUNT
-    }
-  }, 7000)
-}
-
-function stopCarousel() {
-  if (slideTimer !== null) {
-    window.clearInterval(slideTimer)
-    slideTimer = null
-  }
-}
-
-onMounted(() => {
-  startCarousel()
-})
-
-onBeforeUnmount(() => {
-  stopCarousel()
-})
 </script>
 
 <template>
-  <section id="inicio" class="hero-stage">
-    <div class="container">
-      <div
-        class="hero-banner"
-        @mouseenter="isPaused = true"
-        @mouseleave="isPaused = false"
-        @focusin="isPaused = true"
-        @focusout="isPaused = false"
-      >
-        <div class="hero-banner__atmosphere" aria-hidden="true">
-          <span class="hero-banner__glow"></span>
-          <img
-            src="/brand/smile-arc.svg"
-            alt=""
-            width="170"
-            height="70"
-            class="hero-banner__arc hero-banner__arc--outer"
-          />
-          <img
-            src="/brand/smile-arc.svg"
-            alt=""
-            width="170"
-            height="70"
-            class="hero-banner__arc hero-banner__arc--inner"
-          />
-        </div>
+  <section id="inicio" class="hero">
+    <div class="hero__media" aria-hidden="true">
+      <img
+        :src="heroPhotoSrc"
+        alt=""
+        width="940"
+        height="571"
+        fetchpriority="high"
+        decoding="async"
+        class="hero__photo"
+      />
+      <div class="hero__scrim"></div>
+    </div>
 
-        <!-- Os dois slides ocupam a mesma célula do grid: o banner nunca muda de tamanho -->
-        <div class="hero-banner__slides">
-          <!-- Slide 1: Planos residenciais -->
-          <div
-            class="hero-slide"
-            :class="{ 'is-active': activeSlide === 0 }"
-            :aria-hidden="activeSlide !== 0"
-            :inert="activeSlide !== 0 || undefined"
-          >
-            <div class="hero-slide__copy">
-              <h1 class="hero-slide__title">
-                Internet que chega forte até o quarto dos fundos.
-              </h1>
-              <p class="hero-slide__lead">
-                Wi-Fi incluso, instalação grátis e planos de 100 a 600 Mega a partir de R$ 79,90/mês.
-              </p>
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <h1 class="hero__title">
+          Internet que aproxima tudo <span class="hero__accent">o que importa.</span>
+        </h1>
 
-              <div class="hero-slide__actions">
-                <a href="#planos" class="btn btn--inverse">
-                  <span>Ver planos</span>
-                  <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-                </a>
-                <a
-                  :href="salesWhatsappHref"
-                  class="hero-slide__text-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
-                  <span>Falar com um vendedor</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-slide__media">
-              <img
-                src="/images/embaixadora-hero.webp"
-                alt="Cliente Toaí sorrindo"
-                width="808"
-                height="1260"
-                fetchpriority="high"
-                decoding="async"
-                class="hero-slide__ambassador"
+        <div class="hero__conversion">
+          <form class="hero__cep-bar" novalidate @submit.prevent="handleConsultCoverage">
+            <div class="hero__cep-field">
+              <label for="hero-cep-input" class="sr-only">Seu CEP</label>
+              <span class="hero__cep-pin" aria-hidden="true">
+                <MapPin :size="18" :stroke-width="2" />
+              </span>
+              <input
+                id="hero-cep-input"
+                :value="cepInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                maxlength="9"
+                placeholder="Seu CEP"
+                class="hero__cep-input"
+                @input="handleCepInput"
               />
             </div>
-          </div>
 
-          <!-- Slide 2: Clientes das marcas antigas (2ª via e suporte) -->
-          <div
-            class="hero-slide"
-            :class="{ 'is-active': activeSlide === 1 }"
-            :aria-hidden="activeSlide !== 1"
-            :inert="activeSlide !== 1 || undefined"
-          >
-            <div class="hero-slide__copy">
-              <h2 class="hero-slide__title">
-                Era cliente NV7, Conect Mais, Conexão Link ou WVN? Agora é aqui.
-              </h2>
-              <p class="hero-slide__lead">
-                Sua internet continua igual. A 2ª via, o Pix e o suporte agora ficam todos na Toaí.
-              </p>
+            <button type="submit" class="btn btn--cta hero__cep-submit">
+              <span>Ver se chega aqui</span>
+              <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+            </button>
+          </form>
 
-              <div class="hero-slide__actions">
-                <a
-                  :href="subscriberHref"
-                  class="btn btn--inverse"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <UserRound :size="18" :stroke-width="2" aria-hidden="true" />
-                  <span>Área do cliente · 2ª via</span>
-                </a>
-                <a
-                  :href="supportWhatsappHref"
-                  class="hero-slide__text-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
-                  <span>Suporte no WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-slide__media">
-              <img
-                src="/images/embaixadora-b2b.webp"
-                alt="Atendente Toaí"
-                width="778"
-                height="1260"
-                loading="lazy"
-                decoding="async"
-                class="hero-slide__ambassador"
-              />
-            </div>
-          </div>
+          <p class="hero__alt">
+            Não sabe o CEP?
+            <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
+              Chame um vendedor no WhatsApp
+            </a>
+          </p>
         </div>
-
-        <div class="hero-banner__dots" role="tablist" aria-label="Destaques do banner">
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="activeSlide === 0"
-            aria-label="Destaque 1: Planos residenciais"
-            class="hero-banner__dot"
-            :class="{ 'is-active': activeSlide === 0 }"
-            @click="selectSlide(0)"
-          ></button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="activeSlide === 1"
-            aria-label="Destaque 2: Para quem já é cliente"
-            class="hero-banner__dot"
-            :class="{ 'is-active': activeSlide === 1 }"
-            @click="selectSlide(1)"
-          ></button>
-        </div>
-      </div>
-
-      <!-- Ponte Flutuante de CEP + alternativa pelo WhatsApp -->
-      <div class="hero-bridge">
-        <form class="hero__cep-bar" novalidate @submit.prevent="handleConsultCoverage">
-          <div class="hero__cep-field">
-            <label for="hero-cep-input" class="sr-only">Seu CEP</label>
-            <span class="hero__cep-pin" aria-hidden="true">
-              <MapPin :size="20" :stroke-width="2" />
-            </span>
-            <input
-              id="hero-cep-input"
-              :value="cepInput"
-              type="text"
-              inputmode="numeric"
-              autocomplete="postal-code"
-              maxlength="9"
-              placeholder="Seu CEP"
-              class="hero__cep-input"
-              @input="handleCepInput"
-            />
-          </div>
-
-          <button type="submit" class="btn btn--cta hero__cep-submit">
-            <span>Ver se chega aqui</span>
-            <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-          </button>
-        </form>
-
-        <p class="hero__alt">
-          Não sabe o CEP?
-          <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
-            Chame um vendedor no WhatsApp
-          </a>
-        </p>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.hero-stage {
-  background-color: var(--surface-primary);
-  padding: clamp(6px, 1vw, 12px) 0 clamp(24px, 3vw, 36px);
-}
-
-/* Banner com altura FIXA no desktop (não varia entre slides) */
-.hero-banner {
+.hero {
   position: relative;
+  width: 100%;
+  height: clamp(540px, 68vh, 620px);
+  min-height: 540px;
   overflow: hidden;
-  border-radius: var(--radius-banner);
-  height: 520px;
-  background:
-    radial-gradient(
-      circle at 74% 52%,
-      rgba(158, 208, 255, 0.36) 0%,
-      rgba(21, 132, 232, 0.24) 36%,
-      rgba(4, 25, 132, 0) 68%
-    ),
-    linear-gradient(122deg, #020F53 0%, #041984 46%, #1584E8 100%);
+  background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
 }
 
-.hero-banner__atmosphere {
+.hero__media {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
 }
 
-.hero-banner__glow {
+.hero__photo {
   position: absolute;
-  right: 8%;
-  top: 50%;
-  width: clamp(320px, 42vw, 560px);
-  height: clamp(320px, 42vw, 560px);
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(158, 208, 255, 0.14) 46%,
-    transparent 72%
-  );
-}
-
-.hero-banner__arc {
-  position: absolute;
-  height: auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 78%;
+  height: 100%;
   max-width: none;
-  filter: brightness(1.85);
+  object-fit: cover;
+  object-position: 62% 24%;
 }
 
-.hero-banner__arc--outer {
-  right: -6%;
-  bottom: -24%;
-  width: clamp(380px, 44vw, 620px);
-  opacity: 0.22;
-  transform: rotate(-16deg);
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(2, 15, 83, 0.16) 0%,
+      rgba(2, 15, 83, 0) 22%
+    ),
+    linear-gradient(
+      90deg,
+      #020F53 0%,
+      #020F53 27%,
+      rgba(3, 18, 92, 0.92) 37%,
+      rgba(4, 25, 132, 0.5) 50%,
+      rgba(4, 25, 132, 0.16) 68%,
+      rgba(4, 25, 132, 0.08) 100%
+    );
 }
 
-.hero-banner__arc--inner {
-  right: 4%;
-  bottom: -14%;
-  width: clamp(280px, 32vw, 460px);
-  opacity: 0.28;
-  transform: rotate(-8deg);
-}
-
-.hero-banner__slides {
+.hero__inner {
   position: relative;
   z-index: 1;
-  display: grid;
   height: 100%;
+  display: flex;
+  align-items: stretch;
 }
 
-.hero-slide {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-  align-items: end;
-  gap: clamp(20px, 3vw, 44px);
-  padding: clamp(36px, 4.5vw, 56px) clamp(28px, 4.5vw, 64px) 0;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 200ms var(--ease-studio),
-    visibility 0s linear 200ms;
+.hero__content {
+  width: 100%;
+  max-width: 560px;
+  padding-top: calc(76px + clamp(28px, 3.8vw, 48px));
+  padding-bottom: clamp(28px, 3.5vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
-/* O slide novo só aparece depois que o anterior sumiu: sem textos sobrepostos */
-.hero-slide.is-active {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 280ms var(--ease-studio) 200ms,
-    visibility 0s linear 0s;
+.hero__title {
+  margin: 0;
+  max-width: 11.5ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4.3vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text-inverse);
 }
 
-.hero-slide__copy {
-  align-self: center;
+.hero__accent {
+  display: block;
+  color: #8DC9FF;
+}
+
+.hero__conversion {
+  width: 100%;
+  max-width: 520px;
+  margin-top: clamp(22px, 3vw, 34px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
-  max-width: 600px;
-  padding-bottom: clamp(48px, 5vw, 64px);
-}
-
-.hero-slide__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text-inverse);
-}
-
-.hero-slide__lead {
-  margin: 0;
-  max-width: 46ch;
-  font-size: var(--text-body);
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.hero-slide__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-1);
-}
-
-.hero-slide__text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--text-inverse);
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--duration-fast) var(--ease-studio);
-}
-
-.hero-slide__text-link:hover {
-  text-decoration-color: var(--text-inverse);
-}
-
-.hero-slide__media {
-  align-self: end;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero-slide__ambassador {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: 470px;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 18px 36px rgba(2, 15, 83, 0.34));
-}
-
-.hero-banner__dots {
-  position: absolute;
-  left: clamp(28px, 4.5vw, 64px);
-  bottom: 44px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero-banner__dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.36);
-  transition:
-    width var(--duration-fast) var(--ease-studio),
-    background-color var(--duration-fast) var(--ease-studio);
-}
-
-.hero-banner__dot.is-active {
-  width: 28px;
-  background-color: var(--surface-primary);
-}
-
-/* Ponte Flutuante de CEP */
-.hero-bridge {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: -34px;
-  padding-inline: var(--space-4);
 }
 
 .hero__cep-bar {
   width: 100%;
-  max-width: 740px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 8px;
+  padding: 6px;
   border-radius: var(--radius-pill);
   background-color: var(--surface-primary);
-  box-shadow: 0 20px 44px rgba(2, 15, 83, 0.14);
-  border: 1px solid rgba(4, 25, 132, 0.08);
+  box-shadow: 0 16px 36px rgba(2, 15, 83, 0.28);
+  transition: box-shadow var(--duration-fast) var(--ease-studio);
+}
+
+.hero__cep-bar:focus-within {
+  box-shadow:
+    0 16px 36px rgba(2, 15, 83, 0.34),
+    0 0 0 3px rgba(158, 208, 255, 0.44);
 }
 
 .hero__cep-field {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding-left: var(--space-4);
+  gap: 0.625rem;
+  padding-left: 0.5rem;
 }
 
 .hero__cep-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
   background-color: var(--surface-tint);
   color: var(--brand-blue);
-  flex-shrink: 0;
 }
 
 .hero__cep-input {
   width: 100%;
   min-width: 0;
-  min-height: 48px;
+  min-height: 44px;
   border: 0;
+  outline: none;
   background: transparent;
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
-  outline: none;
 }
 
 .hero__cep-input::placeholder {
@@ -543,110 +267,102 @@ onBeforeUnmount(() => {
 
 .hero__cep-submit {
   flex-shrink: 0;
+  min-height: 46px;
+  padding: 0.5rem 1.35rem;
+  font-size: var(--text-sm);
 }
 
 .hero__alt {
-  margin: 0;
+  margin: 12px 0 0 8px;
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  color: var(--text-secondary);
-  text-align: center;
+  line-height: var(--leading-sm);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .hero__alt a {
   font-weight: 700;
-  color: var(--brand-navy);
+  color: #9ED0FF;
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--ease-studio);
 }
 
-/* Tablet: empilhado, altura fixa e idêntica entre slides */
-@media (max-width: 980px) {
-  .hero-banner {
-    height: 660px;
+.hero__alt a:hover {
+  color: var(--text-inverse);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    height: auto;
+    min-height: 540px;
   }
 
-  .hero-slide {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    justify-items: center;
-    text-align: center;
-    padding-bottom: 0;
+  .hero__photo {
+    width: 100%;
+    object-position: 64% 18%;
   }
 
-  .hero-slide__copy {
-    align-items: center;
-    align-self: start;
+  .hero__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(2, 15, 83, 0.22) 0%,
+      rgba(2, 15, 83, 0.16) 30%,
+      rgba(2, 15, 83, 0.78) 54%,
+      rgba(2, 15, 83, 0.96) 74%,
+      #020F53 100%
+    );
+  }
+
+  .hero__inner {
+    min-height: 540px;
+    align-items: flex-end;
+  }
+
+  .hero__content {
     max-width: 100%;
-    padding-bottom: 0;
+    padding-top: 236px;
+    padding-bottom: 26px;
+    justify-content: flex-end;
   }
 
-  .hero-slide__actions {
-    justify-content: center;
+  .hero__title {
+    font-size: clamp(2rem, 8.2vw, 2.5rem);
   }
 
-  .hero-slide__ambassador {
-    height: 300px;
-  }
-
-  .hero-banner__dots {
-    left: 50%;
-    top: 18px;
-    bottom: auto;
-    transform: translateX(-50%);
-  }
-
-  .hero-bridge {
-    margin-top: 16px;
-    padding-inline: 0;
+  .hero__conversion {
+    max-width: 100%;
+    margin-top: 20px;
   }
 }
 
-@media (max-width: 600px) {
-  .hero-stage {
-    padding: 4px 0 var(--space-6);
-  }
-
-  .hero-banner {
-    height: 620px;
-    border-radius: 28px;
-  }
-
-  .hero-slide {
-    padding: 40px 20px 0;
-    gap: var(--space-4);
-  }
-
-  .hero-slide__title {
-    font-size: 1.85rem;
-  }
-
-  .hero-slide__ambassador {
-    height: 250px;
-  }
-
+@media (max-width: 520px) {
   .hero__cep-bar {
     flex-direction: column;
     align-items: stretch;
-    border-radius: 24px;
-    padding: 10px;
+    border-radius: 22px;
+    padding: 8px;
     gap: 8px;
   }
 
   .hero__cep-field {
-    padding-left: var(--space-2);
+    padding-inline: 0.375rem;
+    border-radius: 14px;
+    background-color: var(--surface-secondary);
+  }
+
+  .hero__cep-pin {
+    background-color: var(--surface-primary);
   }
 
   .hero__cep-submit {
     width: 100%;
+    min-height: 48px;
+    font-size: var(--text-body);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-slide,
-  .hero-slide.is-active,
-  .hero-banner__dot,
-  .hero-slide__text-link {
-    transition: none;
+  .hero__alt {
+    margin-left: 2px;
   }
 }
 </style>

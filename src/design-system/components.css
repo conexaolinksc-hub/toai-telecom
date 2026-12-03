@@ -21,7 +21,7 @@
    o segundo bloco começa mais perto, mantendo o ritmo da página */
 .section--primary + .section--primary,
 .section--secondary + .section--secondary {
-  padding-top: calc(var(--section-space) * 0.35);
+  padding-top: calc(var(--section-space) * 0.22);
 }
 
 /* --------------------------------------------------------------------------
@@ -32,9 +32,9 @@
 .brand-smile::after {
   content: '';
   display: block;
-  width: 52px;
-  height: 19px;
-  margin-top: 18px;
+  width: 44px;
+  height: 16px;
+  margin-top: 10px;
   background-color: var(--brand-blue);
   -webkit-mask: url('/brand/smile-arc.svg') center / contain no-repeat;
   mask: url('/brand/smile-arc.svg') center / contain no-repeat;
@@ -123,9 +123,9 @@
 .section-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   max-width: 680px;
-  margin-bottom: clamp(40px, 5vw, 64px);
+  margin-bottom: clamp(24px, 3vw, 36px);
 }
 
 .section-header--center {
@@ -443,7 +443,7 @@
 }
 
 .hairline-row {
-  padding-block: var(--space-5);
+  padding-block: var(--space-3);
   border-bottom: 1px solid var(--hairline);
   transition: background-color var(--duration-fast) var(--ease-studio);
 }
@@ -486,7 +486,7 @@ button:hover .circle-arrow,
   background-color: var(--surface-secondary);
   border: 0;
   border-radius: var(--radius-lg);
-  padding: var(--space-8);
+  padding: var(--space-6);
   transition:
     transform var(--duration-normal) var(--ease-studio),
     box-shadow var(--duration-normal) var(--ease-studio),
