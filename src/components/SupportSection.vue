@@ -42,7 +42,7 @@ function openResumeProtocol() {
 </script>
 
 <template>
-  <section id="atendimento" class="section section--secondary support-v3" aria-labelledby="support-v3-heading">
+  <section id="atendimento" class="section section--secondary support-v3 brand-arc-bg brand-arc-bg--left" aria-labelledby="support-v3-heading">
     <div class="container support-v3__grid">
       <!-- Coluna da Foto: Limpa em moldura assimétrica, legenda abaixo em --text-sm -->
       <figure class="support-v3__figure">
@@ -64,7 +64,7 @@ function openResumeProtocol() {
       <!-- Coluna Editorial: Direto no H2, métricas abertas e hairline-list -->
       <div class="support-v3__editorial">
         <header class="support-v3__header">
-          <h2 id="support-v3-heading">Chamou, quem responde é gente. E gente daqui.</h2>
+          <h2 id="support-v3-heading" class="brand-smile">Chamou, quem responde é gente. E gente daqui.</h2>
           <p class="support-v3__lead">
             {{ props.support.description || 'Nossa central fica no Espírito Santo. Quem atende conhece a rede e sabe onde fica sua rua.' }}
           </p>

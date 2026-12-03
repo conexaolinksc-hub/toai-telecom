@@ -148,7 +148,7 @@
   --container-max: 1320px;
   --container-gutter: clamp(16px, 4vw, 36px);
   --header-height: 84px;
-  --section-space: clamp(80px, 8.5vw, 120px);
+  --section-space: clamp(72px, 7vw, 104px);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

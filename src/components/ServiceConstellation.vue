@@ -34,7 +34,7 @@ function openResidential() {
       </figure>
 
       <div class="home-feature__copy">
-        <h2 id="home-feature-title" class="home-feature__title">
+        <h2 id="home-feature-title" class="home-feature__title brand-smile">
           Wi-Fi que chega no quarto também.
         </h2>
         <p class="home-feature__lead">

@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
 
     <!-- Bloco de fechamento direto no H2 com apenas 1 botão primário .btn--cta -->
     <div class="container site-footer-v3__cta-band">
-      <h2 class="site-footer-v3__cta-heading">Vamos ver se a fibra chega aí?</h2>
+      <h2 class="site-footer-v3__cta-heading brand-smile brand-smile--inverse">Vamos ver se a fibra chega aí?</h2>
 
       <div class="site-footer-v3__cta-actions">
         <button

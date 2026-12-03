@@ -24,7 +24,7 @@ function handleImgFallback(event, fallbackSrc) {
 </script>
 
 <template>
-  <section id="quem-somos" class="founders-strip" aria-labelledby="founders-strip-title">
+  <section id="quem-somos" class="founders-strip brand-arc-bg" aria-labelledby="founders-strip-title">
     <div class="container founders-strip__inner">
       <div class="founders-strip__copy">
         <h2 id="founders-strip-title" class="founders-strip__title">

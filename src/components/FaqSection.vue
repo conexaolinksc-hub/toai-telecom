@@ -33,7 +33,7 @@ function toggleItem(id) {
     <div class="container faq-v3__grid">
       <!-- Coluna Esquerda: Direto no H2 + 1 parágrafo + 1 link de contato -->
       <div class="faq-v3__intro">
-        <h2 id="faq-v3-heading">Perguntas frequentes</h2>
+        <h2 id="faq-v3-heading" class="brand-smile">Perguntas frequentes</h2>
         <p class="faq-v3__lead">
           Não achou sua dúvida? Chama a gente no WhatsApp.
         </p>

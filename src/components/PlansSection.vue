@@ -48,6 +48,15 @@ const normalizedBusinessPlans = computed(() =>
 
 function getPlanFeatures(plan) {
   const raw = Array.isArray(plan?.features) ? plan.features : []
+  return raw.map((item) => ({
+    key: item.key,
+    label: item.label,
+    included: item.included !== false,
+  }))
+}
+
+function getPlanFeaturesLegacy(plan) {
+  const raw = Array.isArray(plan?.features) ? plan.features : []
   if (!raw.length) return []
   const byKey = new Map(raw.map((item) => [item.key, item]))
 
@@ -207,7 +216,7 @@ onMounted(() => {
   <section id="planos" class="section section--primary plans-section">
     <div class="container">
       <header class="plans-header">
-        <h2 class="plans-header__title">Quanto de internet sua casa precisa?</h2>
+        <h2 class="plans-header__title brand-smile brand-smile--center">Quanto de internet sua casa precisa?</h2>
       </header>
 
       <div

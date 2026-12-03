@@ -116,7 +116,7 @@ export const RESIDENTIAL_PLANS = [
   {
     id: '100',
     ixcPlanId: 'TOAI-RES-100',
-    name: 'Dia a dia: redes sociais, aula online e streaming em uma TV',
+    name: 'Redes sociais, aula online e streaming em uma TV',
     tierLabel: 'Para o dia a dia',
     badge: null,
     featured: false,
@@ -169,7 +169,7 @@ export const RESIDENTIAL_PLANS = [
   {
     id: '600',
     ixcPlanId: 'TOAI-RES-600',
-    name: 'Casa cheia: todo mundo conectado, game e 4K sem disputa',
+    name: 'Todo mundo conectado, game e 4K sem disputa',
     tierLabel: 'Casa cheia',
     badge: 'Mais escolhido',
     featured: true,

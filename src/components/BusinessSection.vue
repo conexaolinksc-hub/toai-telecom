@@ -34,7 +34,7 @@ function openB2b(subject = 'projeto-corporativo') {
       <div class="b2b-stage-card card--popout">
         <!-- Coluna Editorial: Direto no H2, 3 soluções em hairline-list e 1 CTA .btn--navy -->
         <div class="b2b-stage-card__editorial">
-          <h2 id="empresas-v3-heading">Internet para empresa, com atendimento de empresa</h2>
+          <h2 id="empresas-v3-heading" class="brand-smile">Internet para empresa, com atendimento de empresa</h2>
           <p class="b2b-stage-card__lead">
             Do comércio de bairro à operação com servidor próprio, a gente monta a conexão certa e acompanha a instalação.
           </p>
@@ -97,7 +97,7 @@ function openB2b(subject = 'projeto-corporativo') {
 
 <style scoped>
 .business-v3 {
-  padding-top: calc(var(--section-space) + 16px);
+  padding-top: var(--section-space);
 }
 
 .b2b-stage-card {
