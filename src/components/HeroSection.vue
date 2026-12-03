@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from 'lucide-vue-next'
+import { ArrowRight, MapPin } from 'lucide-vue-next'
 import { buildWhatsAppUrl, formatCep, publicAsset } from '../data/siteData.js'
 
 const heroCasalSrc = publicAsset('images/hero-casal.webp')
@@ -85,12 +85,26 @@ function goToSlide(index) {
   restartSlideTimer()
 }
 
-function prevSlide() {
-  goToSlide(activeSlide.value - 1)
+let touchStartX = 0
+let touchStartY = 0
+
+function handleTouchStart(event) {
+  const touch = event.changedTouches?.[0]
+  if (!touch) return
+  touchStartX = touch.clientX
+  touchStartY = touch.clientY
 }
 
-function nextSlide() {
-  goToSlide(activeSlide.value + 1)
+function handleTouchEnd(event) {
+  const touch = event.changedTouches?.[0]
+  if (!touch) return
+  const targetTag = event.target?.tagName?.toLowerCase()
+  if (targetTag === 'input' || targetTag === 'button' || targetTag === 'a') return
+  const dx = touch.clientX - touchStartX
+  const dy = touch.clientY - touchStartY
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    goToSlide(dx < 0 ? activeSlide.value + 1 : activeSlide.value - 1)
+  }
 }
 
 function handleCepInput(event) {
@@ -131,6 +145,8 @@ onBeforeUnmount(() => {
     @mouseleave="isHovered = false"
     @focusin="isFocused = true"
     @focusout="isFocused = false"
+    @touchstart.passive="handleTouchStart"
+    @touchend.passive="handleTouchEnd"
   >
     <div class="hero__slides">
       <!-- Slide 1: Fibra residencial -->
@@ -281,7 +297,7 @@ onBeforeUnmount(() => {
       </article>
     </div>
 
-    <!-- Indicadores minimalistas em barrinhas + setas discretas (sem tags textuais) -->
+    <!-- Indicadores minimalistas em 3 barrinhas clicáveis (zero tags textuais e zero setas) -->
     <div class="hero__controls-band">
       <div class="container hero__controls-inner">
         <div class="hero__bars" role="tablist" aria-label="Navegação de destaques">
@@ -299,6 +315,8 @@ onBeforeUnmount(() => {
               'is-paused': activeSlide === idx && isAutoplayPaused,
             }"
             @click="goToSlide(idx)"
+            @keydown.left.prevent="goToSlide(idx - 1)"
+            @keydown.right.prevent="goToSlide(idx + 1)"
           >
             <span class="hero__bar-track" aria-hidden="true">
               <span
@@ -306,25 +324,6 @@ onBeforeUnmount(() => {
                 class="hero__bar-fill"
               ></span>
             </span>
-          </button>
-        </div>
-
-        <div class="hero__arrows">
-          <button
-            type="button"
-            class="hero__arrow-btn"
-            aria-label="Banner anterior"
-            @click="prevSlide"
-          >
-            <ChevronLeft :size="18" :stroke-width="2" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="hero__arrow-btn"
-            aria-label="Próximo banner"
-            @click="nextSlide"
-          >
-            <ChevronRight :size="18" :stroke-width="2" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -597,21 +596,20 @@ onBeforeUnmount(() => {
   color: var(--text-inverse);
 }
 
-/* Barra inferior: 3 barrinhas minimalistas + setas discretas */
+/* Barra inferior: apenas as 3 barrinhas minimalistas clicáveis */
 .hero__controls-band {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 4;
-  padding-block: 10px 14px;
+  padding-block: 10px 16px;
 }
 
 .hero__controls-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: flex-start;
 }
 
 .hero__bars {
@@ -674,36 +672,6 @@ onBeforeUnmount(() => {
   to {
     transform: scaleX(1);
   }
-}
-
-.hero__arrows {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.hero__arrow-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background-color: rgba(2, 15, 83, 0.42);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--text-inverse);
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    border-color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
-}
-
-.hero__arrow-btn:hover {
-  background-color: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.5);
 }
 
 @media (max-width: 980px) {

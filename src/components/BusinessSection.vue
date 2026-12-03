@@ -17,6 +17,7 @@ const props = defineProps({
 const emit = defineEmits(['open-b2b'])
 
 const studioBannerSrc = computed(() => publicAsset('images/banner-empresas-studio.webp'))
+const smileArcSrc = computed(() => publicAsset('brand/smile-arc.svg'))
 
 const FALLBACK_CORPORATE_ROWS = [
   {
@@ -55,6 +56,28 @@ function openB2b(subject = 'projeto-corporativo') {
   <section id="empresas" class="section section--primary business-v3" aria-labelledby="empresas-v3-heading">
     <div class="container">
       <div class="b2b-banner">
+        <span class="b2b-banner__glow" aria-hidden="true"></span>
+        <img
+          :src="smileArcSrc"
+          alt=""
+          aria-hidden="true"
+          width="160"
+          height="58"
+          class="b2b-banner__arc"
+          loading="lazy"
+        />
+
+        <div class="b2b-banner__media">
+          <img
+            :src="studioBannerSrc"
+            alt="Equipe em estúdio corporativo operando produção e transmissão conectada pela Toaí Telecom"
+            width="1024"
+            height="571"
+            loading="lazy"
+          />
+          <span class="b2b-banner__fade" aria-hidden="true"></span>
+        </div>
+
         <div class="b2b-banner__editorial">
           <div class="b2b-banner__header">
             <h2 id="empresas-v3-heading" class="b2b-banner__title">
@@ -95,17 +118,6 @@ function openB2b(subject = 'projeto-corporativo') {
             </button>
           </div>
         </div>
-
-        <div class="b2b-banner__media">
-          <img
-            :src="studioBannerSrc"
-            alt="Equipe em estúdio corporativo operando produção e transmissão conectada pela Toaí Telecom"
-            width="1024"
-            height="571"
-            loading="lazy"
-          />
-          <span class="b2b-banner__fade" aria-hidden="true"></span>
-        </div>
       </div>
     </div>
   </section>
@@ -119,14 +131,74 @@ function openB2b(subject = 'projeto-corporativo') {
   background-color: #03124F;
   color: var(--text-inverse);
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+  align-items: center;
+  min-height: 480px;
   box-shadow: var(--shadow-md);
+}
+
+.b2b-banner__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle at 14% 20%,
+    rgba(21, 132, 232, 0.20) 0%,
+    rgba(21, 132, 232, 0) 48%
+  );
+  pointer-events: none;
+}
+
+.b2b-banner__arc {
+  position: absolute;
+  left: -24px;
+  bottom: -18px;
+  width: 185px;
+  height: auto;
+  opacity: 0.10;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.b2b-banner__media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 74%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.b2b-banner__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
+  display: block;
+}
+
+.b2b-banner__fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #03124F 0%,
+    #03124F 22%,
+    rgba(3, 18, 79, 0.94) 33%,
+    rgba(3, 18, 79, 0.72) 45%,
+    rgba(3, 18, 79, 0.36) 57%,
+    rgba(3, 18, 79, 0.12) 69%,
+    rgba(3, 18, 79, 0) 82%
+  );
+  pointer-events: none;
 }
 
 .b2b-banner__editorial {
   position: relative;
   z-index: 2;
+  grid-column: 1;
   padding: clamp(28px, 3.6vw, 48px);
   padding-right: clamp(20px, 2.5vw, 32px);
   display: flex;
@@ -154,7 +226,7 @@ function openB2b(subject = 'projeto-corporativo') {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-inverse-muted);
-  max-width: 48ch;
+  max-width: 46ch;
 }
 
 .b2b-banner__row {
@@ -171,7 +243,7 @@ function openB2b(subject = 'projeto-corporativo') {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  max-width: 50ch;
+  max-width: 46ch;
 }
 
 .b2b-banner__row-title {
@@ -200,47 +272,27 @@ function openB2b(subject = 'projeto-corporativo') {
   align-items: center;
 }
 
-.b2b-banner__media {
-  position: relative;
-  min-height: 440px;
-  overflow: hidden;
-}
-
-.b2b-banner__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 54% center;
-  display: block;
-}
-
-.b2b-banner__fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #03124F 0%,
-    rgba(3, 18, 79, 0.62) 14%,
-    rgba(3, 18, 79, 0) 36%
-  );
-  pointer-events: none;
-}
-
 @media (max-width: 960px) {
   .b2b-banner {
     grid-template-columns: 1fr;
+    min-height: 0;
   }
 
   .b2b-banner__media {
-    order: -1;
-    min-height: 0;
+    position: relative;
+    width: 100%;
     aspect-ratio: 16 / 10;
+  }
+
+  .b2b-banner__media img {
+    object-position: 56% center;
   }
 
   .b2b-banner__fade {
     background: linear-gradient(
       180deg,
-      rgba(3, 18, 79, 0) 58%,
+      rgba(3, 18, 79, 0) 52%,
+      rgba(3, 18, 79, 0.68) 80%,
       #03124F 100%
     );
   }

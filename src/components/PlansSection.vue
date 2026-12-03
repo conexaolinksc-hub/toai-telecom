@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Check, Minus } from 'lucide-vue-next'
 import {
+  BUSINESS_PLANS,
   RESIDENTIAL_PLANS,
   buildWhatsAppUrl,
   publicAsset,
@@ -13,6 +14,58 @@ const salesWhatsappHref = buildWhatsAppUrl(
   'Olá! Vim pelo site da Toaí Telecom e quero ajuda para escolher um plano de internet.'
 )
 
+const b2bWhatsappHref = buildWhatsAppUrl(
+  'Olá! Vim pelo site da Toaí Telecom e gostaria de montar uma proposta para minha empresa.'
+)
+
+const FALLBACK_BUSINESS_PLANS = [
+  {
+    id: 'b2b-empresas',
+    name: 'Internet para empresas',
+    tierLabel: 'Comércios e escritórios',
+    subject: 'fibra-empresarial',
+    featured: false,
+    priceLabel: 'Plano personalizado',
+    subLabel: 'Sob consulta',
+    highlights: [
+      'Wi-Fi bem distribuído para sua equipe',
+      'Atendimento técnico prioritário',
+      'Nota fiscal no CNPJ',
+    ],
+    ctaLabel: 'Falar com consultor',
+  },
+  {
+    id: 'b2b-dedicado',
+    name: 'Link dedicado',
+    tierLabel: 'Mais procurado',
+    subject: 'link-dedicado',
+    featured: true,
+    priceLabel: 'Projeto sob medida',
+    subLabel: 'Personalizado para sua empresa',
+    highlights: [
+      'Conexão exclusiva sem divisão de banda',
+      'IP fixo para servidores, VPN e câmeras',
+      'SLA em contrato e suporte prioritário',
+    ],
+    ctaLabel: 'Solicitar proposta',
+  },
+  {
+    id: 'b2b-eventos',
+    name: 'Eventos',
+    tierLabel: 'Feiras, shows e lives',
+    subject: 'eventos',
+    featured: false,
+    priceLabel: 'Por diária ou período',
+    subLabel: 'Sob consulta',
+    highlights: [
+      'Internet temporária no local do evento',
+      'Rede dedicada para vendas, Pix e lives',
+      'Acompanhamento técnico dedicado',
+    ],
+    ctaLabel: 'Cotar meu evento',
+  },
+]
+
 const props = defineProps({
   plans: {
     type: Array,
@@ -20,7 +73,7 @@ const props = defineProps({
   },
   businessPlans: {
     type: Array,
-    default: () => [],
+    default: () => BUSINESS_PLANS,
   },
   selectedPlanId: {
     type: String,
@@ -30,12 +83,51 @@ const props = defineProps({
 
 const emit = defineEmits(['select-plan', 'open-assistant', 'open-b2b'])
 
+const activeSegment = ref('residential')
 const activeMobilePlanId = ref(props.selectedPlanId || '600')
+const activeMobileB2bId = ref('b2b-dedicado')
+
 const residentialGridRef = ref(null)
+const businessGridRef = ref(null)
 
 const normalizedPlans = computed(() =>
   Array.isArray(props.plans) && props.plans.length ? props.plans : RESIDENTIAL_PLANS
 )
+
+const normalizedBusinessPlans = computed(() => {
+  const raw =
+    Array.isArray(props.businessPlans) && props.businessPlans.length
+      ? props.businessPlans
+      : Array.isArray(BUSINESS_PLANS) && BUSINESS_PLANS.length
+        ? BUSINESS_PLANS
+        : FALLBACK_BUSINESS_PLANS
+
+  const hasExplicitFeatured = raw.some((item) => Boolean(item?.featured))
+
+  return raw.map((item, idx) => {
+    const idStr = String(item?.id || `b2b-${idx}`)
+    const subjectStr = String(item?.subject || 'fibra-empresarial')
+    const isFeatured = hasExplicitFeatured
+      ? Boolean(item?.featured)
+      : idStr.includes('dedicado') || subjectStr.includes('dedicado')
+
+    return {
+      ...item,
+      id: idStr,
+      subject: subjectStr,
+      featured: isFeatured,
+      tierLabel: item?.tierLabel || (isFeatured ? 'Mais procurado' : 'Sob consulta'),
+      priceLabel:
+        item?.priceLabel || (isFeatured ? 'Projeto sob medida' : 'Plano personalizado'),
+      subLabel:
+        item?.subLabel ||
+        (isFeatured ? 'Personalizado para sua empresa' : 'Sob consulta'),
+      highlights: Array.isArray(item?.highlights) ? item.highlights : [],
+      ctaLabel:
+        item?.ctaLabel || (isFeatured ? 'Solicitar proposta' : 'Falar com consultor'),
+    }
+  })
+})
 
 function getPlanFeatures(plan) {
   const raw = Array.isArray(plan?.features) ? plan.features : []
@@ -55,6 +147,15 @@ function getPlanFeatures(plan) {
   })
 }
 
+function getMobileB2bLabel(plan) {
+  if (plan?.shortName) return plan.shortName
+  if (plan?.mobileLabel) return plan.mobileLabel
+  const key = `${plan?.id || ''} ${plan?.name || ''}`.toLowerCase()
+  if (key.includes('dedicado')) return 'Link dedicado'
+  if (key.includes('evento')) return 'Eventos'
+  return 'Empresas'
+}
+
 function scrollTrackToCard(containerEl, index, smooth = true) {
   if (!containerEl || typeof window === 'undefined' || window.innerWidth >= 860) return
   const cards = containerEl.querySelectorAll('[data-plan-card]')
@@ -70,10 +171,48 @@ function scrollTrackToCard(containerEl, index, smooth = true) {
   })
 }
 
+function setSegment(segment) {
+  if (activeSegment.value === segment) return
+  activeSegment.value = segment
+
+  nextTick(() => {
+    if (segment === 'residential') {
+      const idx = normalizedPlans.value.findIndex(
+        (p) => String(p.id) === activeMobilePlanId.value
+      )
+      const fallbackIdx = normalizedPlans.value.findIndex((p) => p.featured)
+      scrollTrackToCard(
+        residentialGridRef.value,
+        idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
+        false
+      )
+    } else {
+      const featuredB2b = normalizedBusinessPlans.value.find((p) => p.featured)
+      if (featuredB2b && !normalizedBusinessPlans.value.some((p) => p.id === activeMobileB2bId.value)) {
+        activeMobileB2bId.value = featuredB2b.id
+      }
+      const idx = normalizedBusinessPlans.value.findIndex(
+        (p) => p.id === activeMobileB2bId.value
+      )
+      const fallbackIdx = normalizedBusinessPlans.value.findIndex((p) => p.featured)
+      scrollTrackToCard(
+        businessGridRef.value,
+        idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
+        false
+      )
+    }
+  })
+}
+
 function selectMobileResidentialTab(plan, index) {
   activeMobilePlanId.value = String(plan.id)
   emit('select-plan', String(plan.id))
   scrollTrackToCard(residentialGridRef.value, index, true)
+}
+
+function selectMobileBusinessTab(plan, index) {
+  activeMobileB2bId.value = String(plan.id)
+  scrollTrackToCard(businessGridRef.value, index, true)
 }
 
 function handleResidentialScroll() {
@@ -98,11 +237,38 @@ function handleResidentialScroll() {
   }
 }
 
+function handleBusinessScroll() {
+  const el = businessGridRef.value
+  if (!el || typeof window === 'undefined' || window.innerWidth >= 860) return
+  const center = el.scrollLeft + el.clientWidth / 2
+  const cards = Array.from(el.querySelectorAll('[data-plan-card]'))
+  let closestIdx = 0
+  let smallestDist = Infinity
+
+  cards.forEach((card, idx) => {
+    const dist = Math.abs(center - (card.offsetLeft + card.clientWidth / 2))
+    if (dist < smallestDist) {
+      smallestDist = dist
+      closestIdx = idx
+    }
+  })
+
+  const plan = normalizedBusinessPlans.value[closestIdx]
+  if (plan && String(plan.id) !== activeMobileB2bId.value) {
+    activeMobileB2bId.value = String(plan.id)
+  }
+}
+
 function handleChooseResidentialPlan(plan) {
   const planId = String(plan.id)
   activeMobilePlanId.value = planId
   emit('select-plan', planId)
   emit('open-assistant', { planId })
+}
+
+function handleChooseBusinessPlan(plan) {
+  activeMobileB2bId.value = String(plan.id)
+  emit('open-b2b', { subject: plan.subject || 'fibra-empresarial' })
 }
 
 watch(
@@ -115,6 +281,11 @@ watch(
 )
 
 onMounted(() => {
+  const featuredB2b = normalizedBusinessPlans.value.find((p) => p.featured)
+  if (featuredB2b) {
+    activeMobileB2bId.value = featuredB2b.id
+  }
+
   nextTick(() => {
     const featuredIdx = normalizedPlans.value.findIndex((p) => p.featured)
     const initialIdx = normalizedPlans.value.findIndex(
@@ -130,10 +301,49 @@ onMounted(() => {
   <section id="planos" class="section section--secondary plans-section">
     <div class="container">
       <header class="plans-header">
-        <h2 class="plans-header__title">Planos para sua casa</h2>
+        <h2 class="plans-header__title">Escolha seu plano</h2>
+
+        <!-- Seletor pílula segmentado centralizado: Para sua casa | Para sua empresa -->
+        <div
+          class="segmented-control plans-segment-toggle"
+          role="tablist"
+          aria-label="Tipo de plano"
+        >
+          <button
+            id="tab-plans-residential"
+            type="button"
+            role="tab"
+            :aria-selected="activeSegment === 'residential' ? 'true' : 'false'"
+            aria-controls="panel-plans-residential"
+            class="segmented-control__option plans-segment-toggle__option"
+            :class="{ 'is-active': activeSegment === 'residential' }"
+            @click="setSegment('residential')"
+          >
+            Para sua casa
+          </button>
+          <button
+            id="tab-plans-business"
+            type="button"
+            role="tab"
+            :aria-selected="activeSegment === 'business' ? 'true' : 'false'"
+            aria-controls="panel-plans-business"
+            class="segmented-control__option plans-segment-toggle__option"
+            :class="{ 'is-active': activeSegment === 'business' }"
+            @click="setSegment('business')"
+          >
+            Para sua empresa
+          </button>
+        </div>
       </header>
 
-      <div class="plans-panel">
+      <!-- Painel 1: Para sua casa -->
+      <div
+        v-if="activeSegment === 'residential'"
+        id="panel-plans-residential"
+        role="tabpanel"
+        aria-labelledby="tab-plans-residential"
+        class="plans-panel"
+      >
         <div
           class="segmented-control plans-mobile-switch"
           role="tablist"
@@ -257,6 +467,112 @@ onMounted(() => {
           </a>
         </p>
       </div>
+
+      <!-- Painel 2: Para sua empresa -->
+      <div
+        v-else
+        id="panel-plans-business"
+        role="tabpanel"
+        aria-labelledby="tab-plans-business"
+        class="plans-panel"
+      >
+        <div
+          class="segmented-control plans-mobile-switch"
+          role="tablist"
+          aria-label="Selecionar modalidade empresarial"
+        >
+          <button
+            v-for="(plan, index) in normalizedBusinessPlans"
+            :key="`b2b-switch-${plan.id}`"
+            type="button"
+            role="tab"
+            :aria-selected="activeMobileB2bId === String(plan.id) ? 'true' : 'false'"
+            class="segmented-control__option plans-mobile-switch__option"
+            :class="{ 'is-active': activeMobileB2bId === String(plan.id) }"
+            @click="selectMobileBusinessTab(plan, index)"
+          >
+            {{ getMobileB2bLabel(plan) }}
+          </button>
+        </div>
+
+        <div
+          ref="businessGridRef"
+          class="plans-grid plans-grid--b2b"
+          @scroll.passive="handleBusinessScroll"
+        >
+          <article
+            v-for="plan in normalizedBusinessPlans"
+            :key="plan.id"
+            data-plan-card
+            class="plan-column card--interactive"
+            :class="{ 'plan-column--featured': plan.featured }"
+          >
+            <!-- Marca sutil exclusiva no card destaque Link dedicado -->
+            <img
+              v-if="plan.featured"
+              :src="smileArcSrc"
+              alt=""
+              width="170"
+              height="70"
+              aria-hidden="true"
+              class="plan-column__smile"
+            />
+
+            <div class="plan-column__head">
+              <span class="plan-column__meta">
+                {{ plan.tierLabel }}
+              </span>
+
+              <h3 class="plan-column__b2b-title">
+                {{ plan.name }}
+              </h3>
+            </div>
+
+            <ul class="plan-column__features" aria-label="Benefícios empresariais">
+              <li
+                v-for="(highlight, idx) in plan.highlights"
+                :key="`${plan.id}-hl-${idx}`"
+                class="plan-column__feature"
+              >
+                <Check
+                  :size="16"
+                  :stroke-width="2.2"
+                  class="plan-column__check"
+                  aria-hidden="true"
+                />
+                <span>{{ highlight }}</span>
+              </li>
+            </ul>
+
+            <div class="plan-column__foot">
+              <div class="plan-column__b2b-pricing">
+                <span class="plan-column__b2b-price">{{ plan.priceLabel }}</span>
+                <span class="plan-column__b2b-sub">{{ plan.subLabel }}</span>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn--block"
+                :class="plan.featured ? 'btn--cta' : 'btn--navy'"
+                @click="handleChooseBusinessPlan(plan)"
+              >
+                <span>{{ plan.ctaLabel }}</span>
+                <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p class="plans-footnote">
+          Planos personalizados conforme o tamanho da sua empresa. Fale com nossa equipe para montar sua proposta.
+        </p>
+        <p class="plans-help">
+          Prefere falar direto pelo WhatsApp?
+          <a :href="b2bWhatsappHref" target="_blank" rel="noopener noreferrer">
+            Chame um consultor corporativo
+          </a>
+        </p>
+      </div>
     </div>
   </section>
 </template>
@@ -271,7 +587,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
   margin-bottom: clamp(24px, 2.8vw, 34px);
 }
 
@@ -280,6 +596,31 @@ onMounted(() => {
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
   max-width: 24ch;
+}
+
+/* Pílula segmentada principal: Para sua casa | Para sua empresa */
+.plans-segment-toggle {
+  padding: 5px;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+  background-color: #E7EDF8;
+  border: 1px solid rgba(4, 25, 132, 0.06);
+}
+
+.plans-segment-toggle__option {
+  min-height: 46px;
+  padding: 0.625rem 1.5rem;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.plans-segment-toggle__option.is-active,
+.plans-segment-toggle__option[aria-selected='true'] {
+  background-color: var(--surface-primary);
+  color: var(--brand-navy);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(4, 25, 132, 0.08);
 }
 
 .plans-panel {
@@ -299,12 +640,23 @@ onMounted(() => {
   align-items: stretch;
 }
 
+@media (min-width: 860px) {
+  .plans-grid {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .plan-column {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+}
+
 .plan-column {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   padding: clamp(22px, 2.4vw, 28px);
   border-radius: var(--radius-lg);
   border: 1px solid rgba(4, 25, 132, 0.08);
@@ -373,6 +725,20 @@ onMounted(() => {
   color: #8DC9FF;
 }
 
+.plan-column__b2b-title {
+  margin: 0.125rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--brand-navy);
+}
+
+.plan-column--featured .plan-column__b2b-title {
+  color: var(--text-inverse);
+}
+
 .plan-column__bandwidth {
   margin-top: 0.125rem;
   font-family: var(--font-body);
@@ -438,16 +804,46 @@ onMounted(() => {
 .plan-column__foot {
   position: relative;
   z-index: 1;
-  margin-top: auto;
   padding-top: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+.plan-column__b2b-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.plan-column__b2b-price {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--brand-navy);
+}
+
+.plan-column--featured .plan-column__b2b-price {
+  color: var(--text-inverse);
+}
+
+.plan-column__b2b-sub {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+  color: var(--text-muted);
+}
+
+.plan-column--featured .plan-column__b2b-sub {
+  color: var(--text-inverse-muted);
+}
+
 .plans-footnote {
   margin: var(--space-3) auto 0;
-  max-width: 60ch;
+  max-width: 64ch;
   text-align: center;
   font-size: var(--text-sm);
   line-height: 1.5;
@@ -497,10 +893,32 @@ onMounted(() => {
   }
 
   .plan-column {
+    display: flex;
+    flex-direction: column;
     flex: 0 0 88%;
     max-width: 340px;
     scroll-snap-align: center;
     padding: var(--space-6);
+  }
+
+  .plan-column__foot {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .plans-segment-toggle {
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plans-segment-toggle__option {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--text-sm);
+    text-align: center;
   }
 }
 </style>

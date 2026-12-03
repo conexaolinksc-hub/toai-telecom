@@ -1,7 +1,7 @@
 /* ==========================================================================
-   TOAÍ TELECOM: FONTE ÚNICA DE DADOS v5 (Gemini Frontend Design)
-   Sentence case, linguagem curta, humana e direta, zero jargão burocrático,
-   zero travessões e zero menção a fusão de marcas
+   TOAÍ TELECOM: FONTE ÚNICA DE DADOS v6 (Gemini Frontend Design)
+   Sentence case, linguagem curta, humana e direta, zero travessões e
+   zero menção a fusão de marcas
    ========================================================================== */
 
 const BASE_URL = import.meta.env?.BASE_URL || './'
@@ -35,6 +35,8 @@ export const BRAND_INFO = {
     wordmark: publicAsset('brand/logo-wordmark.svg'),
     wordmarkWhite: publicAsset('brand/logo-wordmark-white.svg'),
     wordmarkNegative: publicAsset('brand/logo-wordmark-negative.svg'),
+    movel: publicAsset('brand/logo-toai-movel.png'),
+    movelWhite: publicAsset('brand/logo-toai-movel-white.png'),
     symbolSmile: publicAsset('brand/symbol-smile.svg'),
     symbolSmileWhite: publicAsset('brand/symbol-smile-white.svg'),
     smileArc: publicAsset('brand/smile-arc.svg'),
@@ -243,9 +245,11 @@ export const RESIDENTIAL_PLANS = [
 export const MOBILE_OFFER = {
   id: 'toai-movel',
   name: 'Toaí Móvel',
-  headline: 'Leve a Toaí no seu celular.',
+  headline: 'Toaí em todos os momentos',
   description:
     'Chip com cobertura nacional, portabilidade simples e atendimento no mesmo WhatsApp.',
+  logo: publicAsset('brand/logo-toai-movel.png'),
+  logoWhite: publicAsset('brand/logo-toai-movel-white.png'),
   image: publicAsset('images/banner-movel-chip.webp'),
   imageAlt: 'Cliente sorrindo e apresentando o chip Toaí Móvel',
   heroImage: publicAsset('images/hero-movel-cafe.webp'),
@@ -255,59 +259,71 @@ export const MOBILE_OFFER = {
 }
 
 /* --------------------------------------------------------------------------
-   SOLUÇÕES EMPRESARIAIS (Simples, diretas e sem jargão técnico)
+   PLANOS E SOLUÇÕES EMPRESARIAIS (Personalizados sob consulta, sem preços inventados)
    -------------------------------------------------------------------------- */
 export const BUSINESS_PLANS = [
   {
-    id: 'b2b-empresas-600',
+    id: 'b2b-empresas',
+    shortName: 'Empresas',
     name: 'Internet para empresas',
-    subject: 'internet-empresarial',
-    badge: null,
-    tierLabel: 'Lojas, clínicas e escritórios',
-    speedNumber: '600',
-    speedUnit: 'Mega',
-    priceLabel: 'Sob consulta',
-    shortDescription: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
+    tierLabel: 'Comércios e escritórios',
+    subject: 'fibra-empresarial',
+    featured: false,
+    priceLabel: 'Plano personalizado',
+    subLabel: 'Sob consulta',
     highlights: [
-      'Suporte com prioridade',
-      'Wi-Fi planejado para o espaço',
+      'Wi-Fi bem distribuído para sua equipe',
+      'Atendimento técnico prioritário',
       'Nota fiscal no CNPJ',
     ],
-    ctaLabel: 'Pedir proposta',
+    features: [
+      { key: 'wifi', label: 'Wi-Fi bem distribuído para sua equipe', included: true },
+      { key: 'support', label: 'Atendimento técnico prioritário', included: true },
+      { key: 'invoice', label: 'Nota fiscal no CNPJ', included: true },
+    ],
+    ctaLabel: 'Falar com consultor',
   },
   {
     id: 'b2b-dedicado',
+    shortName: 'Link dedicado',
     name: 'Link dedicado',
+    tierLabel: 'Mais procurado',
     subject: 'link-dedicado',
-    badge: null,
-    tierLabel: 'IP fixo e suporte prioritário',
-    speedNumber: 'Dedicado',
-    speedUnit: 'upload igual ao download',
-    priceLabel: 'Sob medida',
-    shortDescription: 'Conexão exclusiva com IP fixo e suporte prioritário.',
+    featured: true,
+    priceLabel: 'Projeto sob medida',
+    subLabel: 'Personalizado para sua empresa',
     highlights: [
-      'Upload igual ao download',
-      'IP fixo para sistemas e câmeras',
-      'Atendimento prioritário em contrato',
+      'Conexão exclusiva sem divisão de banda',
+      'IP fixo para servidores, VPN e câmeras',
+      'SLA em contrato e suporte prioritário',
     ],
-    ctaLabel: 'Cotar link dedicado',
+    features: [
+      { key: 'exclusive', label: 'Conexão exclusiva sem divisão de banda', included: true },
+      { key: 'ip', label: 'IP fixo para servidores, VPN e câmeras', included: true },
+      { key: 'sla', label: 'SLA em contrato e suporte prioritário', included: true },
+    ],
+    ctaLabel: 'Solicitar proposta',
   },
   {
     id: 'b2b-eventos',
+    shortName: 'Eventos',
     name: 'Eventos',
+    tierLabel: 'Feiras, shows e lives',
     subject: 'eventos',
-    badge: null,
-    tierLabel: 'Por diária ou período',
-    speedNumber: 'Sob medida',
-    speedUnit: 'para o tamanho do evento',
+    featured: false,
     priceLabel: 'Por diária ou período',
-    shortDescription: 'Internet temporária para feiras, shows, vendas e lives.',
+    subLabel: 'Sob consulta',
     highlights: [
-      'Rede dedicada para transmissão ao vivo',
-      'Conexão separada para Pix e bilheteria',
-      'Equipe acompanhando o evento',
+      'Internet temporária no local do evento',
+      'Rede dedicada para vendas, Pix e lives',
+      'Acompanhamento técnico dedicado',
     ],
-    ctaLabel: 'Falar sobre meu evento',
+    features: [
+      { key: 'temp', label: 'Internet temporária no local do evento', included: true },
+      { key: 'sales', label: 'Rede dedicada para vendas, Pix e lives', included: true },
+      { key: 'team', label: 'Acompanhamento técnico dedicado', included: true },
+    ],
+    ctaLabel: 'Cotar meu evento',
   },
 ]
 
@@ -342,13 +358,12 @@ export const BUSINESS_SOLUTIONS = [
    EQUIPE PRÓPRIA E ATENDIMENTO NO ESPÍRITO SANTO
    -------------------------------------------------------------------------- */
 export const SUPPORT_CENTER = {
-  headline: 'Equipe própria e atendimento daqui.',
-  description:
-    'Nossa central e nossa equipe técnica ficam no Espírito Santo, perto de você.',
+  headline: 'Estamos aqui para te atender',
+  description: 'Nossa central e nossa equipe ficam no Espírito Santo, perto de você.',
   image: publicAsset('images/banner-frota-strada.webp'),
   imageAlt: 'Veículo da frota própria Toaí Telecom em atendimento na Grande Vitória',
-  caption: 'Frota própria atendendo na Grande Vitória.',
-  imageCaption: 'Frota própria atendendo na Grande Vitória.',
+  caption: '',
+  imageCaption: '',
   bannerEmpresas: publicAsset('images/banner-empresas-studio.webp'),
   wallQuote: 'Conexão para o seu dia a dia.',
   manifesto: 'Pessoas que conectam pessoas.',

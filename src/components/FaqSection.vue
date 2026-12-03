@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ArrowUpRight, Minus, Plus } from 'lucide-vue-next'
-import { CHANNELS, FAQ_ITEMS, buildWhatsAppUrl } from '../data/siteData.js'
+import { ArrowRight, Minus, Plus } from 'lucide-vue-next'
+import { CHANNELS, FAQ_ITEMS, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
 
 const props = defineProps({
   items: {
@@ -33,6 +33,8 @@ watch(
   }
 )
 
+const smileArcSrc = computed(() => publicAsset('brand/smile-arc.svg'))
+
 const whatsappDoubtHref = computed(() =>
   buildWhatsAppUrl('Olá! Tenho uma dúvida sobre os planos e cobertura da Toaí Telecom.')
 )
@@ -43,32 +45,43 @@ function toggleItem(id) {
 </script>
 
 <template>
-  <section id="duvidas" class="section section--primary faq-v3" aria-labelledby="faq-v3-heading">
+  <section id="duvidas" class="section section--secondary faq-v3" aria-labelledby="faq-v3-heading">
     <div class="container faq-v3__grid">
-      <div class="faq-v3__intro">
-        <h2 id="faq-v3-heading">Perguntas frequentes</h2>
-        <p class="faq-v3__lead">
-          Não achou sua dúvida? Chame no WhatsApp.
-        </p>
+      <aside class="faq-v3__card">
+        <span class="faq-v3__card-glow" aria-hidden="true"></span>
+        <img
+          :src="smileArcSrc"
+          alt=""
+          aria-hidden="true"
+          width="160"
+          height="58"
+          class="faq-v3__card-smile"
+          loading="lazy"
+        />
 
-        <a
-          class="faq-v3__contact-link"
-          :href="whatsappDoubtHref"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>Chamar no WhatsApp</span>
-          <span class="circle-arrow" aria-hidden="true">
-            <ArrowUpRight :size="18" :stroke-width="2" />
-          </span>
-        </a>
-      </div>
+        <div class="faq-v3__card-content">
+          <h2 id="faq-v3-heading" class="faq-v3__card-title">Perguntas frequentes</h2>
+          <p class="faq-v3__lead">
+            Não achou sua dúvida? Fale com a nossa equipe pelo WhatsApp.
+          </p>
 
-      <div class="hairline-list faq-v3__list">
+          <a
+            class="btn btn--cta faq-v3__cta"
+            :href="whatsappDoubtHref"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Chamar no WhatsApp</span>
+            <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+          </a>
+        </div>
+      </aside>
+
+      <div class="faq-v3__list">
         <article
           v-for="item in props.items"
           :key="item.id"
-          class="hairline-row faq-v3__item"
+          class="faq-v3__item"
           :class="{ 'faq-v3__item--open': openId === item.id }"
         >
           <h3 class="faq-v3__heading">
@@ -109,45 +122,96 @@ function toggleItem(id) {
 <style scoped>
 .faq-v3__grid {
   display: grid;
-  grid-template-columns: minmax(280px, 0.38fr) minmax(0, 0.62fr);
-  gap: clamp(24px, 4vw, 52px);
+  grid-template-columns: minmax(290px, 0.38fr) minmax(0, 0.62fr);
+  gap: clamp(24px, 3.8vw, 48px);
   align-items: start;
 }
 
-.faq-v3__intro {
+.faq-v3__card {
   position: sticky;
   top: calc(var(--header-height) + 20px);
+  background: linear-gradient(155deg, #041984 0%, #020F53 100%);
+  border-radius: 24px;
+  padding: clamp(24px, 3vw, 34px);
+  color: var(--text-inverse);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.faq-v3__card-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 86% 18%,
+    rgba(21, 132, 232, 0.28) 0%,
+    rgba(21, 132, 232, 0) 56%
+  );
+  pointer-events: none;
+}
+
+.faq-v3__card-smile {
+  position: absolute;
+  right: -22px;
+  bottom: -16px;
+  width: 176px;
+  height: auto;
+  opacity: 0.24;
+  pointer-events: none;
+  user-select: none;
+}
+
+.faq-v3__card-content {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-4);
+}
+
+.faq-v3__card-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-inverse);
 }
 
 .faq-v3__lead {
+  margin: 0;
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--text-secondary);
-  max-width: 42ch;
+  color: var(--text-inverse-muted);
+  max-width: 36ch;
 }
 
-.faq-v3__contact-link {
-  margin-top: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: 700;
-  color: var(--brand-navy);
-  transition: color var(--duration-fast) var(--ease-studio);
+.faq-v3__cta {
+  margin-top: var(--space-1);
 }
 
-.faq-v3__contact-link:hover {
-  color: var(--brand-blue);
+.faq-v3__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .faq-v3__item {
-  padding-block: 0;
+  background-color: var(--surface-primary);
+  border-radius: 16px;
+  border: 1px solid rgba(4, 25, 132, 0.08);
+  padding-inline: clamp(18px, 2.2vw, 24px);
+  transition:
+    border-color var(--duration-fast) var(--ease-studio),
+    box-shadow var(--duration-fast) var(--ease-studio);
+}
+
+.faq-v3__item:hover {
+  border-color: rgba(21, 132, 232, 0.24);
+}
+
+.faq-v3__item--open {
+  border-color: rgba(21, 132, 232, 0.38);
+  box-shadow: var(--shadow-xs);
 }
 
 .faq-v3__heading {
@@ -157,7 +221,7 @@ function toggleItem(id) {
 
 .faq-v3__trigger {
   width: 100%;
-  padding-block: 0.875rem;
+  padding-block: 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,11 +294,12 @@ function toggleItem(id) {
 }
 
 .faq-v3__answer {
-  padding-bottom: var(--space-4);
+  margin: 0;
+  padding-bottom: 1.1rem;
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-secondary);
-  max-width: 62ch;
+  max-width: 60ch;
 }
 
 @media (max-width: 920px) {
@@ -243,8 +308,15 @@ function toggleItem(id) {
     gap: var(--space-5);
   }
 
-  .faq-v3__intro {
-    position: static;
+  .faq-v3__card {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .faq-v3__cta {
+    width: 100%;
   }
 }
 </style>

@@ -41,6 +41,7 @@ const brandWordmarkSrc = computed(
   () => props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')
 )
 const brandSymbolWhiteSrc = computed(() => publicAsset('brand/symbol-smile-white.svg'))
+const smileArcSrc = computed(() => publicAsset('brand/smile-arc.svg'))
 
 const LEGAL_TOPICS = {
   contracts: {
@@ -106,6 +107,8 @@ onBeforeUnmount(() => {
 
 <template>
   <footer id="contato" class="site-footer-v3">
+    <span class="site-footer-v3__top-bar" aria-hidden="true"></span>
+
     <img
       :src="brandSymbolWhiteSrc"
       alt=""
@@ -116,27 +119,44 @@ onBeforeUnmount(() => {
       loading="lazy"
     />
 
-    <div class="container site-footer-v3__cta-band">
-      <h2 class="site-footer-v3__cta-heading">Vamos ver se chegamos na sua rua?</h2>
+    <div class="container site-footer-v3__cta-wrap">
+      <div class="site-footer-v3__cta-panel">
+        <img
+          :src="smileArcSrc"
+          alt=""
+          aria-hidden="true"
+          width="160"
+          height="58"
+          class="site-footer-v3__cta-smile"
+          loading="lazy"
+        />
 
-      <div class="site-footer-v3__cta-actions">
-        <button
-          type="button"
-          class="btn btn--cta"
-          @click="emit('open-assistant', { planId: '600' })"
-        >
-          Consultar meu CEP
-          <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-        </button>
-        <a
-          class="site-footer-v3__cta-alt"
-          :href="whatsappMainHref"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
-          Ou fale com um consultor
-        </a>
+        <div class="site-footer-v3__cta-copy">
+          <h2 class="site-footer-v3__cta-heading">Vamos ver se chegamos na sua rua?</h2>
+          <p class="site-footer-v3__cta-sub">
+            Consulte seu CEP em segundos e fale direto com a nossa equipe.
+          </p>
+        </div>
+
+        <div class="site-footer-v3__cta-actions">
+          <button
+            type="button"
+            class="btn btn--cta"
+            @click="emit('open-assistant', { planId: '600' })"
+          >
+            Consultar meu CEP
+            <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+          </button>
+          <a
+            class="site-footer-v3__cta-alt"
+            :href="whatsappMainHref"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
+            Ou fale com um consultor
+          </a>
+        </div>
       </div>
     </div>
 
@@ -204,19 +224,25 @@ onBeforeUnmount(() => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
+              <span class="site-footer-v3__contact-icon" aria-hidden="true">
+                <MessageCircle :size="16" :stroke-width="2" />
+              </span>
               <strong>WhatsApp {{ props.channels.whatsappDisplay }}</strong>
             </a>
           </li>
           <li>
             <a class="site-footer-v3__contact" :href="props.channels.phoneHref">
-              <Phone :size="17" :stroke-width="2" aria-hidden="true" />
+              <span class="site-footer-v3__contact-icon" aria-hidden="true">
+                <Phone :size="16" :stroke-width="2" />
+              </span>
               <strong>{{ props.channels.phone0800 }}</strong>
             </a>
           </li>
           <li>
             <a class="site-footer-v3__contact" :href="`mailto:${props.channels.email}`">
-              <Mail :size="17" :stroke-width="2" aria-hidden="true" />
+              <span class="site-footer-v3__contact-icon" aria-hidden="true">
+                <Mail :size="16" :stroke-width="2" />
+              </span>
               <strong>{{ props.channels.email }}</strong>
             </a>
           </li>
@@ -305,11 +331,24 @@ onBeforeUnmount(() => {
 .site-footer-v3 {
   position: relative;
   overflow: hidden;
-  background-color: var(--brand-navy-deep);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(21, 132, 232, 0.20) 0%, rgba(21, 132, 232, 0) 46%),
+    radial-gradient(circle at 88% 82%, rgba(21, 132, 232, 0.14) 0%, rgba(21, 132, 232, 0) 48%),
+    linear-gradient(165deg, #041984 0%, #020F53 56%, #010A3B 100%);
   color: var(--text-inverse);
   border-radius: 0;
-  padding-top: clamp(36px, 4.2vw, 52px);
+  padding-top: clamp(38px, 4.4vw, 56px);
   padding-bottom: 72px;
+}
+
+.site-footer-v3__top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1584E8 0%, #00D26A 52%, #ED6306 100%);
+  z-index: 2;
 }
 
 .site-footer-v3__brand-mark {
@@ -318,22 +357,48 @@ onBeforeUnmount(() => {
   bottom: -44px;
   width: clamp(280px, 30vw, 420px);
   height: auto;
-  opacity: 0.05;
+  opacity: 0.06;
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
 
-.site-footer-v3__cta-band {
+.site-footer-v3__cta-wrap {
   position: relative;
   z-index: 1;
+}
+
+.site-footer-v3__cta-panel {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: clamp(24px, 3vw, 34px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-bottom: clamp(24px, 3vw, 34px);
-  border-bottom: 1px solid var(--hairline-inverse);
+  gap: var(--space-5);
+}
+
+.site-footer-v3__cta-smile {
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 184px;
+  height: auto;
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+
+.site-footer-v3__cta-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .site-footer-v3__cta-heading {
@@ -344,7 +409,16 @@ onBeforeUnmount(() => {
   color: var(--text-inverse);
 }
 
+.site-footer-v3__cta-sub {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--text-inverse-muted);
+}
+
 .site-footer-v3__cta-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -370,7 +444,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.85fr) minmax(240px, 1fr);
   gap: clamp(24px, 3.5vw, 48px);
-  padding-block: clamp(24px, 3vw, 34px);
+  padding-block: clamp(28px, 3.2vw, 38px);
   border-bottom: 1px solid var(--hairline-inverse);
 }
 
@@ -415,7 +489,7 @@ onBeforeUnmount(() => {
 .site-footer-v3__links {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .site-footer-v3__links a,
@@ -439,20 +513,37 @@ onBeforeUnmount(() => {
 .site-footer-v3__contacts {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.65rem;
 }
 
 .site-footer-v3__contact {
   display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
+  align-items: center;
+  gap: 0.7rem;
   color: var(--text-inverse-muted);
 }
 
-.site-footer-v3__contact svg {
-  margin-top: 0.15rem;
-  flex-shrink: 0;
+.site-footer-v3__contact-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(21, 132, 232, 0.18);
+  border: 1px solid rgba(158, 208, 255, 0.22);
   color: var(--brand-blue-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    border-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
+}
+
+.site-footer-v3__contact:hover .site-footer-v3__contact-icon {
+  background-color: rgba(21, 132, 232, 0.32);
+  border-color: rgba(158, 208, 255, 0.42);
+  color: var(--text-inverse);
 }
 
 .site-footer-v3__contact strong {
@@ -570,7 +661,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 640px) {
-  .site-footer-v3__cta-band .btn {
+  .site-footer-v3__cta-panel .btn {
     width: 100%;
   }
 

@@ -45,27 +45,22 @@ function openResumeProtocol() {
     />
 
     <div class="container support-v3__grid">
-      <figure class="support-v3__figure">
-        <div class="support-v3__frame">
-          <img
-            :src="fleetBannerSrc"
-            alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
-            width="1024"
-            height="571"
-            class="support-v3__photo"
-            loading="lazy"
-          />
-        </div>
-        <figcaption class="support-v3__caption">
-          Frota própria atendendo na Grande Vitória.
-        </figcaption>
-      </figure>
+      <div class="support-v3__frame">
+        <img
+          :src="fleetBannerSrc"
+          alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
+          width="1024"
+          height="571"
+          class="support-v3__photo"
+          loading="lazy"
+        />
+      </div>
 
       <div class="support-v3__editorial">
         <header class="support-v3__header">
-          <h2 id="support-v3-heading">Equipe própria e atendimento daqui.</h2>
+          <h2 id="support-v3-heading">Estamos aqui para te atender</h2>
           <p class="support-v3__lead">
-            Nossa central e nossa equipe técnica ficam no Espírito Santo, perto de você.
+            Nossa central e nossa equipe ficam no Espírito Santo, perto de você.
           </p>
         </header>
 
@@ -151,13 +146,6 @@ function openResumeProtocol() {
   align-items: center;
 }
 
-.support-v3__figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
 .support-v3__frame {
   border-radius: 20px;
   overflow: hidden;
@@ -171,12 +159,6 @@ function openResumeProtocol() {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   display: block;
-}
-
-.support-v3__caption {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--text-muted);
 }
 
 .support-v3__editorial {
