@@ -70,7 +70,7 @@ function openB2b(subject = 'projeto-corporativo') {
         <div class="b2b-banner__media">
           <img
             :src="studioBannerSrc"
-            alt="Equipe em estúdio corporativo operando produção e transmissão conectada pela Toaí Telecom"
+            alt="Equipe operando transmissão e internet em evento ao vivo pela Toaí Telecom"
             width="1024"
             height="571"
             loading="lazy"
@@ -175,7 +175,7 @@ function openB2b(subject = 'projeto-corporativo') {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 68% center;
+  object-position: 62% center;
   display: block;
 }
 

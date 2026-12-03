@@ -49,8 +49,8 @@ function openResumeProtocol() {
         <img
           :src="fleetBannerSrc"
           alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
-          width="1024"
-          height="571"
+          width="952"
+          height="717"
           class="support-v3__photo"
           loading="lazy"
         />
@@ -147,18 +147,17 @@ function openResumeProtocol() {
 }
 
 .support-v3__frame {
-  border-radius: 20px;
-  overflow: hidden;
-  background-color: var(--brand-navy-deep);
-  box-shadow: var(--shadow-sm);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .support-v3__photo {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
   display: block;
+  filter: drop-shadow(0 16px 32px rgba(4, 25, 132, 0.10));
 }
 
 .support-v3__editorial {

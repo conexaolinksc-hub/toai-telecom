@@ -301,7 +301,7 @@ onMounted(() => {
   <section id="planos" class="section section--secondary plans-section">
     <div class="container">
       <header class="plans-header">
-        <h2 class="plans-header__title">Escolha seu plano</h2>
+        <h2 class="plans-header__title">Escolha o plano perfeito para você</h2>
 
         <!-- Seletor pílula segmentado centralizado: Para sua casa | Para sua empresa -->
         <div
@@ -595,7 +595,8 @@ onMounted(() => {
   font-size: var(--text-heading);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
-  max-width: 24ch;
+  max-width: 36ch;
+  text-wrap: balance;
 }
 
 /* Pílula segmentada principal: Para sua casa | Para sua empresa */
