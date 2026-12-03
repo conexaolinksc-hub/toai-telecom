@@ -12,6 +12,7 @@ import FaqSection from './components/FaqSection.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SubscriptionAssistant from './components/SubscriptionAssistant.vue'
 import B2bModal from './components/B2bModal.vue'
+import WhatsAppConfirmModal from './components/WhatsAppConfirmModal.vue'
 
 import {
   ADHESION_WORKFLOW_CONFIG,
@@ -34,6 +35,7 @@ const initialResumeMode = ref(false)
 
 const b2bModalOpen = ref(false)
 const b2bInitialSubject = ref('projeto-corporativo')
+const whatsappModalOpen = ref(false)
 
 const featuredPlan = computed(
   () => RESIDENTIAL_PLANS.find((plan) => plan.featured) || RESIDENTIAL_PLANS[2]
@@ -60,6 +62,7 @@ function handleOpenAssistant(payload) {
   }
 
   b2bModalOpen.value = false
+  whatsappModalOpen.value = false
   assistantOpen.value = true
 }
 
@@ -84,11 +87,22 @@ function handleOpenB2b(payload) {
   }
 
   assistantOpen.value = false
+  whatsappModalOpen.value = false
   b2bModalOpen.value = true
 }
 
 function handleCloseB2b() {
   b2bModalOpen.value = false
+}
+
+function handleOpenWhatsappModal() {
+  assistantOpen.value = false
+  b2bModalOpen.value = false
+  whatsappModalOpen.value = true
+}
+
+function handleCloseWhatsappModal() {
+  whatsappModalOpen.value = false
 }
 </script>
 
@@ -177,17 +191,24 @@ function handleCloseB2b() {
       @update:open="(val) => (b2bModalOpen = val)"
     />
 
-    <a
-      v-show="!assistantOpen && !b2bModalOpen"
-      class="whatsapp-fab"
+    <WhatsAppConfirmModal
+      :open="whatsappModalOpen"
       :href="whatsappFloatingHref"
-      target="_blank"
-      rel="noopener noreferrer"
+      :channels="CHANNELS"
+      @close="handleCloseWhatsappModal"
+      @update:open="(val) => (whatsappModalOpen = val)"
+    />
+
+    <button
+      v-show="!assistantOpen && !b2bModalOpen && !whatsappModalOpen"
+      type="button"
+      class="whatsapp-fab"
       aria-label="Falar com a Toaí Telecom pelo WhatsApp"
+      @click="handleOpenWhatsappModal"
     >
       <MessageCircle :size="22" :stroke-width="2" aria-hidden="true" />
       <span class="whatsapp-fab__label">WhatsApp</span>
-    </a>
+    </button>
   </div>
 </template>
 

@@ -48,7 +48,7 @@ function toggleItem(id) {
       <div class="faq-v3__intro">
         <h2 id="faq-v3-heading">Perguntas frequentes</h2>
         <p class="faq-v3__lead">
-          Não encontrou sua dúvida? Fale com nossa equipe pelo WhatsApp.
+          Não achou sua dúvida? Chame no WhatsApp.
         </p>
 
         <a

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   TOAÍ TELECOM: FONTE ÚNICA DE DADOS v4 (Gemini Frontend Design)
-   Sentence case, títulos inteiros orientados a benefício, português natural,
+   TOAÍ TELECOM: FONTE ÚNICA DE DADOS v5 (Gemini Frontend Design)
+   Sentence case, linguagem curta, humana e direta, zero jargão burocrático,
    zero travessões e zero menção a fusão de marcas
    ========================================================================== */
 
@@ -21,8 +21,7 @@ export const BRAND_INFO = {
   shortName: 'toaí',
   tagline: 'Conexão para o seu dia a dia.',
   manifesto: 'Pessoas que conectam pessoas.',
-  institutionalSummary:
-    'Provedor de fibra óptica na Grande Vitória, com rede e equipe técnica próprias.',
+  institutionalSummary: 'Internet fibra e atendimento local na Grande Vitória.',
   legalName: 'Toaí Telecomunicações Ltda.',
   region: 'Grande Vitória e Região, ES',
   copyrightYear: 2026,
@@ -113,19 +112,19 @@ export const NAV_LINKS = [
 
 /* --------------------------------------------------------------------------
    PLANOS RESIDENCIAIS OFICIAIS (100, 300 e 600 Mega)
-   Sem apps inclusos; 3 benefícios reais, equilibrados e profissionais por card
+   Sem apps inclusos; 3 benefícios curtos e diretos de 1 linha por card
    -------------------------------------------------------------------------- */
 export const PLAN_COMPARISON_ROWS = [
   { key: 'usage', label: 'Perfil de uso' },
-  { key: 'wifi', label: 'Equipamento Wi-Fi' },
-  { key: 'support', label: 'Ativação e suporte' },
+  { key: 'wifi', label: 'Wi-Fi' },
+  { key: 'support', label: 'Instalação e suporte' },
 ]
 
 export const RESIDENTIAL_PLANS = [
   {
     id: '100',
     ixcPlanId: 'TOAI-RES-100',
-    name: 'Ideal para redes sociais, aulas online e streaming em uma TV',
+    name: 'Redes sociais, estudos e streaming',
     tierLabel: 'Essencial',
     badge: null,
     featured: false,
@@ -140,37 +139,25 @@ export const RESIDENTIAL_PLANS = [
     pricePeriod: '/mês',
     priceFormatted: 'R$ 79,90',
     wifiIncluded: true,
-    wifiSpec: 'Roteador Wi-Fi dual band em comodato',
+    wifiSpec: 'Roteador Wi-Fi incluso',
     audience: 'Essencial',
-    shortDescription: 'Ideal para redes sociais, aulas online e streaming em uma TV.',
+    shortDescription: 'Redes sociais, estudos e streaming.',
     ctaLabel: 'Quero o 100 Mega',
     highlights: [
-      'Ideal para redes sociais, aulas online e streaming em uma TV',
-      'Roteador Wi-Fi dual band em comodato',
-      'Instalação grátis na área de cobertura',
+      'Redes sociais, estudos e streaming',
+      'Roteador Wi-Fi incluso',
+      'Instalação grátis',
     ],
     features: [
-      {
-        key: 'usage',
-        label: 'Ideal para redes sociais, aulas online e streaming em uma TV',
-        included: true,
-      },
-      {
-        key: 'wifi',
-        label: 'Roteador Wi-Fi dual band em comodato',
-        included: true,
-      },
-      {
-        key: 'support',
-        label: 'Instalação grátis na área de cobertura',
-        included: true,
-      },
+      { key: 'usage', label: 'Redes sociais, estudos e streaming', included: true },
+      { key: 'wifi', label: 'Roteador Wi-Fi incluso', included: true },
+      { key: 'support', label: 'Instalação grátis', included: true },
     ],
   },
   {
     id: '300',
     ixcPlanId: 'TOAI-RES-300',
-    name: 'Estável para home office, reuniões e TV em 4K',
+    name: 'Home office, videochamadas e TV 4K',
     tierLabel: 'Casa conectada',
     badge: null,
     featured: false,
@@ -185,37 +172,25 @@ export const RESIDENTIAL_PLANS = [
     pricePeriod: '/mês',
     priceFormatted: 'R$ 89,90',
     wifiIncluded: true,
-    wifiSpec: 'Roteador Wi-Fi dual band em comodato',
+    wifiSpec: 'Roteador Wi-Fi incluso',
     audience: 'Casa conectada',
-    shortDescription: 'Estável para home office, reuniões e TV em 4K.',
+    shortDescription: 'Home office, videochamadas e TV 4K.',
     ctaLabel: 'Quero o 300 Mega',
     highlights: [
-      'Estável para home office, reuniões e TV em 4K',
-      'Upload de 150 Mega para videochamadas e envio de arquivos',
-      'Roteador Wi-Fi dual band e instalação grátis',
+      'Home office, videochamadas e TV 4K',
+      'Roteador Wi-Fi incluso',
+      'Instalação grátis',
     ],
     features: [
-      {
-        key: 'usage',
-        label: 'Estável para home office, reuniões e TV em 4K',
-        included: true,
-      },
-      {
-        key: 'wifi',
-        label: 'Upload de 150 Mega para videochamadas e envio de arquivos',
-        included: true,
-      },
-      {
-        key: 'support',
-        label: 'Roteador Wi-Fi dual band e instalação grátis',
-        included: true,
-      },
+      { key: 'usage', label: 'Home office, videochamadas e TV 4K', included: true },
+      { key: 'wifi', label: 'Roteador Wi-Fi incluso', included: true },
+      { key: 'support', label: 'Instalação grátis', included: true },
     ],
   },
   {
     id: '600',
     ixcPlanId: 'TOAI-RES-600',
-    name: 'Casa inteira conectada, jogos online e 4K simultâneo',
+    name: 'Várias telas, jogos e 4K ao mesmo tempo',
     tierLabel: 'Mais escolhido',
     badge: 'Mais escolhido',
     featured: true,
@@ -230,31 +205,31 @@ export const RESIDENTIAL_PLANS = [
     pricePeriod: '/mês',
     priceFormatted: 'R$ 99,90',
     wifiIncluded: true,
-    wifiSpec: 'Roteador Wi-Fi de alta performance em comodato',
+    wifiSpec: 'Wi-Fi de maior alcance incluso',
     audience: 'Mais escolhido',
-    shortDescription: 'Casa inteira conectada, jogos online e 4K simultâneo.',
+    shortDescription: 'Várias telas, jogos e 4K ao mesmo tempo.',
     ctaLabel: 'Quero o 600 Mega',
     highlights: [
-      'Casa inteira conectada, jogos online e 4K simultâneo',
-      'Roteador Wi-Fi de alta performance em comodato',
-      'Atendimento prioritário no suporte e instalação grátis',
+      'Várias telas, jogos e 4K ao mesmo tempo',
+      'Wi-Fi de maior alcance incluso',
+      'Instalação grátis e suporte prioritário',
     ],
     features: [
       {
         key: 'usage',
-        label: 'Casa inteira conectada, jogos online e 4K simultâneo',
+        label: 'Várias telas, jogos e 4K ao mesmo tempo',
         included: true,
         emphasized: true,
       },
       {
         key: 'wifi',
-        label: 'Roteador Wi-Fi de alta performance em comodato',
+        label: 'Wi-Fi de maior alcance incluso',
         included: true,
         emphasized: true,
       },
       {
         key: 'support',
-        label: 'Atendimento prioritário no suporte e instalação grátis',
+        label: 'Instalação grátis e suporte prioritário',
         included: true,
         emphasized: true,
       },
@@ -263,14 +238,14 @@ export const RESIDENTIAL_PLANS = [
 ]
 
 /* --------------------------------------------------------------------------
-   CAMPANHA TOAÍ MÓVEL (Submarca oficial com chip nacional e portabilidade)
+   CAMPANHA TOAÍ MÓVEL
    -------------------------------------------------------------------------- */
 export const MOBILE_OFFER = {
   id: 'toai-movel',
   name: 'Toaí Móvel',
   headline: 'Leve a Toaí no seu celular.',
   description:
-    'Chip Toaí Móvel com cobertura nacional, portabilidade descomplicada e atendimento humano pelo mesmo WhatsApp da sua internet.',
+    'Chip com cobertura nacional, portabilidade simples e atendimento no mesmo WhatsApp.',
   image: publicAsset('images/banner-movel-chip.webp'),
   imageAlt: 'Cliente sorrindo e apresentando o chip Toaí Móvel',
   heroImage: publicAsset('images/hero-movel-cafe.webp'),
@@ -280,60 +255,57 @@ export const MOBILE_OFFER = {
 }
 
 /* --------------------------------------------------------------------------
-   SOLUÇÕES EMPRESARIAIS (Português natural e profissional)
+   SOLUÇÕES EMPRESARIAIS (Simples, diretas e sem jargão técnico)
    -------------------------------------------------------------------------- */
 export const BUSINESS_PLANS = [
   {
-    id: 'b2b-pro-600',
-    name: 'Fibra para empresas',
+    id: 'b2b-empresas-600',
+    name: 'Internet para empresas',
     subject: 'internet-empresarial',
     badge: null,
     tierLabel: 'Lojas, clínicas e escritórios',
     speedNumber: '600',
     speedUnit: 'Mega',
-    priceLabel: 'Preço sob consulta',
-    shortDescription:
-      'Internet estável para maquininha, sistema em nuvem e equipe trabalhando ao mesmo tempo.',
+    priceLabel: 'Sob consulta',
+    shortDescription: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
     highlights: [
-      'Atendimento técnico prioritário',
-      'Wi-Fi dimensionado para o tamanho do espaço',
-      'Nota fiscal emitida no CNPJ',
+      'Suporte com prioridade',
+      'Wi-Fi planejado para o espaço',
+      'Nota fiscal no CNPJ',
     ],
-    ctaLabel: 'Solicitar proposta',
+    ctaLabel: 'Pedir proposta',
   },
   {
     id: 'b2b-dedicado',
     name: 'Link dedicado',
     subject: 'link-dedicado',
     badge: null,
-    tierLabel: 'IP fixo e SLA',
-    speedNumber: 'Simétrica',
-    speedUnit: 'mesma velocidade de download e de upload',
-    priceLabel: 'Projeto sob medida',
-    shortDescription:
-      'Banda exclusiva da sua empresa, sem compartilhamento e com monitoramento contínuo.',
+    tierLabel: 'IP fixo e suporte prioritário',
+    speedNumber: 'Dedicado',
+    speedUnit: 'upload igual ao download',
+    priceLabel: 'Sob medida',
+    shortDescription: 'Conexão exclusiva com IP fixo e suporte prioritário.',
     highlights: [
-      'Velocidade de upload igual à de download',
-      'IP fixo para VPN, câmeras e servidores',
-      'SLA em contrato para reparo prioritário',
+      'Upload igual ao download',
+      'IP fixo para sistemas e câmeras',
+      'Atendimento prioritário em contrato',
     ],
     ctaLabel: 'Cotar link dedicado',
   },
   {
     id: 'b2b-eventos',
-    name: 'Internet para eventos',
+    name: 'Eventos',
     subject: 'eventos',
     badge: null,
-    tierLabel: 'Por diária ou temporada',
+    tierLabel: 'Por diária ou período',
     speedNumber: 'Sob medida',
-    speedUnit: 'para o porte do evento',
+    speedUnit: 'para o tamanho do evento',
     priceLabel: 'Por diária ou período',
-    shortDescription:
-      'Estrutura óptica e Wi-Fi para feiras, shows, congressos e transmissões ao vivo.',
+    shortDescription: 'Internet temporária para feiras, shows, vendas e lives.',
     highlights: [
-      'Banda dedicada para transmissão ao vivo',
-      'Rede isolada para maquininhas, Pix e bilheteria',
-      'Acompanhamento técnico durante o evento',
+      'Rede dedicada para transmissão ao vivo',
+      'Conexão separada para Pix e bilheteria',
+      'Equipe acompanhando o evento',
     ],
     ctaLabel: 'Falar sobre meu evento',
   },
@@ -345,40 +317,38 @@ export const BUSINESS_SOLUTIONS = [
     subject: 'link-dedicado',
     icon: 'Server',
     title: 'Link dedicado',
-    description:
-      'Banda exclusiva simétrica, IP fixo e SLA em contrato para quem roda sistemas, VPN ou servidores.',
+    description: 'Conexão exclusiva com IP fixo e suporte prioritário.',
     ctaLabel: 'Cotar link dedicado',
   },
   {
-    id: 'operacao-acompanhada',
+    id: 'internet-empresas',
     subject: 'internet-empresarial',
     icon: 'ShieldCheck',
-    title: 'Fibra para CNPJ',
-    description:
-      'Dimensionamento técnico do Wi-Fi, nota fiscal corporativa e prioridade no suporte para lojas, escritórios e clínicas.',
+    title: 'Internet para empresas',
+    description: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
     ctaLabel: 'Falar com um consultor',
   },
   {
     id: 'eventos-temporarios',
     subject: 'eventos',
     icon: 'Radio',
-    title: 'Eventos e transmissões',
-    description:
-      'Estrutura óptica temporária para feiras, shows, credenciamento, bilheteria Pix e transmissões ao vivo.',
+    title: 'Eventos',
+    description: 'Internet temporária para feiras, shows, vendas e lives.',
     ctaLabel: 'Falar sobre meu evento',
   },
 ]
 
 /* --------------------------------------------------------------------------
-   FROTA PRÓPRIA E ATENDIMENTO LOCAL NO ESPÍRITO SANTO
+   EQUIPE PRÓPRIA E ATENDIMENTO NO ESPÍRITO SANTO
    -------------------------------------------------------------------------- */
 export const SUPPORT_CENTER = {
-  headline: 'Rede própria, frota na rua e atendimento daqui.',
+  headline: 'Equipe própria e atendimento daqui.',
   description:
-    'Nossa central e nossa equipe técnica ficam no Espírito Santo. Do agendamento ao suporte, você fala direto com quem resolve.',
+    'Nossa central e nossa equipe técnica ficam no Espírito Santo, perto de você.',
   image: publicAsset('images/banner-frota-strada.webp'),
-  imageAlt: 'Veículo oficial da frota técnica Toaí Telecom em deslocamento na Grande Vitória',
-  imageCaption: 'Frota identificada e equipe técnica própria atendendo na Grande Vitória.',
+  imageAlt: 'Veículo da frota própria Toaí Telecom em atendimento na Grande Vitória',
+  caption: 'Frota própria atendendo na Grande Vitória.',
+  imageCaption: 'Frota própria atendendo na Grande Vitória.',
   bannerEmpresas: publicAsset('images/banner-empresas-studio.webp'),
   wallQuote: 'Conexão para o seu dia a dia.',
   manifesto: 'Pessoas que conectam pessoas.',
@@ -388,7 +358,7 @@ export const SUPPORT_CENTER = {
       id: 'second-copy',
       icon: 'FileText',
       title: '2ª via e Pix',
-      description: 'Solicite no WhatsApp e receba o boleto ou o código Pix na hora.',
+      description: 'Peça no WhatsApp e receba na hora.',
       whatsappMessage: 'Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.',
       ctaLabel: 'Pedir 2ª via',
     },
@@ -396,65 +366,65 @@ export const SUPPORT_CENTER = {
       id: 'resume-order',
       icon: 'Search',
       title: 'Continuar meu pedido',
-      description: 'Já iniciou uma contratação? Retome com seu protocolo ou CPF.',
+      description: 'Digite o número do pedido para seguir de onde parou.',
       action: 'resume-assistant',
-      ctaLabel: 'Retomar pedido',
+      ctaLabel: 'Continuar pedido',
     },
     {
       id: 'technical-support',
       icon: 'Headset',
-      title: 'Internet com problema?',
-      description: 'Chame no WhatsApp (27) 4042-8624 ou ligue 0800 027 8624.',
-      whatsappMessage: 'Olá! Preciso de suporte técnico para minha internet Toaí Telecom.',
+      title: 'Precisa de ajuda?',
+      description: 'WhatsApp (27) 4042-8624 ou 0800 027 8624.',
+      whatsappMessage: 'Olá! Preciso de ajuda com minha internet Toaí Telecom.',
       ctaLabel: 'Chamar suporte',
     },
   ],
 }
 
 /* --------------------------------------------------------------------------
-   PERGUNTAS FREQUENTES (6 perguntas reais, diretas e objetivas)
+   PERGUNTAS FREQUENTES (6 respostas curtas, 1 a 2 frases simples, zero jargão)
    -------------------------------------------------------------------------- */
 export const FAQ_ITEMS = [
   {
     id: 'prazo-instalacao',
-    question: 'Qual é o prazo para instalar a internet?',
+    question: 'Quanto tempo leva para instalar?',
     answer:
-      'Consulte seu CEP aqui no site para confirmar a disponibilidade na sua rua. Com o cadastro aprovado, nossa equipe agenda a instalação rapidamente conforme o melhor turno para você.',
+      'Assim que confirmamos a cobertura no seu CEP, combinamos o melhor dia pelo WhatsApp.',
     defaultOpen: true,
   },
   {
     id: 'segunda-via',
-    question: 'Como tiro a 2ª via ou o Pix da fatura?',
+    question: 'Como tiro a 2ª via ou o Pix?',
     answer:
-      'Pelo botão Área do cliente no topo do site ou direto no WhatsApp (27) 4042-8624. Você recebe o código Pix ou o boleto atualizado na hora.',
+      'Pela Área do cliente no topo do site ou pelo WhatsApp. Chega na hora.',
     defaultOpen: false,
   },
   {
     id: 'wifi-incluso',
     question: 'O roteador Wi-Fi está incluso?',
     answer:
-      'Sim, em todos os planos residenciais. O roteador Wi-Fi é instalado pela Toaí em regime de comodato sem custo extra de aluguel e conta com manutenção da nossa equipe.',
+      'Sim, em todos os planos. Se precisar de suporte ou troca, nossa equipe resolve.',
     defaultOpen: false,
   },
   {
     id: 'chip-celular',
-    question: 'Vocês também têm chip de celular?',
+    question: 'Vocês têm chip de celular?',
     answer:
-      'Sim. Com o Toaí Móvel você conta com cobertura nacional, portabilidade simples do seu número atual e atendimento humano pelo mesmo WhatsApp da sua internet.',
+      'Sim. Com o Toaí Móvel você tem cobertura nacional e atendimento no mesmo WhatsApp.',
     defaultOpen: false,
   },
   {
     id: 'limite-consumo',
-    question: 'Tem limite de consumo ou redução de velocidade?',
+    question: 'A internet tem limite de uso?',
     answer:
-      'Não. Os planos de fibra óptica da Toaí são ilimitados: você navega, trabalha e assiste em 4K o mês inteiro sem franquia de dados e sem redução de velocidade.',
+      'Não. Você navega à vontade, sem redução de velocidade.',
     defaultOpen: false,
   },
   {
     id: 'planos-empresas-eventos',
     question: 'Vocês atendem empresas e eventos?',
     answer:
-      'Sim. Atendemos empresas com fibra óptica para CNPJ, link dedicado com IP fixo e SLA em contrato, além de internet temporária dimensionada para feiras, shows e transmissões ao vivo.',
+      'Sim. Temos planos para empresas, link dedicado e internet temporária para eventos.',
     defaultOpen: false,
   },
 ]
@@ -464,14 +434,14 @@ export const FAQ_ITEMS = [
    -------------------------------------------------------------------------- */
 export const ADHESION_WORKFLOW_CONFIG = {
   creditBureau: 'TEIAH',
-  creditCheckLabel: 'Consultar crédito na TEIAH',
-  resolveIxcPlanLabel: 'Escolher oferta e resolver o ID do plano de venda no IXC',
+  creditCheckLabel: 'Consultar CPF na TEIAH',
+  resolveIxcPlanLabel: 'Escolher plano e confirmar pedido',
   inconclusiveCreditNote:
-    'Não conseguimos concluir a análise automática do seu CPF agora. Seu pedido está salvo e nossa equipe finaliza com você pelo WhatsApp.',
-  reviewOfferLabel: 'Confira os dados do seu pedido antes de confirmar.',
+    'Não conseguimos confirmar seu CPF agora. Seu pedido ficou salvo e concluímos com você pelo WhatsApp.',
+  reviewOfferLabel: 'Confira seu pedido antes de confirmar.',
   gatewayRetryNote:
-    'Pagamento expirado ou recusado: você pode tentar novamente neste mesmo pedido.',
-  recurrencePrompt: 'Deseja ativar a cobrança automática mensal no cartão?',
+    'Pagamento expirado ou recusado: você pode tentar novamente neste pedido.',
+  recurrencePrompt: 'Deseja ativar a cobrança mensal no cartão?',
   steps: [
     { number: 1, key: 'address', label: 'Endereço', shortTitle: 'Onde será a instalação?' },
     { number: 2, key: 'plans', label: 'Plano', shortTitle: 'Escolha seu plano' },

@@ -17,13 +17,14 @@ const props = defineProps({
 const emit = defineEmits(['open-assistant'])
 
 const fleetBannerSrc = computed(() => publicAsset('images/banner-frota-strada.webp'))
+const brandSymbolSrc = computed(() => publicAsset('brand/symbol-smile.svg'))
 
 const secondCopyHref = computed(() =>
   buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
 )
 
 const supportWhatsappHref = computed(() =>
-  buildWhatsAppUrl('Olá! Preciso de suporte técnico para minha internet Toaí Telecom.')
+  buildWhatsAppUrl('Olá! Preciso de ajuda com minha internet Toaí Telecom.')
 )
 
 function openResumeProtocol() {
@@ -33,6 +34,16 @@ function openResumeProtocol() {
 
 <template>
   <section id="atendimento" class="section section--secondary support-v3" aria-labelledby="support-v3-heading">
+    <img
+      :src="brandSymbolSrc"
+      alt=""
+      aria-hidden="true"
+      width="205"
+      height="230"
+      class="support-v3__brand-mark"
+      loading="lazy"
+    />
+
     <div class="container support-v3__grid">
       <figure class="support-v3__figure">
         <div class="support-v3__frame">
@@ -46,15 +57,15 @@ function openResumeProtocol() {
           />
         </div>
         <figcaption class="support-v3__caption">
-          Frota identificada e equipe técnica própria atendendo na Grande Vitória.
+          Frota própria atendendo na Grande Vitória.
         </figcaption>
       </figure>
 
       <div class="support-v3__editorial">
         <header class="support-v3__header">
-          <h2 id="support-v3-heading">Rede própria, frota na rua e atendimento daqui.</h2>
+          <h2 id="support-v3-heading">Equipe própria e atendimento daqui.</h2>
           <p class="support-v3__lead">
-            Nossa central e nossas equipes de campo ficam no Espírito Santo, prontas para atender você com agilidade pelo WhatsApp ou telefone.
+            Nossa central e nossa equipe técnica ficam no Espírito Santo, perto de você.
           </p>
         </header>
 
@@ -68,7 +79,7 @@ function openResumeProtocol() {
           >
             <div class="support-v3__row-copy">
               <h3 class="support-v3__row-title">2ª via e Pix</h3>
-              <p class="support-v3__row-desc">Solicite no WhatsApp e receba o boleto ou o código Pix na hora.</p>
+              <p class="support-v3__row-desc">Peça no WhatsApp e receba na hora.</p>
             </div>
             <span class="circle-arrow" aria-hidden="true">
               <ArrowUpRight :size="19" :stroke-width="2" />
@@ -83,7 +94,7 @@ function openResumeProtocol() {
           >
             <div class="support-v3__row-copy">
               <h3 class="support-v3__row-title">Continuar meu pedido</h3>
-              <p class="support-v3__row-desc">Iniciou uma contratação e parou? Informe o número do pedido e continue de onde estava.</p>
+              <p class="support-v3__row-desc">Digite o número do pedido para seguir de onde parou.</p>
             </div>
             <span class="circle-arrow" aria-hidden="true">
               <ArrowUpRight :size="19" :stroke-width="2" />
@@ -98,9 +109,9 @@ function openResumeProtocol() {
             rel="noopener noreferrer"
           >
             <div class="support-v3__row-copy">
-              <h3 class="support-v3__row-title">Internet com problema?</h3>
+              <h3 class="support-v3__row-title">Precisa de ajuda?</h3>
               <p class="support-v3__row-desc">
-                Chame no WhatsApp {{ props.channels.whatsappDisplay }} ou ligue {{ props.channels.phone0800 }}.
+                WhatsApp {{ props.channels.whatsappDisplay }} ou {{ props.channels.phone0800 }}.
               </p>
             </div>
             <span class="circle-arrow" aria-hidden="true">
@@ -114,7 +125,26 @@ function openResumeProtocol() {
 </template>
 
 <style scoped>
+.support-v3 {
+  position: relative;
+  overflow: hidden;
+}
+
+.support-v3__brand-mark {
+  position: absolute;
+  right: -24px;
+  bottom: -36px;
+  width: 340px;
+  height: auto;
+  opacity: 0.035;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
 .support-v3__grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(24px, 3.8vw, 48px);
@@ -165,7 +195,7 @@ function openResumeProtocol() {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-secondary);
-  max-width: 54ch;
+  max-width: 52ch;
 }
 
 .support-v3__row {
@@ -182,7 +212,7 @@ function openResumeProtocol() {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  max-width: 54ch;
+  max-width: 52ch;
 }
 
 .support-v3__row-title {
@@ -202,6 +232,12 @@ function openResumeProtocol() {
 @media (max-width: 960px) {
   .support-v3__grid {
     grid-template-columns: 1fr;
+  }
+
+  .support-v3__brand-mark {
+    width: 240px;
+    right: -28px;
+    bottom: -28px;
   }
 }
 </style>

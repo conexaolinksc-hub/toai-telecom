@@ -29,7 +29,7 @@ const movelWhatsappHref = computed(() =>
           </h2>
 
           <p class="movel-banner__lead">
-            Chip Toaí Móvel com cobertura nacional, portabilidade descomplicada e atendimento humano pelo mesmo WhatsApp da sua internet.
+            Chip com cobertura nacional, portabilidade simples e atendimento no mesmo WhatsApp.
           </p>
 
           <a

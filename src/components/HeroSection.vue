@@ -28,9 +28,9 @@ const emit = defineEmits(['open-assistant'])
 const SLIDE_INTERVAL_MS = 7500
 
 const slides = [
-  { id: 'fibra-casa', label: 'Fibra em casa' },
-  { id: 'toai-movel', label: 'Toaí Móvel' },
-  { id: 'home-office', label: 'Home office' },
+  { id: 'fibra-casa', ariaLabel: 'Banner 1: Internet residencial' },
+  { id: 'toai-movel', ariaLabel: 'Banner 2: Toaí Móvel' },
+  { id: 'home-office', ariaLabel: 'Banner 3: Trabalhe de casa' },
 ]
 
 const activeSlide = ref(0)
@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
     @focusout="isFocused = false"
   >
     <div class="hero__slides">
-      <!-- Slide 1: Fibra em casa -->
+      <!-- Slide 1: Fibra residencial -->
       <article
         id="hero-panel-fibra-casa"
         class="hero-slide"
@@ -209,8 +209,8 @@ onBeforeUnmount(() => {
           <img
             :src="heroMovelSrc"
             alt=""
-            width="1376"
-            height="768"
+            width="1024"
+            height="571"
             loading="eager"
             decoding="async"
             class="hero-slide__photo hero-slide__photo--movel"
@@ -221,12 +221,12 @@ onBeforeUnmount(() => {
         <div class="container hero-slide__inner">
           <div class="hero-slide__content">
             <h2 class="hero__title hero__title--wide">
-              Toaí Móvel: leve sua conexão
-              <span class="hero__accent hero__accent--green">para todo lugar.</span>
+              Toaí Móvel: conectado
+              <span class="hero__accent hero__accent--green">onde você estiver.</span>
             </h2>
 
             <p class="hero__lead">
-              Chip com cobertura nacional, portabilidade simples e atendimento no mesmo WhatsApp.
+              Chip com cobertura nacional e atendimento no WhatsApp.
             </p>
 
             <div class="hero__cta-wrap">
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
         </div>
       </article>
 
-      <!-- Slide 3: Home office -->
+      <!-- Slide 3: Trabalhe de casa -->
       <article
         id="hero-panel-home-office"
         class="hero-slide"
@@ -251,8 +251,8 @@ onBeforeUnmount(() => {
           <img
             :src="heroHomeOfficeSrc"
             alt=""
-            width="1376"
-            height="768"
+            width="1024"
+            height="571"
             loading="eager"
             decoding="async"
             class="hero-slide__photo hero-slide__photo--office"
@@ -263,16 +263,16 @@ onBeforeUnmount(() => {
         <div class="container hero-slide__inner">
           <div class="hero-slide__content">
             <h2 class="hero__title hero__title--wide">
-              Reuniões em vídeo sem travar <span class="hero__accent">o dia inteiro.</span>
+              Trabalhe de casa <span class="hero__accent">sem travar.</span>
             </h2>
 
             <p class="hero__lead">
-              Fibra óptica com Wi-Fi instalado no ponto certo e planos de 100 a 600 Mega.
+              Internet rápida e estável para reuniões, estudos e lazer.
             </p>
 
             <div class="hero__cta-wrap">
               <a href="#planos" class="btn btn--cta">
-                <span>Ver planos de fibra</span>
+                <span>Ver planos</span>
                 <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
               </a>
             </div>
@@ -281,10 +281,10 @@ onBeforeUnmount(() => {
       </article>
     </div>
 
-    <!-- Barra editorial de controles na base da Hero -->
+    <!-- Indicadores minimalistas em barrinhas + setas discretas (sem tags textuais) -->
     <div class="hero__controls-band">
       <div class="container hero__controls-inner">
-        <div class="hero__tabs" role="tablist" aria-label="Temas do banner">
+        <div class="hero__bars" role="tablist" aria-label="Navegação de destaques">
           <button
             v-for="(slide, idx) in slides"
             :key="slide.id"
@@ -292,18 +292,18 @@ onBeforeUnmount(() => {
             role="tab"
             :aria-selected="activeSlide === idx ? 'true' : 'false'"
             :aria-controls="`hero-panel-${slide.id}`"
-            class="hero__tab"
+            :aria-label="slide.ariaLabel"
+            class="hero__bar-btn"
             :class="{
               'is-active': activeSlide === idx,
               'is-paused': activeSlide === idx && isAutoplayPaused,
             }"
             @click="goToSlide(idx)"
           >
-            <span class="hero__tab-label">{{ slide.label }}</span>
-            <span class="hero__tab-track" aria-hidden="true">
+            <span class="hero__bar-track" aria-hidden="true">
               <span
                 :key="activeSlide === idx ? `fill-${idx}-${activeSlide}` : `idle-${idx}`"
-                class="hero__tab-fill"
+                class="hero__bar-fill"
               ></span>
             </span>
           </button>
@@ -333,7 +333,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Altura 100% fixa: matematicamente impossível variar 1px entre os 3 slides */
+/* Altura 100% fixa: zero variação entre os 3 slides */
 .hero {
   position: relative;
   width: 100%;
@@ -414,8 +414,8 @@ onBeforeUnmount(() => {
       180deg,
       rgba(2, 15, 83, 0.16) 0%,
       rgba(2, 15, 83, 0) 20%,
-      rgba(2, 15, 83, 0) 78%,
-      rgba(2, 15, 83, 0.72) 100%
+      rgba(2, 15, 83, 0) 80%,
+      rgba(2, 15, 83, 0.66) 100%
     ),
     linear-gradient(
       90deg,
@@ -434,8 +434,8 @@ onBeforeUnmount(() => {
       180deg,
       rgba(2, 15, 83, 0.16) 0%,
       rgba(2, 15, 83, 0) 20%,
-      rgba(2, 15, 83, 0) 78%,
-      rgba(2, 15, 83, 0.74) 100%
+      rgba(2, 15, 83, 0) 80%,
+      rgba(2, 15, 83, 0.68) 100%
     ),
     linear-gradient(
       90deg,
@@ -460,7 +460,7 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 560px;
   padding-top: 76px;
-  padding-bottom: 58px;
+  padding-bottom: 52px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -479,7 +479,7 @@ onBeforeUnmount(() => {
 }
 
 .hero__title--wide {
-  max-width: 13.5ch;
+  max-width: 13ch;
 }
 
 .hero__accent {
@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
 
 .hero__lead {
   margin: 0;
-  max-width: 46ch;
+  max-width: 44ch;
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -597,14 +597,14 @@ onBeforeUnmount(() => {
   color: var(--text-inverse);
 }
 
-/* Barra inferior de temas e setas */
+/* Barra inferior: 3 barrinhas minimalistas + setas discretas */
 .hero__controls-band {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 4;
-  padding-block: 12px 14px;
+  padding-block: 10px 14px;
 }
 
 .hero__controls-inner {
@@ -614,42 +614,41 @@ onBeforeUnmount(() => {
   gap: var(--space-4);
 }
 
-.hero__tabs {
-  display: flex;
+.hero__bars {
+  display: inline-flex;
   align-items: center;
-  gap: clamp(12px, 2.2vw, 24px);
+  gap: 8px;
 }
 
-.hero__tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 4px 0;
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.66);
-  white-space: nowrap;
-  transition: color var(--duration-fast) var(--ease-studio);
+.hero__bar-btn {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 10px;
+  background: transparent;
 }
 
-.hero__tab:hover,
-.hero__tab.is-active {
-  color: var(--text-inverse);
-}
-
-.hero__tab-track {
+.hero__bar-track {
   position: relative;
-  width: 100%;
-  min-width: 68px;
-  height: 2px;
+  display: block;
+  width: 28px;
+  height: 4px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.32);
   overflow: hidden;
+  transition:
+    width var(--duration-normal) var(--ease-studio),
+    background-color var(--duration-fast) var(--ease-studio);
 }
 
-.hero__tab-fill {
+.hero__bar-btn:hover .hero__bar-track {
+  background-color: rgba(255, 255, 255, 0.48);
+}
+
+.hero__bar-btn.is-active .hero__bar-track {
+  width: 52px;
+}
+
+.hero__bar-fill {
   display: block;
   width: 100%;
   height: 100%;
@@ -659,16 +658,16 @@ onBeforeUnmount(() => {
   transform-origin: left center;
 }
 
-.hero__tab.is-active .hero__tab-fill {
-  animation: heroTabProgress 7500ms linear forwards;
+.hero__bar-btn.is-active .hero__bar-fill {
+  animation: heroBarProgress 7500ms linear forwards;
 }
 
-.hero__tab.is-active.is-paused .hero__tab-fill {
+.hero__bar-btn.is-active.is-paused .hero__bar-fill {
   animation: none;
   transform: scaleX(1);
 }
 
-@keyframes heroTabProgress {
+@keyframes heroBarProgress {
   from {
     transform: scaleX(0);
   }
@@ -757,7 +756,7 @@ onBeforeUnmount(() => {
   .hero-slide__content {
     max-width: 100%;
     padding-top: 68px;
-    padding-bottom: 58px;
+    padding-bottom: 52px;
     gap: var(--space-3);
   }
 
@@ -770,33 +769,9 @@ onBeforeUnmount(() => {
   .hero__conversion {
     max-width: 100%;
   }
-
-  .hero__tab-track {
-    min-width: 48px;
-  }
 }
 
 @media (max-width: 560px) {
-  .hero__arrows {
-    display: none;
-  }
-
-  .hero__tabs {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .hero__tab {
-    width: 100%;
-  }
-
-  .hero__tab-track {
-    min-width: 0;
-    width: 100%;
-  }
-
   .hero__cep-bar {
     flex-direction: column;
     align-items: stretch;
@@ -838,7 +813,7 @@ onBeforeUnmount(() => {
     transition: none;
   }
 
-  .hero__tab.is-active .hero__tab-fill {
+  .hero__bar-btn.is-active .hero__bar-fill {
     animation: none;
     transform: scaleX(1);
   }

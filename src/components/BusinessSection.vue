@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
 
-defineProps({
+const props = defineProps({
   solutions: {
     type: Array,
     default: () => BUSINESS_SOLUTIONS,
@@ -18,26 +18,33 @@ const emit = defineEmits(['open-b2b'])
 
 const studioBannerSrc = computed(() => publicAsset('images/banner-empresas-studio.webp'))
 
-const corporateRows = [
+const FALLBACK_CORPORATE_ROWS = [
   {
     id: 'link-dedicado',
     subject: 'link-dedicado',
     title: 'Link dedicado',
-    description: 'Banda exclusiva simétrica, IP fixo e SLA em contrato para sistemas e servidores.',
+    description: 'Conexão exclusiva com IP fixo e suporte prioritário.',
   },
   {
-    id: 'fibra-cnpj',
+    id: 'internet-empresarial',
     subject: 'internet-empresarial',
-    title: 'Fibra para CNPJ',
-    description: 'Dimensionamento técnico do Wi-Fi, nota fiscal corporativa e prioridade no suporte.',
+    title: 'Internet para empresas',
+    description: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
   },
   {
-    id: 'eventos-transmissoes',
+    id: 'eventos',
     subject: 'eventos',
-    title: 'Eventos e transmissões',
-    description: 'Estrutura óptica temporária para feiras, shows, bilheteria Pix e transmissões ao vivo.',
+    title: 'Eventos',
+    description: 'Internet temporária para feiras, shows, vendas e lives.',
   },
 ]
+
+const corporateRows = computed(() => {
+  if (Array.isArray(props.solutions) && props.solutions.length >= 3) {
+    return props.solutions.slice(0, 3)
+  }
+  return FALLBACK_CORPORATE_ROWS
+})
 
 function openB2b(subject = 'projeto-corporativo') {
   emit('open-b2b', { subject })
@@ -54,7 +61,7 @@ function openB2b(subject = 'projeto-corporativo') {
               Internet para empresas e eventos.
             </h2>
             <p class="b2b-banner__lead">
-              Do comércio e do escritório às transmissões ao vivo, dimensionamos o projeto certo com acompanhamento técnico.
+              Conexão sob medida para comércios, escritórios e eventos.
             </p>
           </div>
 
@@ -147,7 +154,7 @@ function openB2b(subject = 'projeto-corporativo') {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   color: var(--text-inverse-muted);
-  max-width: 52ch;
+  max-width: 48ch;
 }
 
 .b2b-banner__row {

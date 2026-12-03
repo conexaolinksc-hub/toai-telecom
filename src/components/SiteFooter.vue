@@ -37,13 +37,18 @@ const emit = defineEmits(['open-assistant', 'open-b2b'])
 
 const activeLegalTopic = ref(null)
 
+const brandWordmarkSrc = computed(
+  () => props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')
+)
+const brandSymbolWhiteSrc = computed(() => publicAsset('brand/symbol-smile-white.svg'))
+
 const LEGAL_TOPICS = {
   contracts: {
     title: 'Contratos de prestação de serviço (SCM)',
     paragraphs: [
-      'Nossos contratos seguem integralmente as normas da Anatel para internet fixa (Resolução nº 614/2013) e o Regulamento Geral de Direitos do Consumidor (Resolução nº 765/2023).',
-      'Ao contratar, você recebe o resumo da oferta com plano, valor mensal, condições de instalação e regras de comodato do equipamento Wi-Fi vinculados ao número do seu pedido.',
-      'Você pode solicitar a segunda via do contrato vigente a qualquer momento pelos nossos canais oficiais de atendimento.',
+      'Nossos contratos seguem as normas da Anatel para internet fixa (Resolução nº 614/2013) e o Regulamento Geral de Direitos do Consumidor (Resolução nº 765/2023).',
+      'Ao contratar, você recebe o resumo da oferta com plano, valor mensal, instalação e equipamento Wi-Fi incluso vinculados ao número do seu pedido.',
+      'Você pode solicitar a segunda via do contrato vigente a qualquer momento pelos nossos canais oficiais.',
     ],
     whatsappPrompt: 'Olá! Gostaria de solicitar a cópia vigente do Contrato SCM da Toaí Telecom.',
     ctaText: 'Solicitar contrato no WhatsApp',
@@ -51,9 +56,9 @@ const LEGAL_TOPICS = {
   privacy: {
     title: 'Política de privacidade e LGPD',
     paragraphs: [
-      'Coletamos apenas os dados necessários para consultar viabilidade técnica no seu endereço, validar o cadastro, emitir faturas e agendar a instalação (Lei nº 13.709/2018, LGPD).',
+      'Coletamos apenas os dados necessários para confirmar cobertura no seu endereço, concluir o cadastro, emitir faturas e agendar a instalação (Lei nº 13.709/2018, LGPD).',
       'Não comercializamos seus dados pessoais com terceiros.',
-      'Para atualizar informações cadastrais ou esclarecer dúvidas sobre privacidade, fale com nosso atendimento pelos canais oficiais.',
+      'Para atualizar informações ou tirar dúvidas sobre privacidade, fale com nosso atendimento pelos canais oficiais.',
     ],
     whatsappPrompt: 'Olá! Gostaria de atendimento sobre Privacidade e Proteção de Dados (LGPD) na Toaí Telecom.',
     ctaText: 'Falar sobre meus dados',
@@ -101,8 +106,18 @@ onBeforeUnmount(() => {
 
 <template>
   <footer id="contato" class="site-footer-v3">
+    <img
+      :src="brandSymbolWhiteSrc"
+      alt=""
+      aria-hidden="true"
+      width="205"
+      height="230"
+      class="site-footer-v3__brand-mark"
+      loading="lazy"
+    />
+
     <div class="container site-footer-v3__cta-band">
-      <h2 class="site-footer-v3__cta-heading">Vamos ver se a fibra chega no seu endereço?</h2>
+      <h2 class="site-footer-v3__cta-heading">Vamos ver se chegamos na sua rua?</h2>
 
       <div class="site-footer-v3__cta-actions">
         <button
@@ -133,7 +148,7 @@ onBeforeUnmount(() => {
           :aria-label="`${props.brand.name}: voltar ao início`"
         >
           <img
-            :src="props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')"
+            :src="brandWordmarkSrc"
             :alt="props.brand.name"
             width="148"
             height="50"
@@ -143,7 +158,7 @@ onBeforeUnmount(() => {
         </a>
 
         <p class="site-footer-v3__manifesto">
-          Provedor de fibra óptica na Grande Vitória, com rede e equipe técnica próprias.
+          Internet fibra e atendimento local na Grande Vitória.
         </p>
       </div>
 
@@ -289,6 +304,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .site-footer-v3 {
   position: relative;
+  overflow: hidden;
   background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
   border-radius: 0;
@@ -296,7 +312,21 @@ onBeforeUnmount(() => {
   padding-bottom: 72px;
 }
 
+.site-footer-v3__brand-mark {
+  position: absolute;
+  right: -28px;
+  bottom: -44px;
+  width: clamp(280px, 30vw, 420px);
+  height: auto;
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
 .site-footer-v3__cta-band {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -335,6 +365,8 @@ onBeforeUnmount(() => {
 }
 
 .site-footer-v3__grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.85fr) minmax(240px, 1fr);
   gap: clamp(24px, 3.5vw, 48px);
@@ -438,6 +470,8 @@ onBeforeUnmount(() => {
 }
 
 .site-footer-v3__bottom {
+  position: relative;
+  z-index: 1;
   padding-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;

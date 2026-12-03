@@ -4,7 +4,10 @@ import { ArrowRight, Check, Minus } from 'lucide-vue-next'
 import {
   RESIDENTIAL_PLANS,
   buildWhatsAppUrl,
+  publicAsset,
 } from '../data/siteData.js'
+
+const smileArcSrc = publicAsset('brand/smile-arc.svg')
 
 const salesWhatsappHref = buildWhatsAppUrl(
   'Olá! Vim pelo site da Toaí Telecom e quero ajuda para escolher um plano de internet.'
@@ -127,7 +130,7 @@ onMounted(() => {
   <section id="planos" class="section section--secondary plans-section">
     <div class="container">
       <header class="plans-header">
-        <h2 class="plans-header__title">Planos de fibra óptica para sua casa</h2>
+        <h2 class="plans-header__title">Planos para sua casa</h2>
       </header>
 
       <div class="plans-panel">
@@ -162,6 +165,17 @@ onMounted(() => {
             class="plan-column card--interactive"
             :class="{ 'plan-column--featured': plan.featured }"
           >
+            <!-- Marca sutil exclusiva no card destaque 600 Mega -->
+            <img
+              v-if="plan.featured"
+              :src="smileArcSrc"
+              alt=""
+              width="170"
+              height="70"
+              aria-hidden="true"
+              class="plan-column__smile"
+            />
+
             <div class="plan-column__head">
               <span class="plan-column__meta">
                 {{ plan.featured ? 'Mais escolhido' : plan.tierLabel }}
@@ -173,7 +187,7 @@ onMounted(() => {
               </div>
 
               <p class="plan-column__bandwidth">
-                {{ plan.downloadMbps }} Mega download · {{ plan.uploadMbps }} Mega upload
+                {{ plan.downloadMbps }} Mega · Upload {{ plan.uploadMbps }} Mega
               </p>
             </div>
 
@@ -234,8 +248,7 @@ onMounted(() => {
         </div>
 
         <p class="plans-footnote">
-          Todos os planos incluem fibra óptica até dentro de casa, roteador Wi-Fi em comodato e
-          instalação grátis. Instalação sujeita à viabilidade técnica e análise cadastral.
+          Fibra até dentro de casa e instalação grátis, sujeita à cobertura no endereço.
         </p>
         <p class="plans-help">
           Ficou em dúvida entre dois planos?
@@ -289,6 +302,7 @@ onMounted(() => {
 .plan-column {
   position: relative;
   min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: clamp(22px, 2.4vw, 28px);
@@ -309,7 +323,20 @@ onMounted(() => {
   box-shadow: var(--shadow-lg);
 }
 
+.plan-column__smile {
+  position: absolute;
+  top: 18px;
+  right: -14px;
+  width: 112px;
+  height: auto;
+  opacity: 0.14;
+  filter: brightness(2.1);
+  pointer-events: none;
+}
+
 .plan-column__head {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -361,6 +388,8 @@ onMounted(() => {
 }
 
 .plan-column__features {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -407,6 +436,8 @@ onMounted(() => {
 }
 
 .plan-column__foot {
+  position: relative;
+  z-index: 1;
   margin-top: auto;
   padding-top: var(--space-4);
   display: flex;
@@ -416,7 +447,7 @@ onMounted(() => {
 
 .plans-footnote {
   margin: var(--space-3) auto 0;
-  max-width: 66ch;
+  max-width: 60ch;
   text-align: center;
   font-size: var(--text-sm);
   line-height: 1.5;
