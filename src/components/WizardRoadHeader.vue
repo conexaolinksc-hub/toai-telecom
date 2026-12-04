@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   Check,
-  Copy,
   CreditCard,
   Home,
   MapPin,
@@ -26,15 +25,7 @@ const props = defineProps({
     type: Object,
     default: null,
   },
-  protocol: {
-    type: String,
-    default: '',
-  },
   resumePanelOpen: {
-    type: Boolean,
-    default: false,
-  },
-  copiedProtocol: {
     type: Boolean,
     default: false,
   },
@@ -43,25 +34,26 @@ const props = defineProps({
 const emit = defineEmits([
   'select-step',
   'toggle-resume',
-  'copy-protocol',
   'close',
 ])
 
 const MILESTONES = [
   { number: 1, label: 'Endereço', icon: MapPin },
   { number: 2, label: 'Plano', icon: Wifi },
-  { number: 3, label: 'Seus dados', icon: User },
+  { number: 3, label: 'Dados', icon: User },
   { number: 4, label: 'Pagamento', icon: CreditCard },
-  { number: 5, label: 'Instalação', icon: Home },
+  { number: 5, label: 'Pronto', icon: Home },
 ]
 
 const CAR_POSITIONS = ['6%', '26%', '46%', '66%', '84%']
+const DRIVE_DURATION_MS = 1450
 
 const logoSrc = publicAsset('brand/logo-completa-white.svg')
 const carSrc = publicAsset('images/toai-strada-cutout.webp')
 
 const driveDirection = ref(0)
 let driveTimerId = null
+let driveFrameId = null
 
 const clampedStep = computed(() =>
   Math.min(5, Math.max(1, Number(props.currentStep) || 1))
@@ -82,12 +74,31 @@ watch(
   () => props.currentStep,
   (next, prev) => {
     if (typeof prev !== 'number' || next === prev) return
-    driveDirection.value = next > prev ? 1 : -1
-    if (driveTimerId) clearTimeout(driveTimerId)
-    driveTimerId = setTimeout(() => {
-      driveDirection.value = 0
+    const nextDir = next > prev ? 1 : -1
+
+    if (driveTimerId) {
+      clearTimeout(driveTimerId)
       driveTimerId = null
-    }, 720)
+    }
+    if (driveFrameId && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(driveFrameId)
+      driveFrameId = null
+    }
+
+    // Reinicia a curva de aceleração e desaceleração mesmo em trocas seguidas
+    driveDirection.value = 0
+    if (typeof window !== 'undefined') {
+      driveFrameId = window.requestAnimationFrame(() => {
+        driveDirection.value = nextDir
+        driveFrameId = null
+        driveTimerId = setTimeout(() => {
+          driveDirection.value = 0
+          driveTimerId = null
+        }, DRIVE_DURATION_MS)
+      })
+    } else {
+      driveDirection.value = nextDir
+    }
   }
 )
 
@@ -95,6 +106,10 @@ onBeforeUnmount(() => {
   if (driveTimerId) {
     clearTimeout(driveTimerId)
     driveTimerId = null
+  }
+  if (driveFrameId && typeof window !== 'undefined') {
+    window.cancelAnimationFrame(driveFrameId)
+    driveFrameId = null
   }
 })
 
@@ -121,28 +136,16 @@ function handleSelectMilestone(stepNumber) {
   <header class="road-header" :style="stageCssVars">
     <div class="road-header__accent" aria-hidden="true"></div>
 
-    <!-- Barra Utilitária Compacta -->
+    <!-- Barra Utilitária Enxuta -->
     <div class="road-header__bar">
       <div class="road-header__left">
         <img
           :src="logoSrc"
           alt="Toaí Telecom"
           class="road-header__logo"
-          width="84"
-          height="28"
+          width="80"
+          height="24"
         />
-
-        <button
-          v-if="props.protocol"
-          type="button"
-          class="road-header__proto tabular"
-          :aria-label="`Copiar pedido ${props.protocol}`"
-          @click="emit('copy-protocol')"
-        >
-          <span>{{ props.protocol }}</span>
-          <Check v-if="props.copiedProtocol" :size="13" :stroke-width="2.4" aria-hidden="true" />
-          <Copy v-else :size="13" :stroke-width="2" aria-hidden="true" />
-        </button>
       </div>
 
       <div class="road-header__right">
@@ -158,7 +161,7 @@ function handleSelectMilestone(stepNumber) {
           @click="emit('toggle-resume')"
         >
           <Search :size="14" :stroke-width="2.1" aria-hidden="true" />
-          <span>{{ props.resumePanelOpen ? 'Voltar ao pedido' : 'Retomar pedido' }}</span>
+          <span>{{ props.resumePanelOpen ? 'Voltar' : 'Retomar' }}</span>
         </button>
 
         <button
@@ -249,7 +252,10 @@ function handleSelectMilestone(stepNumber) {
       </div>
 
       <!-- Rastro Luminoso Azul -> Verde atrás da Strada -->
-      <div class="road-stage__trail"></div>
+      <div
+        class="road-stage__trail"
+        :class="{ 'is-cruising': driveDirection !== 0 }"
+      ></div>
 
       <!-- Veículo Toaí Telecom -->
       <div
@@ -331,8 +337,8 @@ function handleSelectMilestone(stepNumber) {
                 aria-hidden="true"
               />
             </span>
-            <span class="road-timeline__label tabular">
-              {{ step.number }}. {{ step.label }}
+            <span class="road-timeline__label">
+              {{ step.label }}
             </span>
           </button>
         </li>
@@ -349,6 +355,8 @@ function handleSelectMilestone(stepNumber) {
 
 .road-header {
   --car-w: 108px;
+  --drive-duration: 1450ms;
+  --drive-ease: cubic-bezier(0.45, 0.02, 0.22, 1);
   position: relative;
   flex-shrink: 0;
   background: linear-gradient(160deg, #041984 0%, #020F53 72%, #010B3E 100%);
@@ -381,42 +389,20 @@ function handleSelectMilestone(stepNumber) {
 }
 
 .road-header__logo {
-  height: 26px;
+  height: 24px;
   width: auto;
   flex-shrink: 0;
-}
-
-.road-header__proto {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 30px;
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.08);
-  color: var(--brand-blue-soft);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-studio);
-}
-
-.road-header__proto:hover {
-  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .road-header__right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   flex-shrink: 0;
 }
 
 .road-header__plan {
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--text-inverse);
+  color: var(--brand-blue-soft);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -475,7 +461,7 @@ function handleSelectMilestone(stepNumber) {
   opacity: 0.12;
   pointer-events: none;
   transform: translate3d(calc(var(--progress) * -28%), 0, 0);
-  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--drive-duration) var(--drive-ease);
 }
 
 .road-stage__asphalt {
@@ -506,8 +492,8 @@ function handleSelectMilestone(stepNumber) {
     transparent 18px,
     transparent 38px
   );
-  transform: translate3d(calc(var(--progress) * -48%), 0, 0);
-  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(calc(var(--progress) * -56%), 0, 0);
+  transition: transform var(--drive-duration) var(--drive-ease);
 }
 
 .road-stage__trail {
@@ -523,11 +509,28 @@ function handleSelectMilestone(stepNumber) {
     rgba(21, 132, 232, 0.65) 48%,
     rgba(34, 197, 94, 0.85) 100%
   );
+  opacity: 0.78;
   filter: blur(1px);
-  transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--drive-duration) var(--drive-ease);
 }
 
-/* Carro Toaí Telecom */
+.road-stage__trail.is-cruising {
+  animation: trail-cruise-glow var(--drive-duration) linear 1;
+}
+
+@keyframes trail-cruise-glow {
+  0% {
+    opacity: 0.75;
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+/* Carro Toaí Telecom com aceleração e desaceleração gradual */
 .road-car {
   position: absolute;
   bottom: 6px;
@@ -535,17 +538,58 @@ function handleSelectMilestone(stepNumber) {
   width: var(--car-w);
   z-index: 3;
   pointer-events: none;
-  transition:
-    left 720ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 85%;
+  transition: left var(--drive-duration) var(--drive-ease);
+}
+
+@keyframes car-drive-forward {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  18% {
+    transform: translateY(-1.5px) rotate(-2.2deg);
+  }
+  48% {
+    transform: translateY(-1px) rotate(-0.7deg);
+  }
+  78% {
+    transform: translateY(0.5px) rotate(1.4deg);
+  }
+  92% {
+    transform: translateY(-0.4px) rotate(-0.3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes car-drive-backward {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  18% {
+    transform: translateY(-1.5px) rotate(2.2deg);
+  }
+  48% {
+    transform: translateY(-1px) rotate(0.7deg);
+  }
+  78% {
+    transform: translateY(0.5px) rotate(-1.4deg);
+  }
+  92% {
+    transform: translateY(-0.4px) rotate(0.3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
 }
 
 .road-car.is-driving-forward {
-  transform: translateY(-2px) rotate(-1.5deg);
+  animation: car-drive-forward var(--drive-duration) linear 1;
 }
 
 .road-car.is-driving-backward {
-  transform: translateY(-1px) rotate(1.5deg);
+  animation: car-drive-backward var(--drive-duration) linear 1;
 }
 
 .road-car__shadow {
@@ -597,7 +641,7 @@ function handleSelectMilestone(stepNumber) {
   width: calc(var(--progress) * 100%);
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, #1584E8 0%, #22C55E 100%);
-  transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--drive-duration) var(--drive-ease);
 }
 
 .road-timeline__list {
@@ -685,12 +729,6 @@ function handleSelectMilestone(stepNumber) {
   white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-  .road-header__proto {
-    display: none;
-  }
-}
-
 @media (max-width: 640px) {
   .road-header {
     --car-w: 78px;
@@ -703,10 +741,6 @@ function handleSelectMilestone(stepNumber) {
 
   .road-header__logo {
     height: 22px;
-  }
-
-  .road-header__plan {
-    padding: 0.25rem 0.55rem;
   }
 
   .road-header__resume span {
@@ -737,19 +771,17 @@ function handleSelectMilestone(stepNumber) {
   .road-stage__skyline,
   .road-stage__lane,
   .road-stage__trail,
+  .road-stage__trail.is-cruising,
   .road-car,
+  .road-car.is-driving-forward,
+  .road-car.is-driving-backward,
   .road-timeline__rail-fill,
   .road-timeline__node,
   .road-timeline__btn,
-  .road-header__proto,
   .road-header__resume,
   .road-header__close {
+    animation: none;
     transition: none;
-  }
-
-  .road-car.is-driving-forward,
-  .road-car.is-driving-backward {
-    transform: none;
   }
 }
 </style>

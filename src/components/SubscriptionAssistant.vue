@@ -550,7 +550,18 @@ function handleStartFreshOrder() {
 
 function stepSavedLabel(stepNum) {
   const found = stepsList.value.find((s) => s.number === Number(stepNum))
-  return found ? `Passo ${found.number}: ${found.label}` : 'Em andamento'
+  return found ? found.label : 'Em andamento'
+}
+
+const SHORT_PLAN_BENEFITS = {
+  '100': 'Redes sociais e streaming',
+  '300': 'Home office e TV 4K',
+  '600': 'Várias telas, jogos e 4K',
+}
+
+function planBenefitText(plan) {
+  const key = String(plan?.id || '')
+  return SHORT_PLAN_BENEFITS[key] || plan?.features?.[0]?.label || 'Wi-Fi e instalação grátis'
 }
 </script>
 
@@ -572,12 +583,9 @@ function stepSavedLabel(stepNum) {
           :current-step="currentStep"
           :highest-confirmed-step="highestConfirmedStep"
           :active-plan="activePlan"
-          :protocol="protocol"
           :resume-panel-open="resumePanelOpen"
-          :copied-protocol="copiedProtocol"
           @select-step="handleSelectStep"
           @toggle-resume="toggleResumeMode"
-          @copy-protocol="copyTextToClipboard(protocol, 'protocol')"
           @close="closeModal"
         />
 
@@ -597,16 +605,13 @@ function stepSavedLabel(stepNum) {
             <section v-if="resumePanelOpen" key="resume" class="step-section">
               <div class="step-intro">
                 <h2 id="assistant-dialog-title" class="step-title">
-                  Retome seu pedido
+                  Retomar pedido
                 </h2>
-                <p class="step-subtitle">
-                  Informe o código do seu protocolo para voltar direto à etapa salva.
-                </p>
               </div>
 
               <form class="form-stack" @submit.prevent="handleResumeSubmit">
                 <div class="field-group">
-                  <label for="resume-protocol-input" class="field-label">Protocolo Toaí</label>
+                  <label for="resume-protocol-input" class="field-label">Código do pedido</label>
                   <input
                     id="resume-protocol-input"
                     ref="resumeInputRef"
@@ -652,14 +657,10 @@ function stepSavedLabel(stepNum) {
               <template v-if="addressSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
-                    Onde vai ser a instalação?
+                    Onde vamos instalar?
                   </h2>
-                  <p class="step-subtitle">
-                    {{
-                      hasResolvedAddress && !manualAddressEdit
-                        ? 'Encontramos sua rua. Falta só confirmar o número do imóvel.'
-                        : 'Digite o CEP e a gente confere na hora se a fibra chega na sua rua.'
-                    }}
+                  <p v-if="!hasResolvedAddress || manualAddressEdit" class="step-subtitle">
+                    Informe seu CEP.
                   </p>
                 </div>
 
@@ -753,13 +754,13 @@ function stepSavedLabel(stepNum) {
                       </div>
 
                       <div class="field-group">
-                        <label for="wiz-complement" class="field-label">Complemento (opcional)</label>
+                        <label for="wiz-complement" class="field-label">Complemento</label>
                         <input
                           id="wiz-complement"
                           ref="complementInputRef"
                           v-model="address.complement"
                           type="text"
-                          placeholder="Apto, bloco, casa 2..."
+                          placeholder="Apto, bloco... (opcional)"
                           class="field-input"
                         />
                       </div>
@@ -790,8 +791,8 @@ function stepSavedLabel(stepNum) {
                         <span>
                           {{
                             address.hasExistingInstallationFlag
-                              ? 'Outro ponto selecionado'
-                              : 'Já sou cliente e quero outro ponto'
+                              ? '2º ponto selecionado'
+                              : 'Quero um 2º ponto'
                           }}
                         </span>
                       </button>
@@ -864,13 +865,13 @@ function stepSavedLabel(stepNum) {
                       </div>
 
                       <div class="field-group">
-                        <label for="wiz-complement" class="field-label">Complemento (opcional)</label>
+                        <label for="wiz-complement" class="field-label">Complemento</label>
                         <input
                           id="wiz-complement"
                           ref="complementInputRef"
                           v-model="address.complement"
                           type="text"
-                          placeholder="Apto, bloco, casa 2..."
+                          placeholder="Apto, bloco... (opcional)"
                           class="field-input"
                         />
                       </div>
@@ -941,8 +942,8 @@ function stepSavedLabel(stepNum) {
                         <span>
                           {{
                             address.hasExistingInstallationFlag
-                              ? 'Outro ponto selecionado'
-                              : 'Já sou cliente e quero outro ponto'
+                              ? '2º ponto selecionado'
+                              : 'Quero um 2º ponto'
                           }}
                         </span>
                       </button>
@@ -1198,13 +1199,13 @@ function stepSavedLabel(stepNum) {
                   Escolha seu plano
                 </h2>
                 <p class="step-subtitle">
-                  Boa notícia: a fibra chega em <strong>{{ compactAddressSummary }}</strong>. Todos os planos vêm com Wi-Fi e instalação grátis.
+                  Disponível em <strong>{{ compactAddressSummary }}</strong>
                   <button
                     type="button"
                     class="text-link text-link--inline"
                     @click="goToStep(1)"
                   >
-                    Alterar endereço
+                    Alterar
                   </button>
                 </p>
               </div>
@@ -1221,25 +1222,18 @@ function stepSavedLabel(stepNum) {
                   @click="selectPlan(plan.id)"
                 >
                   <div class="plan-option__left">
-                    <span class="plan-option__status">
-                      <template v-if="String(plan.id) === String(activePlan?.id)">
-                        Escolhido por você · {{ plan.tierLabel }}
-                      </template>
-                      <template v-else-if="plan.featured">
-                        Mais escolhido · {{ plan.name }}
-                      </template>
-                      <template v-else>
-                        {{ plan.tierLabel }} · {{ plan.name }}
-                      </template>
-                    </span>
-
-                    <div class="speed-display">
-                      <span class="speed-display__number">{{ plan.speedNumber }}</span>
-                      <span class="speed-display__unit">{{ plan.speedUnit }}</span>
+                    <div class="plan-option__headline">
+                      <div class="speed-display">
+                        <span class="speed-display__number">{{ plan.speedNumber }}</span>
+                        <span class="speed-display__unit">{{ plan.speedUnit }}</span>
+                      </div>
+                      <span v-if="plan.featured" class="plan-option__featured">
+                        Mais escolhido
+                      </span>
                     </div>
 
-                    <p class="plan-option__specs tabular">
-                      {{ plan.wifiSpec }} · {{ plan.downloadMbps }} Mbps download e {{ plan.uploadMbps }} Mbps upload
+                    <p class="plan-option__benefit">
+                      {{ planBenefitText(plan) }}
                     </p>
                   </div>
 
@@ -1264,9 +1258,9 @@ function stepSavedLabel(stepNum) {
 
               <div class="b2b-inline">
                 <Building2 :size="16" :stroke-width="1.9" aria-hidden="true" />
-                <span>É pra empresa ou evento?</span>
+                <span>Para empresa?</span>
                 <button type="button" class="text-link" @click="openBusinessConsultant">
-                  Fale com um consultor
+                  Falar com consultor
                 </button>
               </div>
             </section>
@@ -1276,11 +1270,8 @@ function stepSavedLabel(stepNum) {
               <template v-if="customerSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
-                    Quem vai ser o titular?
+                    Seus dados
                   </h2>
-                  <p class="step-subtitle">
-                    Precisamos dos dados de quem vai assinar o contrato (pedido nº <span class="tabular">{{ protocol }}</span>).
-                  </p>
                 </div>
 
                 <form class="form-stack" @submit.prevent="confirmCustomerStep">
@@ -1320,7 +1311,7 @@ function stepSavedLabel(stepNum) {
                     </div>
 
                     <div class="field-group">
-                      <label for="cust-phone" class="field-label">Celular com WhatsApp</label>
+                      <label for="cust-phone" class="field-label">WhatsApp</label>
                       <input
                         id="cust-phone"
                         :value="customer.phone"
@@ -1341,7 +1332,7 @@ function stepSavedLabel(stepNum) {
                   </div>
 
                   <div class="field-group">
-                    <label for="cust-email" class="field-label">E-mail (o contrato chega por aqui)</label>
+                    <label for="cust-email" class="field-label">E-mail</label>
                     <input
                       id="cust-email"
                       v-model="customer.email"
@@ -1382,9 +1373,6 @@ function stepSavedLabel(stepNum) {
                   <h2 id="assistant-dialog-title" class="step-title">
                     Confira seu pedido
                   </h2>
-                  <p class="step-subtitle">
-                    Veja se está tudo certo antes de confirmar.
-                  </p>
                 </div>
 
                 <div class="hairline-list review-list">
@@ -1402,7 +1390,7 @@ function stepSavedLabel(stepNum) {
                     <div>
                       <span class="review-list__label">Plano</span>
                       <strong class="review-list__val tabular">
-                        Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.wifiSpec }}
+                        Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}
                       </strong>
                     </div>
                     <button type="button" class="text-link text-link--sm" @click="goToStep(2)">
@@ -1417,17 +1405,17 @@ function stepSavedLabel(stepNum) {
                     </div>
                     <div>
                       <span class="review-list__label">Instalação</span>
-                      <strong class="review-list__free">Grátis (R$ 0,00)</strong>
+                      <strong class="review-list__free">Grátis</strong>
                     </div>
                     <div>
-                      <span class="review-list__label">Total hoje</span>
+                      <span class="review-list__label">Hoje</span>
                       <strong class="review-list__today tabular">{{ amountDueTodayFormatted }}</strong>
                     </div>
                   </div>
                 </div>
 
-                <div class="choice-block" role="radiogroup" aria-label="Quando iniciar o pagamento">
-                  <span class="choice-block__title">Quando deseja realizar o primeiro pagamento?</span>
+                <div class="choice-block" role="radiogroup" aria-label="Primeiro pagamento">
+                  <span class="choice-block__title">Primeiro pagamento</span>
 
                   <div class="choice-grid">
                     <button
@@ -1440,10 +1428,9 @@ function stepSavedLabel(stepNum) {
                       @click="setAdvanceMode('post_install')"
                     >
                       <div class="choice-option__top">
-                        <strong>Pagar só depois da instalação</strong>
+                        <strong>Depois da instalação</strong>
                         <span class="choice-option__price tabular">R$ 0,00 hoje</span>
                       </div>
-                      <p>A primeira fatura chega depois que a internet estiver funcionando.</p>
                     </button>
 
                     <button
@@ -1455,17 +1442,16 @@ function stepSavedLabel(stepNum) {
                       @click="setAdvanceMode('advance_online')"
                     >
                       <div class="choice-option__top">
-                        <strong>Pagar a 1ª mensalidade agora (Pix ou cartão)</strong>
-                        <span class="choice-option__price tabular">{{ activePlan?.priceFormatted }} hoje</span>
+                        <strong>Pagar agora (Pix ou cartão)</strong>
+                        <span class="choice-option__price tabular">{{ activePlan?.priceFormatted }}</span>
                       </div>
-                      <p>O valor é descontado da sua primeira fatura.</p>
                     </button>
                   </div>
                 </div>
 
                 <div class="choice-block">
                   <span class="choice-block__title">
-                    {{ props.workflowConfig?.recurrencePrompt || 'Quer que a mensalidade seja cobrada automático no cartão?' }}
+                    Próximas mensalidades
                   </span>
                   <div
                     class="segmented-control segmented-control--wrap"
@@ -1480,7 +1466,7 @@ function stepSavedLabel(stepNum) {
                       :class="{ 'is-active': ixcState.recurrenceChoice === 'auto' }"
                       @click="setRecurrenceChoice('auto')"
                     >
-                      Sim, cobrar automático
+                      Automático no cartão
                     </button>
 
                     <button
@@ -1491,7 +1477,7 @@ function stepSavedLabel(stepNum) {
                       :class="{ 'is-active': ixcState.recurrenceChoice === 'manual' }"
                       @click="setRecurrenceChoice('manual')"
                     >
-                      Não, prefiro Pix ou boleto todo mês
+                      Pix ou boleto
                     </button>
                   </div>
                 </div>
@@ -1503,7 +1489,7 @@ function stepSavedLabel(stepNum) {
                       type="checkbox"
                       @change="fieldErrors.offerAccepted = ''"
                     />
-                    <span>Li e concordo com o resumo da oferta e os termos do contrato</span>
+                    <span>Concordo com os termos do contrato</span>
                   </label>
 
                   <div class="acceptance-panel__links">
@@ -1512,17 +1498,13 @@ function stepSavedLabel(stepNum) {
                       class="text-link text-link--sm"
                       @click="showContractTerms = !showContractTerms"
                     >
-                      {{ showContractTerms ? 'Ocultar resumo contratual' : `Ver resumo contratual (${ixcState.offerVersion})` }}
+                      {{ showContractTerms ? 'Ocultar resumo' : 'Ver resumo' }}
                     </button>
                   </div>
 
                   <p v-if="showContractTerms" class="acceptance-panel__terms">
-                    Resumo auditável ({{ ixcState.offerVersion }}): plano Toaí {{ activePlan?.speedNumber }}
-                    {{ activePlan?.speedUnit }} ({{ activePlan?.downloadMbps }} Mbps download e
-                    {{ activePlan?.uploadMbps }} Mbps upload) por {{ activePlan?.priceFormatted }}/mês, com
-                    roteador Wi-Fi em comodato gratuito e instalação isenta. Proposta comercial
-                    #{{ ixcState.proposalId || 'registrada' }} vinculada a {{ customer.fullName }} no
-                    protocolo {{ protocol }}.
+                    Plano Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} por {{ activePlan?.priceFormatted }}/mês,
+                    com roteador Wi-Fi e instalação grátis, vinculado a {{ customer.fullName }} (pedido {{ protocol }}).
                   </p>
 
                   <span v-if="fieldErrors.offerAccepted" class="field-error">
@@ -1540,11 +1522,11 @@ function stepSavedLabel(stepNum) {
               <template v-else-if="paymentSubstate === 'checkout'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title tabular">
-                    Pagamento de {{ amountDueTodayFormatted }}
+                    Pagamento · {{ amountDueTodayFormatted }}
                   </h2>
                   <p class="countdown-line tabular" role="timer" aria-live="off">
                     <Clock :size="16" :stroke-width="2" aria-hidden="true" />
-                    <span>Pague em até 5 minutos: <strong>{{ formattedCountdown }}</strong></span>
+                    <span>Expira em <strong>{{ formattedCountdown }}</strong></span>
                   </p>
                 </div>
 
@@ -1570,7 +1552,7 @@ function stepSavedLabel(stepNum) {
                     :class="{ 'is-active': ixcState.paymentMethod === 'pix' }"
                     @click="selectPaymentMethod('pix')"
                   >
-                    Pix (QR e Copia e Cola)
+                    Pix
                   </button>
 
                   <button
@@ -1581,7 +1563,7 @@ function stepSavedLabel(stepNum) {
                     :class="{ 'is-active': ixcState.paymentMethod === 'credit' }"
                     @click="selectPaymentMethod('credit')"
                   >
-                    Cartão de crédito
+                    Crédito
                   </button>
 
                   <button
@@ -1592,7 +1574,7 @@ function stepSavedLabel(stepNum) {
                     :class="{ 'is-active': ixcState.paymentMethod === 'debit' }"
                     @click="selectPaymentMethod('debit')"
                   >
-                    Cartão de débito
+                    Débito
                   </button>
                 </div>
 
@@ -1618,10 +1600,7 @@ function stepSavedLabel(stepNum) {
                   </svg>
 
                   <div class="pix-panel__content">
-                    <h3 class="pix-panel__title">Escaneie o QR Code ou copie o código Pix</h3>
-                    <p class="pix-panel__hint">
-                      Valor referente à {{ advanceTargetLabel }} ({{ amountDueTodayFormatted }}), abatido integralmente no contrato.
-                    </p>
+                    <h3 class="pix-panel__title">Escaneie o QR Code ou copie o código</h3>
 
                     <div class="pix-copy-row">
                       <input
@@ -1776,7 +1755,7 @@ function stepSavedLabel(stepNum) {
                   Pedido confirmado!
                 </h2>
                 <p class="step-subtitle">
-                  Seu contrato foi gerado e o pedido de instalação já está com nossa equipe técnica.
+                  Nossa equipe já recebeu seu pedido.
                 </p>
               </div>
 
@@ -1792,19 +1771,15 @@ function stepSavedLabel(stepNum) {
                 >
                   <Check v-if="copiedProtocol" :size="15" :stroke-width="2.3" aria-hidden="true" />
                   <Copy v-else :size="15" :stroke-width="2" aria-hidden="true" />
-                  <span>{{ copiedProtocol ? 'Número copiado!' : 'Copiar número' }}</span>
+                  <span>{{ copiedProtocol ? 'Copiado!' : 'Copiar' }}</span>
                 </button>
               </div>
 
               <div class="hairline-list done-list">
                 <div class="hairline-row done-list__row">
-                  <span class="done-list__label">Nº da ordem de serviço</span>
-                  <strong class="tabular">#{{ ixcState.serviceOrderId }} · Com a equipe técnica</strong>
-                </div>
-                <div class="hairline-row done-list__row">
-                  <span class="done-list__label">Contrato</span>
+                  <span class="done-list__label">Plano</span>
                   <strong class="tabular">
-                    #{{ ixcState.contractId }} · Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}
+                    Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}/mês
                   </strong>
                 </div>
                 <div class="hairline-row done-list__row">
@@ -1812,18 +1787,12 @@ function stepSavedLabel(stepNum) {
                   <strong>{{ fullAddressSummary }}</strong>
                 </div>
                 <div class="hairline-row done-list__row">
-                  <span class="done-list__label">Pagamento</span>
+                  <span class="done-list__label">Status</span>
                   <strong>
-                    <template v-if="ixcState.advanceLinkedToInvoice">
-                      {{ advanceTargetLabel }} quitada ·
-                    </template>
-                    <template v-else>
-                      1ª fatura após instalação ·
-                    </template>
                     {{
-                      ixcState.recurrenceStatus === 'authorized'
-                        ? 'Cobrança automática ativa'
-                        : ixcState.fallbackBillingMethod
+                      ixcState.advanceLinkedToInvoice
+                        ? 'Pago · Em instalação'
+                        : 'Aguardando instalação'
                     }}
                   </strong>
                 </div>
@@ -2197,8 +2166,8 @@ function stepSavedLabel(stepNum) {
 .step-slide-backward-enter-active,
 .step-slide-backward-leave-active {
   transition:
-    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 420ms cubic-bezier(0.42, 0, 0.2, 1),
+    transform 420ms cubic-bezier(0.42, 0, 0.2, 1);
 }
 
 .step-slide-forward-enter-from {
@@ -2602,13 +2571,13 @@ function stepSavedLabel(stepNum) {
 .plan-picker {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 .plan-option {
   width: 100%;
-  padding: 1.125rem 1.375rem;
-  border-radius: 22px;
+  padding: 0.85rem 1.25rem;
+  border-radius: 18px;
   border: 2px solid transparent;
   background-color: var(--surface-secondary);
   display: flex;
@@ -2635,17 +2604,26 @@ function stepSavedLabel(stepNum) {
 .plan-option__left {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
-.plan-option__status {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--brand-blue);
+.plan-option__headline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-.plan-option__specs {
+.plan-option__featured {
   font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--cta-orange);
+}
+
+.plan-option__benefit {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--text-secondary);
 }
 
