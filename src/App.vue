@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { MessageCircle } from 'lucide-vue-next'
 
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
@@ -206,7 +205,20 @@ function handleCloseWhatsappModal() {
       aria-label="Falar com a Toaí Telecom pelo WhatsApp"
       @click="handleOpenWhatsappModal"
     >
-      <MessageCircle :size="22" :stroke-width="2" aria-hidden="true" />
+      <span class="whatsapp-fab__icon" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.52 0 .2 5.32.2 11.86c0 2.09.55 4.13 1.59 5.93L0 24l6.38-1.67a11.84 11.84 0 0 0 5.68 1.45h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.41-8.44ZM12.07 21.77h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.79.99 1.01-3.69-.24-.38a9.85 9.85 0 0 1-1.51-5.25c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.81 9.81 0 0 1 2.89 6.98c0 5.45-4.43 9.91-9.82 9.91Zm5.41-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
       <span class="whatsapp-fab__label">WhatsApp</span>
     </button>
   </div>
@@ -231,36 +243,59 @@ main {
   z-index: var(--z-fab);
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 16px;
+  gap: 0.625rem;
+  min-height: 52px;
+  padding: 6px 18px 6px 6px;
   border-radius: var(--radius-pill);
-  background-color: var(--channel-whatsapp);
+  background: linear-gradient(135deg, #041984 0%, #020F53 100%);
+  border: 1.5px solid rgba(158, 208, 255, 0.28);
   color: var(--text-inverse);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 12px 30px rgba(2, 15, 83, 0.28);
   transition:
-    background-color var(--duration-fast) var(--ease-studio),
     transform var(--duration-fast) var(--ease-studio),
-    box-shadow var(--duration-fast) var(--ease-studio);
+    box-shadow var(--duration-fast) var(--ease-studio),
+    border-color var(--duration-fast) var(--ease-studio);
+}
+
+.whatsapp-fab__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: #16A34A;
+  color: var(--text-inverse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
 .whatsapp-fab:hover {
-  background-color: var(--channel-whatsapp-hover);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  border-color: rgba(158, 208, 255, 0.52);
+  box-shadow: 0 16px 36px rgba(2, 15, 83, 0.36);
+}
+
+.whatsapp-fab:hover .whatsapp-fab__icon {
+  background-color: #22C55E;
 }
 
 @media (max-width: 640px) {
   .whatsapp-fab {
     right: 16px;
     bottom: 16px;
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     padding: 0;
     justify-content: center;
+  }
+
+  .whatsapp-fab__icon {
+    width: 42px;
+    height: 42px;
   }
 
   .whatsapp-fab__label {
