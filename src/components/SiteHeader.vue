@@ -31,6 +31,8 @@ const emit = defineEmits(['open-assistant', 'open-b2b'])
 
 const isScrolled = ref(false)
 const mobileMenuOpen = ref(false)
+const activeSectionId = ref('')
+let scrollRafId = null
 
 const subscriberPortalHref = computed(() => {
   if (props.channels?.subscriberPortalUrl) {
@@ -49,6 +51,30 @@ const isExternalPortal = computed(() => /^https?:\/\//i.test(subscriberPortalHre
 
 function updateScrollState() {
   isScrolled.value = window.scrollY > 24
+
+  if (window.scrollY < 260) {
+    activeSectionId.value = ''
+    return
+  }
+
+  let currentId = ''
+  for (const item of props.navLinks) {
+    if (!item?.href || !item.href.startsWith('#')) continue
+    const section = document.querySelector(item.href)
+    if (!section) continue
+    if (section.getBoundingClientRect().top <= 140) {
+      currentId = item.id
+    }
+  }
+  activeSectionId.value = currentId
+}
+
+function handleScroll() {
+  if (scrollRafId !== null) return
+  scrollRafId = window.requestAnimationFrame(() => {
+    scrollRafId = null
+    updateScrollState()
+  })
 }
 
 function handleViewportResize() {
@@ -88,7 +114,7 @@ watch(mobileMenuOpen, (open) => {
 
 onMounted(() => {
   updateScrollState()
-  window.addEventListener('scroll', updateScrollState, { passive: true })
+  window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', handleViewportResize, { passive: true })
   window.addEventListener('keydown', handleKeydown)
 })
@@ -97,7 +123,11 @@ onBeforeUnmount(() => {
   if (typeof document !== 'undefined') {
     document.body.style.overflow = ''
   }
-  window.removeEventListener('scroll', updateScrollState)
+  if (scrollRafId !== null && typeof window !== 'undefined') {
+    window.cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
+  window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', handleViewportResize)
   window.removeEventListener('keydown', handleKeydown)
 })
@@ -134,6 +164,8 @@ onBeforeUnmount(() => {
             :key="item.id"
             :href="item.href"
             class="site-header__link"
+            :class="{ 'is-active': activeSectionId === item.id }"
+            :aria-current="activeSectionId === item.id ? 'location' : undefined"
           >
             {{ item.label }}
           </a>
@@ -289,6 +321,11 @@ onBeforeUnmount(() => {
   height: 36px;
   width: auto;
   display: block;
+  transition: transform var(--duration-fast) var(--ease-studio);
+}
+
+.site-header__brand:hover .site-header__logo {
+  transform: scale(1.03);
 }
 
 .site-header__nav {
@@ -324,12 +361,14 @@ onBeforeUnmount(() => {
 }
 
 .site-header__link:hover,
-.site-header__link:focus-visible {
+.site-header__link:focus-visible,
+.site-header__link.is-active {
   color: var(--brand-blue);
 }
 
 .site-header__link:hover::after,
-.site-header__link:focus-visible::after {
+.site-header__link:focus-visible::after,
+.site-header__link.is-active::after {
   transform: scaleX(1);
 }
 
@@ -355,16 +394,28 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   transition:
     background-color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
+    transform var(--duration-fast) var(--ease-studio),
+    box-shadow var(--duration-fast) var(--ease-studio);
 }
 
 .site-header__utility :deep(svg) {
   color: var(--brand-blue-soft);
   flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-studio);
 }
 
 .site-header__utility:hover {
   background-color: var(--brand-navy-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(4, 25, 132, 0.22);
+}
+
+.site-header__utility:hover :deep(svg) {
+  transform: scale(1.08);
+}
+
+.site-header__utility:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .site-header__utility-short {
@@ -384,11 +435,16 @@ onBeforeUnmount(() => {
   color: var(--brand-navy);
   transition:
     background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
+    color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .site-header__menu-btn:hover {
   background-color: var(--surface-tint);
+}
+
+.site-header__menu-btn:active {
+  transform: scale(0.94);
 }
 
 .site-header__backdrop {

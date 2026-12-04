@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
       loading="lazy"
     />
 
-    <div class="container site-footer__grid">
+    <div v-reveal class="container site-footer__grid">
       <div class="site-footer__brand-col">
         <a
           href="#inicio"
@@ -235,53 +235,55 @@ onBeforeUnmount(() => {
     </div>
 
     <Teleport to="body">
-      <div
-        v-if="currentLegalDoc"
-        class="legal-backdrop"
-        @click.self="closeLegalModal"
-      >
+      <Transition name="legal-fade">
         <div
-          class="legal-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="legal-dialog-title"
+          v-if="currentLegalDoc"
+          class="legal-backdrop"
+          @click.self="closeLegalModal"
         >
-          <header class="legal-dialog__header">
-            <h2 id="legal-dialog-title" class="legal-dialog__title">
-              {{ currentLegalDoc.title }}
-            </h2>
-            <button
-              type="button"
-              class="btn btn--ghost btn--sm"
-              aria-label="Fechar informações regulatórias"
-              @click="closeLegalModal"
-            >
-              <X :size="20" :stroke-width="2" aria-hidden="true" />
-            </button>
-          </header>
+          <div
+            class="legal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-dialog-title"
+          >
+            <header class="legal-dialog__header">
+              <h2 id="legal-dialog-title" class="legal-dialog__title">
+                {{ currentLegalDoc.title }}
+              </h2>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                aria-label="Fechar informações regulatórias"
+                @click="closeLegalModal"
+              >
+                <X :size="20" :stroke-width="2" aria-hidden="true" />
+              </button>
+            </header>
 
-          <div class="legal-dialog__body">
-            <p v-for="(paragraph, idx) in currentLegalDoc.paragraphs" :key="idx">
-              {{ paragraph }}
-            </p>
+            <div class="legal-dialog__body">
+              <p v-for="(paragraph, idx) in currentLegalDoc.paragraphs" :key="idx">
+                {{ paragraph }}
+              </p>
+            </div>
+
+            <footer class="legal-dialog__footer">
+              <button type="button" class="btn btn--ghost btn--sm" @click="closeLegalModal">
+                Fechar
+              </button>
+              <a
+                class="btn btn--navy btn--sm"
+                :href="buildWhatsAppUrl(currentLegalDoc.whatsappPrompt)"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
+                {{ currentLegalDoc.ctaText }}
+              </a>
+            </footer>
           </div>
-
-          <footer class="legal-dialog__footer">
-            <button type="button" class="btn btn--ghost btn--sm" @click="closeLegalModal">
-              Fechar
-            </button>
-            <a
-              class="btn btn--navy btn--sm"
-              :href="buildWhatsAppUrl(currentLegalDoc.whatsappPrompt)"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
-              {{ currentLegalDoc.ctaText }}
-            </a>
-          </footer>
         </div>
-      </div>
+      </Transition>
     </Teleport>
   </footer>
 </template>
@@ -379,7 +381,9 @@ onBeforeUnmount(() => {
   font-weight: 500;
   color: var(--text-inverse-muted);
   text-align: left;
-  transition: color var(--duration-fast) var(--ease-studio);
+  transition:
+    color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .site-footer__contact {
@@ -388,18 +392,32 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.site-footer__link :deep(svg),
+.site-footer__contact :deep(svg) {
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-studio);
+}
+
 .site-footer__contact :deep(svg) {
   color: var(--brand-blue-soft);
-  flex-shrink: 0;
 }
 
 .site-footer__link:hover,
 .site-footer__contact:hover {
   color: var(--text-inverse);
+  transform: translateX(3px);
+}
+
+.site-footer__link:hover :deep(svg) {
+  transform: translate(2px, -2px);
 }
 
 .site-footer__contact:hover {
   color: var(--brand-blue-soft);
+}
+
+.site-footer__contact:hover :deep(svg) {
+  transform: scale(1.1);
 }
 
 .site-footer__bottom {
@@ -494,6 +512,26 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--hairline);
+}
+
+.legal-fade-enter-active,
+.legal-fade-leave-active {
+  transition: opacity var(--duration-normal) var(--ease-modal);
+}
+
+.legal-fade-enter-active .legal-dialog,
+.legal-fade-leave-active .legal-dialog {
+  transition: transform var(--duration-normal) var(--ease-modal);
+}
+
+.legal-fade-enter-from,
+.legal-fade-leave-to {
+  opacity: 0;
+}
+
+.legal-fade-enter-from .legal-dialog,
+.legal-fade-leave-to .legal-dialog {
+  transform: translateY(10px) scale(0.98);
 }
 
 @media (max-width: 960px) {

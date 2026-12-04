@@ -49,6 +49,8 @@ const isAutoplayPaused = computed(
     cepInput.value.trim().length > 0
 )
 
+const isCepComplete = computed(() => cepInput.value.replace(/\D/g, '').length === 8)
+
 const salesWhatsappHref = buildWhatsAppUrl(
   'Olá! Vim pelo site da Toaí Telecom e gostaria de falar com um consultor sobre os planos.'
 )
@@ -177,7 +179,12 @@ onBeforeUnmount(() => {
             </h1>
 
             <div class="hero__conversion">
-              <form class="hero__cep-bar" novalidate @submit.prevent="handleConsultCoverage">
+              <form
+                class="hero__cep-bar"
+                :class="{ 'is-complete': isCepComplete }"
+                novalidate
+                @submit.prevent="handleConsultCoverage"
+              >
                 <div class="hero__cep-field">
                   <label for="hero-cep-input" class="sr-only">Seu CEP</label>
                   <span class="hero__cep-pin" aria-hidden="true">
@@ -391,6 +398,37 @@ onBeforeUnmount(() => {
   height: 100%;
   max-width: none;
   object-fit: cover;
+  transform: scale(1.045);
+  transition: transform 750ms var(--ease-studio);
+}
+
+.hero-slide.is-active .hero-slide__photo {
+  transform: scale(1);
+}
+
+.hero-slide .hero__title,
+.hero-slide .hero__lead,
+.hero-slide .hero__conversion,
+.hero-slide .hero__cta-wrap {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 360ms var(--ease-studio),
+    transform 420ms var(--ease-studio);
+}
+
+.hero-slide .hero__lead,
+.hero-slide .hero__conversion,
+.hero-slide .hero__cta-wrap {
+  transition-delay: 50ms;
+}
+
+.hero-slide.is-active .hero__title,
+.hero-slide.is-active .hero__lead,
+.hero-slide.is-active .hero__conversion,
+.hero-slide.is-active .hero__cta-wrap {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .hero-slide__photo--casal {
@@ -521,12 +559,15 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-pill);
   background-color: var(--surface-primary);
   box-shadow: 0 16px 36px rgba(2, 15, 83, 0.28);
-  transition: box-shadow var(--duration-fast) var(--ease-studio);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .hero__cep-bar:focus-within {
+  transform: translateY(-1px);
   box-shadow:
-    0 16px 36px rgba(2, 15, 83, 0.34),
+    0 18px 40px rgba(2, 15, 83, 0.34),
     0 0 0 3px rgba(158, 208, 255, 0.44);
 }
 
@@ -549,6 +590,22 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-pill);
   background-color: var(--surface-tint);
   color: var(--brand-blue);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
+}
+
+.hero__cep-bar:focus-within .hero__cep-pin {
+  background-color: var(--brand-blue);
+  color: var(--text-inverse);
+  transform: scale(1.08);
+}
+
+.hero__cep-bar.is-complete .hero__cep-pin {
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+  transform: scale(1.08);
 }
 
 .hero__cep-input {
@@ -635,11 +692,13 @@ onBeforeUnmount(() => {
   overflow: hidden;
   transition:
     width var(--duration-normal) var(--ease-studio),
-    background-color var(--duration-fast) var(--ease-studio);
+    background-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .hero__bar-btn:hover .hero__bar-track {
   background-color: rgba(255, 255, 255, 0.48);
+  transform: scaleY(1.3);
 }
 
 .hero__bar-btn.is-active .hero__bar-track {
@@ -777,8 +836,21 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-slide,
-  .hero-slide.is-active {
+  .hero-slide.is-active,
+  .hero-slide__photo,
+  .hero-slide .hero__title,
+  .hero-slide .hero__lead,
+  .hero-slide .hero__conversion,
+  .hero-slide .hero__cta-wrap {
     transition: none;
+  }
+
+  .hero-slide__photo,
+  .hero-slide .hero__title,
+  .hero-slide .hero__lead,
+  .hero-slide .hero__conversion,
+  .hero-slide .hero__cta-wrap {
+    transform: none;
   }
 
   .hero__bar-btn.is-active .hero__bar-fill {

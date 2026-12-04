@@ -45,7 +45,7 @@ function openResumeProtocol() {
     />
 
     <div class="container support-v3__grid">
-      <div class="support-v3__frame">
+      <div v-reveal.left class="support-v3__frame">
         <img
           :src="fleetBannerSrc"
           alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
@@ -56,7 +56,7 @@ function openResumeProtocol() {
         />
       </div>
 
-      <div class="support-v3__editorial">
+      <div v-reveal="80" class="support-v3__editorial">
         <header class="support-v3__header">
           <h2 id="support-v3-heading">Estamos aqui para te atender</h2>
           <p class="support-v3__lead">
@@ -158,6 +158,14 @@ function openResumeProtocol() {
   height: auto;
   display: block;
   filter: drop-shadow(0 16px 32px rgba(4, 25, 132, 0.10));
+  transition:
+    transform 420ms var(--ease-studio),
+    filter 420ms var(--ease-studio);
+}
+
+.support-v3__frame:hover .support-v3__photo {
+  transform: translateY(-4px) scale(1.015);
+  filter: drop-shadow(0 22px 38px rgba(4, 25, 132, 0.15));
 }
 
 .support-v3__editorial {
@@ -182,11 +190,20 @@ function openResumeProtocol() {
 .support-v3__row {
   width: 100%;
   padding-block: 0.75rem;
+  padding-inline: 10px;
+  margin-inline: -10px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-studio);
+}
+
+.support-v3__row:hover,
+.support-v3__row:focus-visible {
+  background-color: rgba(255, 255, 255, 0.72);
 }
 
 .support-v3__row-copy {
@@ -194,6 +211,12 @@ function openResumeProtocol() {
   flex-direction: column;
   gap: 0.2rem;
   max-width: 52ch;
+  transition: transform var(--duration-normal) var(--ease-studio);
+}
+
+.support-v3__row:hover .support-v3__row-copy,
+.support-v3__row:focus-visible .support-v3__row-copy {
+  transform: translateX(6px);
 }
 
 .support-v3__row-title {
@@ -202,6 +225,12 @@ function openResumeProtocol() {
   font-weight: 700;
   line-height: var(--leading-tight);
   color: var(--brand-navy);
+  transition: color var(--duration-fast) var(--ease-studio);
+}
+
+.support-v3__row:hover .support-v3__row-title,
+.support-v3__row:focus-visible .support-v3__row-title {
+  color: var(--brand-blue);
 }
 
 .support-v3__row-desc {

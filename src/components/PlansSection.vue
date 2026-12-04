@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Check, Minus } from 'lucide-vue-next'
+import { usePointerGlow } from '../composables/usePointerGlow.js'
 import {
   BUSINESS_PLANS,
   RESIDENTIAL_PLANS,
@@ -89,6 +90,36 @@ const activeMobileB2bId = ref('b2b-dedicado')
 
 const residentialGridRef = ref(null)
 const businessGridRef = ref(null)
+const segmentToggleRef = ref(null)
+const residentialTabRef = ref(null)
+const businessTabRef = ref(null)
+const segmentThumbStyle = ref({
+  width: '0px',
+  transform: 'translateX(0px)',
+})
+const thumbReady = ref(false)
+
+const {
+  onPointerMove: handleCardGlowMove,
+  onPointerLeave: handleCardGlowLeave,
+} = usePointerGlow()
+
+function updateSegmentThumb() {
+  const activeEl =
+    activeSegment.value === 'residential'
+      ? residentialTabRef.value
+      : businessTabRef.value
+  if (!activeEl) return
+  const width = activeEl.offsetWidth
+  const left = activeEl.offsetLeft
+  if (!width) return
+
+  segmentThumbStyle.value = {
+    width: `${width}px`,
+    transform: `translateX(${left}px)`,
+  }
+  thumbReady.value = true
+}
 
 const normalizedPlans = computed(() =>
   Array.isArray(props.plans) && props.plans.length ? props.plans : RESIDENTIAL_PLANS
@@ -280,6 +311,10 @@ watch(
   }
 )
 
+watch(activeSegment, () => {
+  nextTick(updateSegmentThumb)
+})
+
 onMounted(() => {
   const featuredB2b = normalizedBusinessPlans.value.find((p) => p.featured)
   if (featuredB2b) {
@@ -287,6 +322,7 @@ onMounted(() => {
   }
 
   nextTick(() => {
+    updateSegmentThumb()
     const featuredIdx = normalizedPlans.value.findIndex((p) => p.featured)
     const initialIdx = normalizedPlans.value.findIndex(
       (p) => String(p.id) === activeMobilePlanId.value
@@ -294,6 +330,21 @@ onMounted(() => {
     const targetIdx = initialIdx >= 0 ? initialIdx : featuredIdx >= 0 ? featuredIdx : 0
     scrollTrackToCard(residentialGridRef.value, targetIdx, false)
   })
+
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      nextTick(updateSegmentThumb)
+    })
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', updateSegmentThumb, { passive: true })
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updateSegmentThumb)
+  }
 })
 </script>
 
@@ -305,12 +356,21 @@ onMounted(() => {
 
         <!-- Seletor pílula segmentado centralizado: Para sua casa | Para sua empresa -->
         <div
+          ref="segmentToggleRef"
           class="segmented-control plans-segment-toggle"
+          :class="{ 'has-thumb': thumbReady }"
           role="tablist"
           aria-label="Tipo de plano"
         >
+          <span
+            v-if="thumbReady"
+            class="plans-segment-toggle__thumb"
+            :style="segmentThumbStyle"
+            aria-hidden="true"
+          ></span>
           <button
             id="tab-plans-residential"
+            ref="residentialTabRef"
             type="button"
             role="tab"
             :aria-selected="activeSegment === 'residential' ? 'true' : 'false'"
@@ -323,6 +383,7 @@ onMounted(() => {
           </button>
           <button
             id="tab-plans-business"
+            ref="businessTabRef"
             type="button"
             role="tab"
             :aria-selected="activeSegment === 'business' ? 'true' : 'false'"
@@ -336,55 +397,61 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- Painel 1: Para sua casa -->
-      <div
-        v-if="activeSegment === 'residential'"
-        id="panel-plans-residential"
-        role="tabpanel"
-        aria-labelledby="tab-plans-residential"
-        class="plans-panel"
-      >
+      <Transition name="plans-switch" mode="out-in">
+        <!-- Painel 1: Para sua casa -->
         <div
-          class="segmented-control plans-mobile-switch"
-          role="tablist"
-          aria-label="Selecionar velocidade residencial"
+          v-if="activeSegment === 'residential'"
+          id="panel-plans-residential"
+          key="residential"
+          role="tabpanel"
+          aria-labelledby="tab-plans-residential"
+          class="plans-panel"
         >
-          <button
-            v-for="(plan, index) in normalizedPlans"
-            :key="`res-switch-${plan.id}`"
-            type="button"
-            role="tab"
-            :aria-selected="activeMobilePlanId === String(plan.id) ? 'true' : 'false'"
-            class="segmented-control__option plans-mobile-switch__option"
-            :class="{ 'is-active': activeMobilePlanId === String(plan.id) }"
-            @click="selectMobileResidentialTab(plan, index)"
+          <div
+            class="segmented-control plans-mobile-switch"
+            role="tablist"
+            aria-label="Selecionar velocidade residencial"
           >
-            {{ plan.speedNumber }} {{ plan.speedUnit }}
-          </button>
-        </div>
+            <button
+              v-for="(plan, index) in normalizedPlans"
+              :key="`res-switch-${plan.id}`"
+              type="button"
+              role="tab"
+              :aria-selected="activeMobilePlanId === String(plan.id) ? 'true' : 'false'"
+              class="segmented-control__option plans-mobile-switch__option"
+              :class="{ 'is-active': activeMobilePlanId === String(plan.id) }"
+              @click="selectMobileResidentialTab(plan, index)"
+            >
+              {{ plan.speedNumber }} {{ plan.speedUnit }}
+            </button>
+          </div>
 
-        <div
-          ref="residentialGridRef"
-          class="plans-grid"
-          @scroll.passive="handleResidentialScroll"
-        >
-          <article
-            v-for="plan in normalizedPlans"
-            :key="plan.id"
-            data-plan-card
-            class="plan-column card--interactive"
-            :class="{ 'plan-column--featured': plan.featured }"
+          <div
+            ref="residentialGridRef"
+            class="plans-grid"
+            @scroll.passive="handleResidentialScroll"
           >
-            <!-- Marca sutil exclusiva no card destaque 600 Mega -->
-            <img
-              v-if="plan.featured"
-              :src="smileArcSrc"
-              alt=""
-              width="170"
-              height="70"
-              aria-hidden="true"
-              class="plan-column__smile"
-            />
+            <article
+              v-for="(plan, idx) in normalizedPlans"
+              :key="plan.id"
+              v-reveal="idx * 75"
+              data-plan-card
+              class="plan-column"
+              :class="{ 'plan-column--featured': plan.featured }"
+              @pointermove="plan.featured ? handleCardGlowMove($event) : undefined"
+              @pointerleave="plan.featured ? handleCardGlowLeave($event) : undefined"
+            >
+              <span v-if="plan.featured" class="plan-column__glow" aria-hidden="true"></span>
+              <!-- Marca sutil exclusiva no card destaque 600 Mega -->
+              <img
+                v-if="plan.featured"
+                :src="smileArcSrc"
+                alt=""
+                width="170"
+                height="70"
+                aria-hidden="true"
+                class="plan-column__smile"
+              />
 
             <div class="plan-column__head">
               <span class="plan-column__meta">
@@ -464,55 +531,60 @@ onMounted(() => {
         </p>
       </div>
 
-      <!-- Painel 2: Para sua empresa -->
-      <div
-        v-else
-        id="panel-plans-business"
-        role="tabpanel"
-        aria-labelledby="tab-plans-business"
-        class="plans-panel"
-      >
+        <!-- Painel 2: Para sua empresa -->
         <div
-          class="segmented-control plans-mobile-switch"
-          role="tablist"
-          aria-label="Selecionar modalidade empresarial"
+          v-else
+          id="panel-plans-business"
+          key="business"
+          role="tabpanel"
+          aria-labelledby="tab-plans-business"
+          class="plans-panel"
         >
-          <button
-            v-for="(plan, index) in normalizedBusinessPlans"
-            :key="`b2b-switch-${plan.id}`"
-            type="button"
-            role="tab"
-            :aria-selected="activeMobileB2bId === String(plan.id) ? 'true' : 'false'"
-            class="segmented-control__option plans-mobile-switch__option"
-            :class="{ 'is-active': activeMobileB2bId === String(plan.id) }"
-            @click="selectMobileBusinessTab(plan, index)"
+          <div
+            class="segmented-control plans-mobile-switch"
+            role="tablist"
+            aria-label="Selecionar modalidade empresarial"
           >
-            {{ getMobileB2bLabel(plan) }}
-          </button>
-        </div>
+            <button
+              v-for="(plan, index) in normalizedBusinessPlans"
+              :key="`b2b-switch-${plan.id}`"
+              type="button"
+              role="tab"
+              :aria-selected="activeMobileB2bId === String(plan.id) ? 'true' : 'false'"
+              class="segmented-control__option plans-mobile-switch__option"
+              :class="{ 'is-active': activeMobileB2bId === String(plan.id) }"
+              @click="selectMobileBusinessTab(plan, index)"
+            >
+              {{ getMobileB2bLabel(plan) }}
+            </button>
+          </div>
 
-        <div
-          ref="businessGridRef"
-          class="plans-grid plans-grid--b2b"
-          @scroll.passive="handleBusinessScroll"
-        >
-          <article
-            v-for="plan in normalizedBusinessPlans"
-            :key="plan.id"
-            data-plan-card
-            class="plan-column card--interactive"
-            :class="{ 'plan-column--featured': plan.featured }"
+          <div
+            ref="businessGridRef"
+            class="plans-grid plans-grid--b2b"
+            @scroll.passive="handleBusinessScroll"
           >
-            <!-- Marca sutil exclusiva no card destaque Link dedicado -->
-            <img
-              v-if="plan.featured"
-              :src="smileArcSrc"
-              alt=""
-              width="170"
-              height="70"
-              aria-hidden="true"
-              class="plan-column__smile"
-            />
+            <article
+              v-for="(plan, idx) in normalizedBusinessPlans"
+              :key="plan.id"
+              v-reveal="idx * 75"
+              data-plan-card
+              class="plan-column"
+              :class="{ 'plan-column--featured': plan.featured }"
+              @pointermove="plan.featured ? handleCardGlowMove($event) : undefined"
+              @pointerleave="plan.featured ? handleCardGlowLeave($event) : undefined"
+            >
+              <span v-if="plan.featured" class="plan-column__glow" aria-hidden="true"></span>
+              <!-- Marca sutil exclusiva no card destaque Link dedicado -->
+              <img
+                v-if="plan.featured"
+                :src="smileArcSrc"
+                alt=""
+                width="170"
+                height="70"
+                aria-hidden="true"
+                class="plan-column__smile"
+              />
 
             <div class="plan-column__head">
               <span class="plan-column__meta">
@@ -568,7 +640,8 @@ onMounted(() => {
             Chame um consultor corporativo
           </a>
         </p>
-      </div>
+        </div>
+      </Transition>
     </div>
   </section>
 </template>
@@ -597,6 +670,7 @@ onMounted(() => {
 
 /* Pílula segmentada principal: Para sua casa | Para sua empresa */
 .plans-segment-toggle {
+  position: relative;
   padding: 5px;
   gap: 4px;
   border-radius: var(--radius-pill);
@@ -604,7 +678,24 @@ onMounted(() => {
   border: 1px solid rgba(4, 25, 132, 0.06);
 }
 
+.plans-segment-toggle__thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-primary);
+  box-shadow: 0 3px 10px rgba(4, 25, 132, 0.08);
+  pointer-events: none;
+  transition:
+    transform 240ms var(--ease-studio),
+    width 240ms var(--ease-studio);
+}
+
 .plans-segment-toggle__option {
+  position: relative;
+  z-index: 1;
   min-height: 46px;
   padding: 0.625rem 1.5rem;
   font-size: var(--text-body);
@@ -618,6 +709,29 @@ onMounted(() => {
   color: var(--brand-navy);
   font-weight: 700;
   box-shadow: 0 3px 10px rgba(4, 25, 132, 0.08);
+}
+
+.plans-segment-toggle.has-thumb .plans-segment-toggle__option.is-active,
+.plans-segment-toggle.has-thumb .plans-segment-toggle__option[aria-selected='true'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.plans-switch-enter-active,
+.plans-switch-leave-active {
+  transition:
+    opacity 180ms var(--ease-studio),
+    transform 180ms var(--ease-studio);
+}
+
+.plans-switch-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.plans-switch-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .plans-panel {
@@ -665,11 +779,52 @@ onMounted(() => {
     border-color var(--duration-normal) var(--ease-studio);
 }
 
+.plan-column.reveal-item {
+  transition:
+    opacity 460ms var(--ease-studio) var(--reveal-delay, 0ms),
+    transform 460ms var(--ease-studio) var(--reveal-delay, 0ms),
+    box-shadow var(--duration-normal) var(--ease-studio),
+    border-color var(--duration-normal) var(--ease-studio);
+}
+
+.plan-column:hover {
+  transform: translateY(-5px);
+  border-color: rgba(21, 132, 232, 0.34);
+  box-shadow: var(--shadow-md);
+}
+
+.plan-column:hover :deep(.btn__arrow) {
+  transform: translateX(3px);
+}
+
+.plan-column:hover :deep(.btn:hover .btn__arrow) {
+  transform: translateX(5px);
+}
+
 .plan-column--featured {
   background-color: var(--brand-navy);
   border-color: var(--brand-navy);
   color: var(--text-inverse);
   box-shadow: var(--shadow-lg);
+}
+
+.plan-column--featured:hover {
+  border-color: rgba(141, 201, 255, 0.38);
+  box-shadow: 0 24px 56px rgba(4, 25, 132, 0.28);
+}
+
+.plan-column__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    circle 280px at var(--mx, 50%) var(--my, 20%),
+    rgba(21, 132, 232, 0.24),
+    transparent 72%
+  );
+  opacity: calc(var(--glow-active, 0) * 1);
+  transition: opacity 260ms var(--ease-studio);
+  pointer-events: none;
 }
 
 .plan-column__smile {
@@ -681,6 +836,14 @@ onMounted(() => {
   opacity: 0.14;
   filter: brightness(2.1);
   pointer-events: none;
+  transition:
+    transform 360ms var(--ease-studio),
+    opacity 240ms var(--ease-studio);
+}
+
+.plan-column--featured:hover .plan-column__smile {
+  transform: translate(-4px, -2px) rotate(5deg);
+  opacity: 0.24;
 }
 
 .plan-column__head {

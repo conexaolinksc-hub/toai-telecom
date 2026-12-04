@@ -217,7 +217,7 @@
 }
 
 .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn:hover:not(:disabled) .btn__arrow,
@@ -231,7 +231,7 @@
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
 }
 
 .btn:disabled {
@@ -240,10 +240,31 @@
 }
 
 .btn--cta {
+  position: relative;
+  overflow: hidden;
   background-color: var(--cta-orange);
   color: var(--text-inverse);
   font-weight: 700;
   box-shadow: 0 8px 22px rgba(237, 99, 6, 0.22);
+}
+
+.btn--cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 520ms var(--ease-studio);
+  pointer-events: none;
+}
+
+.btn--cta:hover:not(:disabled)::after {
+  transform: translateX(130%);
 }
 
 .btn--cta:hover:not(:disabled) {
@@ -408,7 +429,12 @@
     background-color var(--duration-normal) var(--ease-studio),
     border-color var(--duration-normal) var(--ease-studio),
     color var(--duration-normal) var(--ease-studio),
+    box-shadow var(--duration-normal) var(--ease-studio),
     transform var(--duration-normal) var(--ease-studio);
+}
+
+.circle-arrow svg {
+  transition: transform var(--duration-normal) var(--ease-studio);
 }
 
 a:hover .circle-arrow,
@@ -418,7 +444,15 @@ button:hover .circle-arrow,
   background-color: var(--brand-blue);
   border-color: var(--brand-blue);
   color: var(--text-inverse);
-  transform: rotate(-45deg);
+  box-shadow: 0 8px 18px rgba(21, 132, 232, 0.28);
+  transform: scale(1.06);
+}
+
+a:hover .circle-arrow svg,
+button:hover .circle-arrow svg,
+.hairline-row:hover .circle-arrow svg,
+.circle-arrow:hover svg {
+  transform: translate(1.5px, -1.5px);
 }
 
 /* Superfícies tonais simples sem bordas cinzas */
@@ -599,4 +633,40 @@ button:hover .circle-arrow,
 .status-banner--info {
   background-color: var(--status-info-bg);
   color: var(--brand-navy);
+}
+
+/* --------------------------------------------------------------------------
+   7. SCROLL-REVEAL PROGRESSIVO (.reveal-item)
+   -------------------------------------------------------------------------- */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 460ms var(--ease-studio) var(--reveal-delay, 0ms),
+    transform 460ms var(--ease-studio) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal-item--left {
+  transform: translate3d(-24px, 0, 0);
+}
+
+.reveal-item.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item,
+  .reveal-item--left {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .btn--cta::after {
+    display: none;
+  }
 }

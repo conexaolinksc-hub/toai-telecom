@@ -283,11 +283,18 @@ onBeforeUnmount(() => {
   justify-content: center;
   color: var(--text-inverse);
   background-color: rgba(255, 255, 255, 0.12);
-  transition: background-color var(--duration-fast) var(--ease-studio);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .wa-confirm-close:hover {
   background-color: rgba(255, 255, 255, 0.22);
+  transform: rotate(90deg);
+}
+
+.wa-confirm-close:active {
+  transform: rotate(90deg) scale(0.92);
 }
 
 .wa-confirm-header__title-row {
@@ -346,6 +353,14 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  transition:
+    border-color var(--duration-fast) var(--ease-studio),
+    background-color var(--duration-fast) var(--ease-studio);
+}
+
+.wa-confirm-channel:hover {
+  border-color: rgba(21, 132, 232, 0.24);
+  background-color: #F0F5FC;
 }
 
 .wa-confirm-channel__left {

@@ -1,7 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
+import { usePointerGlow } from '../composables/usePointerGlow.js'
 import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
+
+const { onPointerMove: handleGlowMove, onPointerLeave: handleGlowLeave } = usePointerGlow()
 
 const props = defineProps({
   solutions: {
@@ -55,8 +58,14 @@ function openB2b(subject = 'projeto-corporativo') {
 <template>
   <section id="empresas" class="section section--primary business-v3" aria-labelledby="empresas-v3-heading">
     <div class="container">
-      <div class="b2b-banner">
+      <div
+        v-reveal
+        class="b2b-banner"
+        @pointermove="handleGlowMove"
+        @pointerleave="handleGlowLeave"
+      >
         <span class="b2b-banner__glow" aria-hidden="true"></span>
+        <span class="b2b-banner__pointer-glow" aria-hidden="true"></span>
         <img
           :src="smileArcSrc"
           alt=""
@@ -149,6 +158,20 @@ function openB2b(subject = 'projeto-corporativo') {
   pointer-events: none;
 }
 
+.b2b-banner__pointer-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle 360px at var(--mx, 24%) var(--my, 38%),
+    rgba(21, 132, 232, 0.22),
+    transparent 72%
+  );
+  opacity: calc(var(--glow-active, 0) * 1);
+  transition: opacity 280ms var(--ease-studio);
+  pointer-events: none;
+}
+
 .b2b-banner__arc {
   position: absolute;
   left: -24px;
@@ -159,6 +182,14 @@ function openB2b(subject = 'projeto-corporativo') {
   z-index: 1;
   pointer-events: none;
   user-select: none;
+  transition:
+    transform 480ms var(--ease-studio),
+    opacity 320ms var(--ease-studio);
+}
+
+.b2b-banner:hover .b2b-banner__arc {
+  transform: translate(4px, -4px) rotate(4deg);
+  opacity: 0.16;
 }
 
 .b2b-banner__media {
@@ -177,6 +208,11 @@ function openB2b(subject = 'projeto-corporativo') {
   object-fit: cover;
   object-position: 62% center;
   display: block;
+  transition: transform 550ms var(--ease-studio);
+}
+
+.b2b-banner:hover .b2b-banner__media img {
+  transform: scale(1.035);
 }
 
 .b2b-banner__fade {
@@ -232,11 +268,20 @@ function openB2b(subject = 'projeto-corporativo') {
 .b2b-banner__row {
   width: 100%;
   padding-block: 0.75rem;
+  padding-inline: 10px;
+  margin-inline: -10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-studio);
+}
+
+.b2b-banner__row:hover,
+.b2b-banner__row:focus-visible {
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 .b2b-banner__row-copy {
@@ -244,6 +289,12 @@ function openB2b(subject = 'projeto-corporativo') {
   flex-direction: column;
   gap: 0.2rem;
   max-width: 46ch;
+  transition: transform var(--duration-normal) var(--ease-studio);
+}
+
+.b2b-banner__row:hover .b2b-banner__row-copy,
+.b2b-banner__row:focus-visible .b2b-banner__row-copy {
+  transform: translateX(6px);
 }
 
 .b2b-banner__row-title {
@@ -253,6 +304,12 @@ function openB2b(subject = 'projeto-corporativo') {
   font-weight: 700;
   line-height: var(--leading-tight);
   color: var(--text-inverse);
+  transition: color var(--duration-fast) var(--ease-studio);
+}
+
+.b2b-banner__row:hover .b2b-banner__row-title,
+.b2b-banner__row:focus-visible .b2b-banner__row-title {
+  color: var(--brand-blue-soft);
 }
 
 .b2b-banner__row-desc {

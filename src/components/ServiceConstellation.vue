@@ -1,7 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
+import { usePointerGlow } from '../composables/usePointerGlow.js'
 import { CHANNELS, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
+
+const { onPointerMove: handleGlowMove, onPointerLeave: handleGlowLeave } = usePointerGlow()
 
 defineProps({
   channels: {
@@ -23,8 +26,14 @@ const movelWhatsappHref = computed(() =>
 <template>
   <section id="movel" class="section section--primary movel-section" aria-labelledby="movel-heading">
     <div class="container">
-      <div class="movel-banner">
+      <div
+        v-reveal
+        class="movel-banner"
+        @pointermove="handleGlowMove"
+        @pointerleave="handleGlowLeave"
+      >
         <span class="movel-banner__glow" aria-hidden="true"></span>
+        <span class="movel-banner__pointer-glow" aria-hidden="true"></span>
         <span class="movel-banner__mesh" aria-hidden="true"></span>
 
         <svg
@@ -121,6 +130,21 @@ const movelWhatsappHref = computed(() =>
   pointer-events: none;
 }
 
+.movel-banner__pointer-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle 340px at var(--mx, 25%) var(--my, 40%),
+    rgba(34, 197, 94, 0.2),
+    rgba(21, 132, 232, 0.12) 45%,
+    transparent 72%
+  );
+  opacity: calc(var(--glow-active, 0) * 1);
+  transition: opacity 280ms var(--ease-studio);
+  pointer-events: none;
+}
+
 .movel-banner__mesh {
   position: absolute;
   top: 0;
@@ -141,6 +165,9 @@ const movelWhatsappHref = computed(() =>
   z-index: 1;
   pointer-events: none;
   user-select: none;
+  transition:
+    transform 480ms var(--ease-studio),
+    opacity 320ms var(--ease-studio);
 }
 
 .movel-banner__arc--blue {
@@ -152,6 +179,11 @@ const movelWhatsappHref = computed(() =>
   transform: rotate(-16deg);
 }
 
+.movel-banner:hover .movel-banner__arc--blue {
+  transform: translate(4px, -4px) rotate(-13deg);
+  opacity: 0.22;
+}
+
 .movel-banner__arc--green {
   bottom: -24px;
   left: 24%;
@@ -159,6 +191,11 @@ const movelWhatsappHref = computed(() =>
   height: auto;
   opacity: 0.14;
   transform: rotate(10deg);
+}
+
+.movel-banner:hover .movel-banner__arc--green {
+  transform: translate(-4px, -4px) rotate(13deg);
+  opacity: 0.2;
 }
 
 .movel-banner__media {
@@ -177,6 +214,11 @@ const movelWhatsappHref = computed(() =>
   object-fit: cover;
   object-position: 62% 26%;
   display: block;
+  transition: transform 550ms var(--ease-studio);
+}
+
+.movel-banner:hover .movel-banner__media img {
+  transform: scale(1.035);
 }
 
 .movel-banner__fade {

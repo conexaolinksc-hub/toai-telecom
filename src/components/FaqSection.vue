@@ -1,7 +1,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ArrowRight, Minus, Plus } from 'lucide-vue-next'
+import { ArrowRight } from 'lucide-vue-next'
+import { usePointerGlow } from '../composables/usePointerGlow.js'
 import { CHANNELS, FAQ_ITEMS, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
+
+const { onPointerMove: handleCardGlowMove, onPointerLeave: handleCardGlowLeave } = usePointerGlow()
 
 const props = defineProps({
   items: {
@@ -47,8 +50,14 @@ function toggleItem(id) {
 <template>
   <section id="duvidas" class="section section--secondary faq-v3" aria-labelledby="faq-v3-heading">
     <div class="container faq-v3__grid">
-      <aside class="faq-v3__card">
+      <aside
+        v-reveal
+        class="faq-v3__card"
+        @pointermove="handleCardGlowMove"
+        @pointerleave="handleCardGlowLeave"
+      >
         <span class="faq-v3__card-glow" aria-hidden="true"></span>
+        <span class="faq-v3__card-pointer-glow" aria-hidden="true"></span>
         <img
           :src="smileArcSrc"
           alt=""
@@ -77,7 +86,7 @@ function toggleItem(id) {
         </div>
       </aside>
 
-      <div class="faq-v3__list">
+      <div v-reveal="80" class="faq-v3__list">
         <article
           v-for="item in props.items"
           :key="item.id"
@@ -95,8 +104,7 @@ function toggleItem(id) {
             >
               <span class="faq-v3__question">{{ item.question }}</span>
               <span class="faq-v3__indicator" aria-hidden="true">
-                <Minus v-if="openId === item.id" :size="18" :stroke-width="2.2" />
-                <Plus v-else :size="18" :stroke-width="2.2" />
+                <span class="faq-v3__plus-icon"></span>
               </span>
             </button>
           </h3>
@@ -149,6 +157,19 @@ function toggleItem(id) {
   pointer-events: none;
 }
 
+.faq-v3__card-pointer-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 260px at var(--mx, 50%) var(--my, 20%),
+    rgba(21, 132, 232, 0.24),
+    transparent 72%
+  );
+  opacity: calc(var(--glow-active, 0) * 1);
+  transition: opacity 260ms var(--ease-studio);
+  pointer-events: none;
+}
+
 .faq-v3__card-smile {
   position: absolute;
   right: -22px;
@@ -158,6 +179,14 @@ function toggleItem(id) {
   opacity: 0.24;
   pointer-events: none;
   user-select: none;
+  transition:
+    transform 360ms var(--ease-studio),
+    opacity 240ms var(--ease-studio);
+}
+
+.faq-v3__card:hover .faq-v3__card-smile {
+  transform: translate(-3px, -3px) rotate(4deg);
+  opacity: 0.32;
 }
 
 .faq-v3__card-content {
@@ -196,22 +225,44 @@ function toggleItem(id) {
 }
 
 .faq-v3__item {
+  position: relative;
+  overflow: hidden;
   background-color: var(--surface-primary);
   border-radius: 16px;
   border: 1px solid rgba(4, 25, 132, 0.08);
   padding-inline: clamp(18px, 2.2vw, 24px);
   transition:
+    transform var(--duration-fast) var(--ease-studio),
     border-color var(--duration-fast) var(--ease-studio),
     box-shadow var(--duration-fast) var(--ease-studio);
 }
 
+.faq-v3__item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background-color: var(--brand-blue);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform var(--duration-normal) var(--ease-studio);
+  pointer-events: none;
+}
+
 .faq-v3__item:hover {
   border-color: rgba(21, 132, 232, 0.24);
+  transform: translateY(-1px);
 }
 
 .faq-v3__item--open {
   border-color: rgba(21, 132, 232, 0.38);
   box-shadow: var(--shadow-xs);
+}
+
+.faq-v3__item--open::before {
+  transform: scaleY(1);
 }
 
 .faq-v3__heading {
@@ -261,18 +312,63 @@ function toggleItem(id) {
   transition:
     background-color var(--duration-normal) var(--ease-studio),
     border-color var(--duration-normal) var(--ease-studio),
-    color var(--duration-normal) var(--ease-studio);
+    color var(--duration-normal) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
+}
+
+.faq-v3__plus-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.faq-v3__plus-icon::before,
+.faq-v3__plus-icon::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition:
+    transform var(--duration-normal) var(--ease-studio),
+    opacity var(--duration-fast) var(--ease-studio);
+}
+
+.faq-v3__plus-icon::before {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: translateY(-50%) rotate(0deg);
+}
+
+.faq-v3__plus-icon::after {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%) rotate(0deg) scaleY(1);
 }
 
 .faq-v3__trigger:hover .faq-v3__indicator {
   border-color: var(--brand-blue);
   color: var(--brand-blue);
+  transform: scale(1.06);
 }
 
 .faq-v3__item--open .faq-v3__indicator {
   background-color: var(--brand-blue);
   border-color: var(--brand-blue);
   color: var(--text-inverse);
+}
+
+.faq-v3__item--open .faq-v3__plus-icon::before {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.faq-v3__item--open .faq-v3__plus-icon::after {
+  transform: translateX(-50%) rotate(90deg) scaleY(0);
+  opacity: 0;
 }
 
 .faq-v3__collapse {
@@ -300,6 +396,12 @@ function toggleItem(id) {
   line-height: var(--leading-body);
   color: var(--text-secondary);
   max-width: 60ch;
+  transform: translateY(-4px);
+  transition: transform var(--duration-normal) var(--ease-studio);
+}
+
+.faq-v3__collapse--open .faq-v3__answer {
+  transform: translateY(0);
 }
 
 @media (max-width: 920px) {
