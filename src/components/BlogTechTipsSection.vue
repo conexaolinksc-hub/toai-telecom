@@ -60,10 +60,6 @@ onBeforeUnmount(() => {
             <span>Dicas do Técnico</span>
           </h2>
         </div>
-
-        <p class="blog-tips__lead">
-          Guias rápidos da nossa equipe para você aproveitar melhor sua conexão.
-        </p>
       </header>
 
       <div class="blog-tips__grid">
@@ -177,14 +173,6 @@ onBeforeUnmount(() => {
   background-color: var(--border-strong);
   display: inline-block;
   flex-shrink: 0;
-}
-
-.blog-tips__lead {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-secondary);
-  max-width: 44ch;
 }
 
 .blog-tips__grid {

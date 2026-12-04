@@ -13,7 +13,7 @@ import {
   publicAsset,
 } from '../data/siteData.js'
 
-const logoPositiveSrc = publicAsset('brand/logo-completa.svg')
+const logoPositiveSrc = publicAsset('brand/logo-completa-ajustada.png')
 
 const props = defineProps({
   navLinks: {
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
 }
 
 .site-header__logo {
-  height: 36px;
+  height: 34px;
   width: auto;
   display: block;
   transition: transform var(--duration-fast) var(--ease-studio);
@@ -589,7 +589,7 @@ onBeforeUnmount(() => {
   }
 
   .site-header__logo {
-    height: 30px;
+    height: 28px;
   }
 
   .site-header__nav {

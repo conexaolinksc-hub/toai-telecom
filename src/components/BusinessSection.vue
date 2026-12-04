@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { usePointerGlow } from '../composables/usePointerGlow.js'
 import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
@@ -19,8 +19,25 @@ const props = defineProps({
 
 const emit = defineEmits(['open-b2b'])
 
-const studioBannerSrc = computed(() => publicAsset('images/banner-empresas-studio.webp'))
-const smileArcSrc = computed(() => publicAsset('brand/smile-arc.svg'))
+const BG_SWITCH_INTERVAL_MS = 8000
+
+const backgroundSlides = [
+  {
+    id: 'eventos',
+    src: publicAsset('images/banner-empresas-studio.webp'),
+    alt: 'Equipe operando transmissão e internet em evento ao vivo pela Toaí Telecom',
+    photoClass: 'b2b-banner__photo--events',
+  },
+  {
+    id: 'hotelaria',
+    src: publicAsset('images/banner-empresas-hotelaria.jpg'),
+    alt: 'Hóspedes e recepção de hotel conectados com internet Toaí Telecom',
+    photoClass: 'b2b-banner__photo--hotel',
+  },
+]
+
+const activeBgIndex = ref(0)
+let bgIntervalId = null
 
 const FALLBACK_CORPORATE_ROWS = [
   {
@@ -36,6 +53,12 @@ const FALLBACK_CORPORATE_ROWS = [
     description: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
   },
   {
+    id: 'hotelaria-pousadas',
+    subject: 'hotelaria',
+    title: 'Hotelaria e pousadas',
+    description: 'Cobertura de alta performance nos quartos e áreas comuns.',
+  },
+  {
     id: 'eventos',
     subject: 'eventos',
     title: 'Eventos',
@@ -44,8 +67,8 @@ const FALLBACK_CORPORATE_ROWS = [
 ]
 
 const corporateRows = computed(() => {
-  if (Array.isArray(props.solutions) && props.solutions.length >= 3) {
-    return props.solutions.slice(0, 3)
+  if (Array.isArray(props.solutions) && props.solutions.length >= 4) {
+    return props.solutions.slice(0, 4)
   }
   return FALLBACK_CORPORATE_ROWS
 })
@@ -53,6 +76,23 @@ const corporateRows = computed(() => {
 function openB2b(subject = 'projeto-corporativo') {
   emit('open-b2b', { subject })
 }
+
+onMounted(() => {
+  if (typeof window === 'undefined') return
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (prefersReduced) return
+
+  bgIntervalId = window.setInterval(() => {
+    activeBgIndex.value = (activeBgIndex.value + 1) % backgroundSlides.length
+  }, BG_SWITCH_INTERVAL_MS)
+})
+
+onBeforeUnmount(() => {
+  if (bgIntervalId !== null && typeof window !== 'undefined') {
+    window.clearInterval(bgIntervalId)
+    bgIntervalId = null
+  }
+})
 </script>
 
 <template>
@@ -67,7 +107,7 @@ function openB2b(subject = 'projeto-corporativo') {
         <span class="b2b-banner__glow" aria-hidden="true"></span>
         <span class="b2b-banner__pointer-glow" aria-hidden="true"></span>
         <img
-          :src="smileArcSrc"
+          :src="publicAsset('brand/smile-arc.svg')"
           alt=""
           aria-hidden="true"
           width="160"
@@ -78,11 +118,16 @@ function openB2b(subject = 'projeto-corporativo') {
 
         <div class="b2b-banner__media">
           <img
-            :src="studioBannerSrc"
-            alt="Equipe operando transmissão e internet em evento ao vivo pela Toaí Telecom"
+            v-for="(slide, idx) in backgroundSlides"
+            :key="slide.id"
+            :src="slide.src"
+            :alt="idx === activeBgIndex ? slide.alt : ''"
+            :aria-hidden="idx !== activeBgIndex ? 'true' : undefined"
             width="1024"
             height="571"
             loading="lazy"
+            class="b2b-banner__photo"
+            :class="[slide.photoClass, { 'is-active': idx === activeBgIndex }]"
           />
           <span class="b2b-banner__fade" aria-hidden="true"></span>
         </div>
@@ -90,10 +135,10 @@ function openB2b(subject = 'projeto-corporativo') {
         <div class="b2b-banner__editorial">
           <div class="b2b-banner__header">
             <h2 id="empresas-v3-heading" class="b2b-banner__title">
-              Internet para empresas e eventos.
+              Internet para empresas, hotelaria e eventos.
             </h2>
             <p class="b2b-banner__lead">
-              Conexão sob medida para comércios, escritórios e eventos.
+              Conexão sob medida para comércios, escritórios, hotéis e eventos.
             </p>
           </div>
 
@@ -202,16 +247,34 @@ function openB2b(subject = 'projeto-corporativo') {
   overflow: hidden;
 }
 
-.b2b-banner__media img {
+.b2b-banner__photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% center;
   display: block;
-  transition: transform 550ms var(--ease-studio);
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 750ms var(--ease-studio),
+    transform 750ms var(--ease-studio);
 }
 
-.b2b-banner:hover .b2b-banner__media img {
+.b2b-banner__photo--events {
+  object-position: 62% center;
+}
+
+.b2b-banner__photo--hotel {
+  object-position: right center;
+}
+
+.b2b-banner__photo.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.b2b-banner:hover .b2b-banner__photo.is-active {
   transform: scale(1.035);
 }
 
@@ -341,8 +404,12 @@ function openB2b(subject = 'projeto-corporativo') {
     aspect-ratio: 16 / 10;
   }
 
-  .b2b-banner__media img {
+  .b2b-banner__photo--events {
     object-position: 56% center;
+  }
+
+  .b2b-banner__photo--hotel {
+    object-position: 78% center;
   }
 
   .b2b-banner__fade {

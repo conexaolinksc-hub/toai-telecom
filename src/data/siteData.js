@@ -26,11 +26,11 @@ export const BRAND_INFO = {
   region: 'Grande Vitória e Região, ES',
   copyrightYear: 2026,
   logos: {
-    completa: publicAsset('brand/logo-completa.svg'),
+    completa: publicAsset('brand/logo-completa-ajustada.png'),
     completaWhite: publicAsset('brand/logo-completa-white.svg'),
-    complete: publicAsset('brand/logo-completa.svg'),
+    complete: publicAsset('brand/logo-completa-ajustada.png'),
     completeWhite: publicAsset('brand/logo-completa-white.svg'),
-    positive: publicAsset('brand/logo-completa.svg'),
+    positive: publicAsset('brand/logo-completa-ajustada.png'),
     negative: publicAsset('brand/logo-completa-white.svg'),
     wordmark: publicAsset('brand/logo-wordmark.svg'),
     wordmarkWhite: publicAsset('brand/logo-wordmark-white.svg'),
@@ -51,6 +51,7 @@ export const BRAND_INFO = {
     movelChip: publicAsset('images/banner-movel-chip.webp'),
     frotaStrada: publicAsset('images/banner-frota-strada.webp'),
     empresasStudio: publicAsset('images/banner-empresas-studio.webp'),
+    empresasHotelaria: publicAsset('images/banner-empresas-hotelaria.jpg'),
     mascoteTecnico: publicAsset('images/mascote-tecnico-toai.png'),
   },
 }
@@ -344,6 +345,14 @@ export const BUSINESS_SOLUTIONS = [
     title: 'Internet para empresas',
     description: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
     ctaLabel: 'Falar com um consultor',
+  },
+  {
+    id: 'hotelaria-pousadas',
+    subject: 'hotelaria',
+    icon: 'Building2',
+    title: 'Hotelaria e pousadas',
+    description: 'Cobertura de alta performance nos quartos e áreas comuns.',
+    ctaLabel: 'Projeto para hotelaria',
   },
   {
     id: 'eventos-temporarios',

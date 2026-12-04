@@ -46,6 +46,12 @@ const DEMAND_OPTIONS = [
     placeholderNeed: 'Ex.: Loja com 3 caixas e Wi-Fi para clientes...',
   },
   {
+    id: 'hotelaria',
+    label: 'Hotelaria',
+    shortHint: 'Cobertura de alta performance nos quartos e áreas comuns.',
+    placeholderNeed: 'Ex.: Hotel ou pousada com 40 quartos, recepção e área comum...',
+  },
+  {
     id: 'evento',
     label: 'Evento',
     shortHint: 'Internet temporária para feira, show ou transmissão.',
@@ -56,6 +62,7 @@ const DEMAND_OPTIONS = [
 function mapSubjectToDemand(subject = '') {
   const clean = String(subject).toLowerCase().trim()
   if (clean.includes('dedicado')) return 'link-dedicado'
+  if (clean.includes('hotel') || clean.includes('pousada')) return 'hotelaria'
   if (clean.includes('evento')) return 'evento'
   return 'fibra-empresarial'
 }
@@ -665,7 +672,7 @@ onBeforeUnmount(() => {
 
 .b2b-segmented {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
 }
 
@@ -820,7 +827,7 @@ onBeforeUnmount(() => {
   }
 
   .b2b-segmented {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-radius: var(--radius-md);
   }
 
