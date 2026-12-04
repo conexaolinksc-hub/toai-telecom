@@ -207,11 +207,12 @@ onBeforeUnmount(() => {
             type="button"
             class="site-header__utility"
             :class="{ 'is-active': props.currentPage === 'client-area' }"
+            :aria-label="subscriberLabel"
+            :title="subscriberLabel"
             @click="handleOpenClientArea"
           >
             <UserRound :size="15" :stroke-width="2" aria-hidden="true" />
             <span class="site-header__utility-full">{{ subscriberLabel }}</span>
-            <span class="site-header__utility-short">{{ subscriberLabel }}</span>
           </button>
 
           <button
@@ -456,10 +457,6 @@ onBeforeUnmount(() => {
   transform: translateY(0) scale(0.98);
 }
 
-.site-header__utility-short {
-  display: none;
-}
-
 .site-header__menu-btn {
   display: none;
   align-items: center;
@@ -597,16 +594,21 @@ onBeforeUnmount(() => {
   }
 
   .site-header__utility {
-    min-height: 38px;
-    padding: 0.35rem 0.8rem;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .site-header__utility :deep(svg) {
+    width: 18px;
+    height: 18px;
   }
 
   .site-header__utility-full {
     display: none;
-  }
-
-  .site-header__utility-short {
-    display: inline;
   }
 
   .site-header__menu-btn {
