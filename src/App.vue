@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { usePageRoute } from './composables/usePageRoute.js'
 
 import SiteHeader from './components/SiteHeader.vue'
 import HeroSection from './components/HeroSection.vue'
@@ -7,7 +8,8 @@ import PlansSection from './components/PlansSection.vue'
 import ServiceConstellation from './components/ServiceConstellation.vue'
 import SupportSection from './components/SupportSection.vue'
 import BusinessSection from './components/BusinessSection.vue'
-import FaqSection from './components/FaqSection.vue'
+import BlogTechTipsSection from './components/BlogTechTipsSection.vue'
+import ClientAreaPage from './components/ClientAreaPage.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SubscriptionAssistant from './components/SubscriptionAssistant.vue'
 import B2bModal from './components/B2bModal.vue'
@@ -15,6 +17,7 @@ import WhatsAppConfirmModal from './components/WhatsAppConfirmModal.vue'
 
 import {
   ADHESION_WORKFLOW_CONFIG,
+  BLOG_TECH_TIPS,
   BRAND_INFO,
   BUSINESS_PLANS,
   BUSINESS_SOLUTIONS,
@@ -26,6 +29,8 @@ import {
   buildWhatsAppUrl,
   formatCep,
 } from './data/siteData.js'
+
+const { currentPage, navigateToClientArea, navigateToHome } = usePageRoute()
 
 const assistantOpen = ref(false)
 const selectedPlanId = ref('600')
@@ -112,56 +117,71 @@ function handleCloseWhatsappModal() {
     <SiteHeader
       :nav-links="NAV_LINKS"
       :channels="CHANNELS"
+      :current-page="currentPage"
+      @navigate-home="navigateToHome"
+      @navigate-client-area="navigateToClientArea"
       @open-assistant="handleOpenAssistant"
       @open-b2b="handleOpenB2b"
     />
 
     <main id="conteudo-principal">
-      <HeroSection
-        :featured-plan="featuredPlan"
-        :initial-cep="prefilledCep"
-        @open-assistant="handleOpenAssistant"
-      />
+      <Transition name="page-fade" mode="out-in">
+        <div v-if="currentPage === 'home'" key="home" class="page-view">
+          <HeroSection
+            :featured-plan="featuredPlan"
+            :initial-cep="prefilledCep"
+            @open-assistant="handleOpenAssistant"
+          />
 
-      <PlansSection
-        :plans="RESIDENTIAL_PLANS"
-        :business-plans="BUSINESS_PLANS"
-        :selected-plan-id="selectedPlanId"
-        @select-plan="handleSelectPlan"
-        @open-assistant="handleOpenAssistant"
-        @open-b2b="handleOpenB2b"
-      />
+          <PlansSection
+            :plans="RESIDENTIAL_PLANS"
+            :business-plans="BUSINESS_PLANS"
+            :selected-plan-id="selectedPlanId"
+            @select-plan="handleSelectPlan"
+            @open-assistant="handleOpenAssistant"
+            @open-b2b="handleOpenB2b"
+          />
 
-      <ServiceConstellation
-        :channels="CHANNELS"
-        @open-assistant="handleOpenAssistant"
-        @open-b2b="handleOpenB2b"
-      />
+          <ServiceConstellation
+            :channels="CHANNELS"
+            @open-assistant="handleOpenAssistant"
+            @open-b2b="handleOpenB2b"
+          />
 
-      <SupportSection
-        :support="SUPPORT_CENTER"
-        :channels="CHANNELS"
-        @open-assistant="handleOpenAssistant"
-      />
+          <SupportSection
+            :support="SUPPORT_CENTER"
+            :channels="CHANNELS"
+            @open-assistant="handleOpenAssistant"
+          />
 
-      <BusinessSection
-        :solutions="BUSINESS_SOLUTIONS"
-        :channels="CHANNELS"
-        @open-b2b="handleOpenB2b"
-      />
+          <BusinessSection
+            :solutions="BUSINESS_SOLUTIONS"
+            :channels="CHANNELS"
+            @open-b2b="handleOpenB2b"
+          />
 
-      <FaqSection
-        :items="FAQ_ITEMS"
-        :channels="CHANNELS"
-        @open-assistant="handleOpenAssistant"
-        @open-b2b="handleOpenB2b"
-      />
+          <BlogTechTipsSection :posts="BLOG_TECH_TIPS" />
+        </div>
+
+        <ClientAreaPage
+          v-else
+          key="client-area"
+          :faq-items="FAQ_ITEMS"
+          :blog-posts="BLOG_TECH_TIPS"
+          :channels="CHANNELS"
+          @navigate-home="navigateToHome"
+          @open-assistant="handleOpenAssistant"
+        />
+      </Transition>
     </main>
 
     <SiteFooter
       :brand="BRAND_INFO"
       :channels="CHANNELS"
       :nav-links="NAV_LINKS"
+      :current-page="currentPage"
+      @navigate-home="navigateToHome"
+      @navigate-client-area="navigateToClientArea"
       @open-assistant="handleOpenAssistant"
       @open-b2b="handleOpenB2b"
     />
@@ -208,8 +228,8 @@ function handleCloseWhatsappModal() {
       >
         <span class="whatsapp-fab__icon" aria-hidden="true">
           <svg
-            width="20"
-            height="20"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -220,7 +240,6 @@ function handleCloseWhatsappModal() {
             />
           </svg>
         </span>
-        <span class="whatsapp-fab__label">WhatsApp</span>
       </button>
     </Transition>
   </div>
@@ -238,6 +257,16 @@ main {
   flex: 1;
 }
 
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 180ms var(--ease-studio);
+}
+
+.page-fade-enter-from,
+.page-fade-leave-to {
+  opacity: 0;
+}
+
 .whatsapp-fab {
   position: fixed;
   right: 20px;
@@ -245,16 +274,14 @@ main {
   z-index: var(--z-fab);
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 52px;
-  padding: 6px 18px 6px 6px;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, #041984 0%, #020F53 100%);
   border: 1.5px solid rgba(158, 208, 255, 0.28);
   color: var(--text-inverse);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
   box-shadow: 0 12px 30px rgba(2, 15, 83, 0.28);
   transition:
     transform var(--duration-fast) var(--ease-studio),
@@ -263,8 +290,8 @@ main {
 }
 
 .whatsapp-fab__icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   background-color: #16A34A;
   color: var(--text-inverse);
@@ -311,19 +338,13 @@ main {
   .whatsapp-fab {
     right: 16px;
     bottom: 16px;
-    width: 56px;
-    height: 56px;
-    padding: 0;
-    justify-content: center;
+    width: 54px;
+    height: 54px;
   }
 
   .whatsapp-fab__icon {
-    width: 42px;
-    height: 42px;
-  }
-
-  .whatsapp-fab__label {
-    display: none;
+    width: 40px;
+    height: 40px;
   }
 }
 </style>

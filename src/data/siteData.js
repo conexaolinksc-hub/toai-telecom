@@ -51,6 +51,7 @@ export const BRAND_INFO = {
     movelChip: publicAsset('images/banner-movel-chip.webp'),
     frotaStrada: publicAsset('images/banner-frota-strada.webp'),
     empresasStudio: publicAsset('images/banner-empresas-studio.webp'),
+    mascoteTecnico: publicAsset('images/mascote-tecnico-toai.png'),
   },
 }
 
@@ -63,11 +64,11 @@ export const CHANNELS = {
   emailB2b: 'empresas@toaitelecom.com.br',
   serviceHours: 'Segunda a sábado, das 8h às 20h · Suporte 24h',
   regionBadge: 'Serra e Grande Vitória, ES',
-  subscriberPortalUrl:
-    'https://wa.me/552740428624?text=Ol%C3%A1%21%20Quero%20acessar%20a%202%C2%AA%20via%20ou%20atendimento%20do%20assinante%20Toa%C3%AD.',
+  subscriberPortalUrl: '#/area-do-cliente',
   subscriberPortalLabel: 'Área do cliente',
   secondCopyLabel: '2ª via',
-  instagramUrl: 'https://www.instagram.com/',
+  instagramUrl: 'https://www.instagram.com/toai.telecom/',
+  instagramHandle: '@toai.telecom',
   linkedinUrl: 'https://www.linkedin.com/',
 }
 
@@ -109,7 +110,7 @@ export const NAV_LINKS = [
   { id: 'movel', label: 'Toaí Móvel', href: '#movel' },
   { id: 'atendimento', label: 'Atendimento', href: '#atendimento' },
   { id: 'empresas', label: 'Empresas', href: '#empresas' },
-  { id: 'duvidas', label: 'Dúvidas', href: '#duvidas' },
+  { id: 'blog', label: 'Blog', href: '#blog' },
 ]
 
 /* --------------------------------------------------------------------------
@@ -397,49 +398,90 @@ export const SUPPORT_CENTER = {
 }
 
 /* --------------------------------------------------------------------------
-   PERGUNTAS FREQUENTES (6 respostas curtas, 1 a 2 frases simples, zero jargão)
+   BLOG DICAS DO TÉCNICO (Atalho editorial na Home e na Área do cliente)
+   -------------------------------------------------------------------------- */
+export const BLOG_TECH_TIPS = [
+  {
+    id: 'dicas-wifi',
+    title: '5 dicas de Wi-Fi',
+    summary: 'Guia prático para otimizar sua navegação diária.',
+    image: publicAsset('images/blog-dicas-wifi.jpg'),
+    alt: 'Ambiente residencial com boa cobertura de Wi-Fi',
+  },
+  {
+    id: 'internet-lenta-plano',
+    title: 'Internet lenta ou plano pequeno?',
+    summary: 'Como saber a hora certa de aumentar o plano.',
+    image: publicAsset('images/blog-plano-velocidade.jpg'),
+    alt: 'Casa conectada com vários dispositivos usando internet fibra',
+  },
+  {
+    id: 'proteja-rede-wifi',
+    title: 'Proteja sua rede Wi-Fi',
+    summary: 'Passos essenciais para blindar sua conexão contra invasores.',
+    image: publicAsset('images/blog-proteja-wifi.jpg'),
+    alt: 'Smartphone e roteador representando segurança na rede Wi-Fi',
+  },
+  {
+    id: 'internet-para-gamers',
+    title: 'Internet para gamers',
+    summary: 'O segredo para jogar com ping baixo e máxima estabilidade.',
+    image: publicAsset('images/blog-gamers.jpg'),
+    alt: 'Setup gamer conectado com internet fibra de baixa latência',
+  },
+]
+
+/* --------------------------------------------------------------------------
+   PERGUNTAS FREQUENTES (Exclusivas na Área do cliente, 1 a 2 frases curtas)
    -------------------------------------------------------------------------- */
 export const FAQ_ITEMS = [
-  {
-    id: 'prazo-instalacao',
-    question: 'Quanto tempo leva para instalar?',
-    answer:
-      'Assim que confirmamos a cobertura no seu CEP, combinamos o melhor dia pelo WhatsApp.',
-    defaultOpen: true,
-  },
   {
     id: 'segunda-via',
     question: 'Como tiro a 2ª via ou o Pix?',
     answer:
-      'Pela Área do cliente no topo do site ou pelo WhatsApp. Chega na hora.',
+      'Use o atalho 2ª via e Pix acima ou chame nosso WhatsApp (27) 4042-8624 para receber na hora.',
+    defaultOpen: true,
+  },
+  {
+    id: 'senha-wifi',
+    question: 'Como mudar a senha do meu Wi-Fi?',
+    answer:
+      'Fale com nosso suporte técnico pelo WhatsApp para fazermos o ajuste remoto junto com você.',
+    defaultOpen: false,
+  },
+  {
+    id: 'luz-los',
+    question: 'A luz vermelha (LOS) do roteador acendeu. O que fazer?',
+    answer:
+      'Verifique se o cabo de fibra está firme e sem dobras. Se a luz continuar vermelha, chame nosso suporte pelo WhatsApp.',
+    defaultOpen: false,
+  },
+  {
+    id: 'prazo-instalacao',
+    question: 'Quanto tempo leva para instalar?',
+    answer:
+      'Assim que confirmamos a cobertura no seu CEP, combinamos o melhor dia e horário pelo WhatsApp.',
     defaultOpen: false,
   },
   {
     id: 'wifi-incluso',
     question: 'O roteador Wi-Fi está incluso?',
     answer:
-      'Sim, em todos os planos. Se precisar de suporte ou troca, nossa equipe resolve.',
+      'Sim, em todos os planos. Se precisar de suporte, configuração ou troca, nossa equipe resolve.',
     defaultOpen: false,
   },
   {
-    id: 'chip-celular',
-    question: 'Vocês têm chip de celular?',
+    id: 'upgrade-chip',
+    question: 'Posso mudar de plano ou pedir o chip Toaí Móvel?',
     answer:
-      'Sim. Com o Toaí Móvel você tem cobertura nacional e atendimento no mesmo WhatsApp.',
+      'Sim. Você pode aumentar sua velocidade ou pedir o chip Toaí Móvel diretamente pelo nosso WhatsApp.',
     defaultOpen: false,
   },
   {
     id: 'limite-consumo',
     question: 'A internet tem limite de uso?',
     answer:
-      'Não. Você navega à vontade, sem redução de velocidade.',
-    defaultOpen: false,
-  },
-  {
-    id: 'planos-empresas-eventos',
-    question: 'Vocês atendem empresas e eventos?',
-    answer:
-      'Sim. Temos planos para empresas, link dedicado e internet temporária para eventos.',
+      'Não. Você navega à vontade, sem franquia nem redução de velocidade.',
     defaultOpen: false,
   },
 ]

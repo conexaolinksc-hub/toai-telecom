@@ -10,7 +10,6 @@ import {
 import {
   CHANNELS,
   NAV_LINKS,
-  buildWhatsAppUrl,
   publicAsset,
 } from '../data/siteData.js'
 
@@ -25,35 +24,35 @@ const props = defineProps({
     type: Object,
     default: () => CHANNELS,
   },
+  currentPage: {
+    type: String,
+    default: 'home',
+  },
 })
 
-const emit = defineEmits(['open-assistant', 'open-b2b'])
+const emit = defineEmits(['navigate-home', 'navigate-client-area', 'open-assistant', 'open-b2b'])
 
 const isScrolled = ref(false)
 const mobileMenuOpen = ref(false)
 const activeSectionId = ref('')
 let scrollRafId = null
 
-const subscriberPortalHref = computed(() => {
-  if (props.channels?.subscriberPortalUrl) {
-    return props.channels.subscriberPortalUrl
-  }
-  return buildWhatsAppUrl(
-    'Olá! Quero acessar a segunda via ou atendimento do assinante Toaí.'
-  )
-})
-
 const subscriberLabel = computed(
   () => props.channels?.subscriberPortalLabel || 'Área do cliente'
 )
-
-const isExternalPortal = computed(() => /^https?:\/\//i.test(subscriberPortalHref.value))
 
 function updateScrollState() {
   isScrolled.value = window.scrollY > 24
 
   if (window.scrollY < 260) {
     activeSectionId.value = ''
+    return
+  }
+
+  if (props.currentPage === 'client-area') {
+    const blogSection = document.querySelector('#blog')
+    activeSectionId.value =
+      blogSection && blogSection.getBoundingClientRect().top <= 160 ? 'blog' : ''
     return
   }
 
@@ -107,6 +106,37 @@ function handleResumeOrder() {
   emit('open-assistant', { resumeMode: true })
 }
 
+function handleBrandClick() {
+  closeMobileMenu()
+  emit('navigate-home', '#inicio')
+}
+
+function handleNavClick(event, item) {
+  closeMobileMenu()
+  if (!item?.href) return
+
+  if (props.currentPage === 'client-area') {
+    event.preventDefault()
+    if (item.id === 'blog') {
+      document.querySelector('#blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      emit('navigate-home', item.href)
+    }
+  }
+}
+
+function handleOpenClientArea() {
+  closeMobileMenu()
+  emit('navigate-client-area')
+}
+
+watch(
+  () => props.currentPage,
+  () => {
+    updateScrollState()
+  }
+)
+
 watch(mobileMenuOpen, (open) => {
   if (typeof document === 'undefined') return
   document.body.style.overflow = open ? 'hidden' : ''
@@ -147,7 +177,7 @@ onBeforeUnmount(() => {
           href="#inicio"
           class="site-header__brand"
           aria-label="Toaí, voltar ao início"
-          @click="closeMobileMenu"
+          @click.prevent="handleBrandClick"
         >
           <img
             :src="logoPositiveSrc"
@@ -166,22 +196,23 @@ onBeforeUnmount(() => {
             class="site-header__link"
             :class="{ 'is-active': activeSectionId === item.id }"
             :aria-current="activeSectionId === item.id ? 'location' : undefined"
+            @click="(event) => handleNavClick(event, item)"
           >
             {{ item.label }}
           </a>
         </nav>
 
         <div class="site-header__actions">
-          <a
+          <button
+            type="button"
             class="site-header__utility"
-            :href="subscriberPortalHref"
-            :target="isExternalPortal ? '_blank' : undefined"
-            :rel="isExternalPortal ? 'noopener noreferrer' : undefined"
+            :class="{ 'is-active': props.currentPage === 'client-area' }"
+            @click="handleOpenClientArea"
           >
             <UserRound :size="15" :stroke-width="2" aria-hidden="true" />
-            <span class="site-header__utility-full">{{ subscriberLabel }} · 2ª via</span>
-            <span class="site-header__utility-short">2ª via</span>
-          </a>
+            <span class="site-header__utility-full">{{ subscriberLabel }}</span>
+            <span class="site-header__utility-short">{{ subscriberLabel }}</span>
+          </button>
 
           <button
             type="button"
@@ -213,7 +244,7 @@ onBeforeUnmount(() => {
                 :key="item.id"
                 :href="item.href"
                 class="site-drawer__link hairline-row"
-                @click="closeMobileMenu"
+                @click="(event) => handleNavClick(event, item)"
               >
                 <span>{{ item.label }}</span>
                 <span class="circle-arrow site-drawer__arrow" aria-hidden="true">
@@ -223,16 +254,14 @@ onBeforeUnmount(() => {
             </nav>
 
             <div class="site-drawer__links">
-              <a
+              <button
+                type="button"
                 class="site-drawer__text-link"
-                :href="subscriberPortalHref"
-                :target="isExternalPortal ? '_blank' : undefined"
-                :rel="isExternalPortal ? 'noopener noreferrer' : undefined"
-                @click="closeMobileMenu"
+                @click="handleOpenClientArea"
               >
                 <UserRound :size="16" :stroke-width="2" aria-hidden="true" />
-                <span>{{ subscriberLabel }} e 2ª via</span>
-              </a>
+                <span>{{ subscriberLabel }}</span>
+              </button>
 
               <button
                 type="button"
@@ -404,10 +433,19 @@ onBeforeUnmount(() => {
   transition: transform var(--duration-fast) var(--ease-studio);
 }
 
-.site-header__utility:hover {
+.site-header__utility:hover,
+.site-header__utility.is-active {
   background-color: var(--brand-navy-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(4, 25, 132, 0.22);
+}
+
+.site-header__utility.is-active {
+  background-color: var(--brand-blue);
+}
+
+.site-header__utility.is-active :deep(svg) {
+  color: var(--text-inverse);
 }
 
 .site-header__utility:hover :deep(svg) {

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowUpRight,
   FileText,
+  Instagram,
   Mail,
   MessageCircle,
   Phone,
@@ -30,9 +31,13 @@ const props = defineProps({
     type: Array,
     default: () => NAV_LINKS,
   },
+  currentPage: {
+    type: String,
+    default: 'home',
+  },
 })
 
-const emit = defineEmits(['open-assistant', 'open-b2b'])
+const emit = defineEmits(['navigate-home', 'navigate-client-area', 'open-assistant', 'open-b2b'])
 
 const activeLegalTopic = ref(null)
 
@@ -72,9 +77,22 @@ const whatsappMainHref = computed(() =>
   buildWhatsAppUrl('Olá! Vim pelo site da Toaí Telecom e gostaria de atendimento.')
 )
 
-const whatsappSecondCopyHref = computed(() =>
-  buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
-)
+function handleFooterAnchor(anchor = '#inicio') {
+  if (props.currentPage === 'client-area') {
+    if (anchor === '#blog') {
+      document.querySelector('#blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      emit('navigate-home', anchor)
+    }
+    return
+  }
+
+  if (anchor === '#inicio') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } else {
+    document.querySelector(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
 
 function openLegalModal(topic) {
   activeLegalTopic.value = topic
@@ -123,6 +141,7 @@ onBeforeUnmount(() => {
           href="#inicio"
           class="site-footer__lockup"
           :aria-label="`${props.brand.name}: voltar ao início`"
+          @click.prevent="handleFooterAnchor('#inicio')"
         >
           <img
             :src="brandWordmarkSrc"
@@ -133,12 +152,28 @@ onBeforeUnmount(() => {
             loading="lazy"
           />
         </a>
+
+        <a
+          :href="props.channels.instagramUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="site-footer__social"
+          aria-label="Instagram oficial da Toaí Telecom"
+        >
+          <Instagram :size="16" :stroke-width="2" aria-hidden="true" />
+          <span>{{ props.channels.instagramHandle || '@toai.telecom' }}</span>
+          <ArrowUpRight :size="13" :stroke-width="2" aria-hidden="true" />
+        </a>
       </div>
 
       <nav class="site-footer__col" aria-label="Planos">
         <h3 class="site-footer__col-title">Planos</h3>
         <ul class="site-footer__list">
-          <li><a href="#planos" class="site-footer__link">Para sua casa</a></li>
+          <li>
+            <button type="button" class="site-footer__link" @click="handleFooterAnchor('#planos')">
+              Para sua casa
+            </button>
+          </li>
           <li>
             <button
               type="button"
@@ -148,7 +183,11 @@ onBeforeUnmount(() => {
               Para sua empresa
             </button>
           </li>
-          <li><a href="#movel" class="site-footer__link">Toaí Móvel</a></li>
+          <li>
+            <button type="button" class="site-footer__link" @click="handleFooterAnchor('#movel')">
+              Toaí Móvel
+            </button>
+          </li>
         </ul>
       </nav>
 
@@ -156,15 +195,13 @@ onBeforeUnmount(() => {
         <h3 class="site-footer__col-title">Cliente</h3>
         <ul class="site-footer__list">
           <li>
-            <a
-              :href="whatsappSecondCopyHref"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               class="site-footer__link"
+              @click="emit('navigate-client-area')"
             >
-              <span>{{ props.channels.subscriberPortalLabel }} e 2ª via</span>
-              <ArrowUpRight :size="14" :stroke-width="2" aria-hidden="true" />
-            </a>
+              {{ props.channels.subscriberPortalLabel }}
+            </button>
           </li>
           <li>
             <button
@@ -175,7 +212,24 @@ onBeforeUnmount(() => {
               Continuar meu pedido
             </button>
           </li>
-          <li><a href="#duvidas" class="site-footer__link">Perguntas frequentes</a></li>
+          <li>
+            <button
+              type="button"
+              class="site-footer__link"
+              @click="emit('navigate-client-area', 'duvidas')"
+            >
+              Perguntas frequentes
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="site-footer__link"
+              @click="handleFooterAnchor('#blog')"
+            >
+              Blog Dicas do Técnico
+            </button>
+          </li>
         </ul>
       </nav>
 
@@ -336,12 +390,47 @@ onBeforeUnmount(() => {
 
 .site-footer__brand-col {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
+  gap: var(--space-4);
 }
 
 .site-footer__lockup {
   display: inline-flex;
   align-items: center;
+}
+
+.site-footer__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(158, 208, 255, 0.2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-inverse);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    border-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
+}
+
+.site-footer__social :deep(svg) {
+  color: var(--brand-blue-soft);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast) var(--ease-studio);
+}
+
+.site-footer__social:hover {
+  background-color: rgba(21, 132, 232, 0.28);
+  border-color: rgba(158, 208, 255, 0.44);
+  transform: translateY(-1px);
+}
+
+.site-footer__social:hover :deep(svg:last-child) {
+  transform: translate(2px, -2px);
 }
 
 .site-footer__wordmark {
