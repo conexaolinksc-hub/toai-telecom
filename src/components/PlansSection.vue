@@ -457,11 +457,7 @@ onMounted(() => {
           </article>
         </div>
 
-        <p class="plans-footnote">
-          Fibra até dentro de casa e instalação grátis, sujeita à cobertura no endereço.
-        </p>
         <p class="plans-help">
-          Ficou em dúvida entre dois planos?
           <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
             Fale com um consultor no WhatsApp
           </a>

@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
 
     <div class="container site-footer__bottom">
       <div class="site-footer__copy">
-        <span>© {{ props.brand.copyrightYear }} {{ props.brand.name }} · {{ props.brand.region }}</span>
+        <span>© {{ props.brand.copyrightYear }} {{ props.brand.name }}</span>
       </div>
 
       <nav class="site-footer__legal" aria-label="Informações regulatórias e privacidade">
