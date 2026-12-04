@@ -202,37 +202,40 @@ function scrollTrackToCard(containerEl, index, smooth = true) {
   })
 }
 
+function syncActiveTrackPosition(smooth = false) {
+  if (activeSegment.value === 'residential') {
+    const idx = normalizedPlans.value.findIndex(
+      (p) => String(p.id) === activeMobilePlanId.value
+    )
+    const fallbackIdx = normalizedPlans.value.findIndex((p) => p.featured)
+    scrollTrackToCard(
+      residentialGridRef.value,
+      idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
+      smooth
+    )
+  } else {
+    const featuredB2b = normalizedBusinessPlans.value.find((p) => p.featured)
+    if (
+      featuredB2b &&
+      !normalizedBusinessPlans.value.some((p) => p.id === activeMobileB2bId.value)
+    ) {
+      activeMobileB2bId.value = featuredB2b.id
+    }
+    const idx = normalizedBusinessPlans.value.findIndex(
+      (p) => p.id === activeMobileB2bId.value
+    )
+    const fallbackIdx = normalizedBusinessPlans.value.findIndex((p) => p.featured)
+    scrollTrackToCard(
+      businessGridRef.value,
+      idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
+      smooth
+    )
+  }
+}
+
 function setSegment(segment) {
   if (activeSegment.value === segment) return
   activeSegment.value = segment
-
-  nextTick(() => {
-    if (segment === 'residential') {
-      const idx = normalizedPlans.value.findIndex(
-        (p) => String(p.id) === activeMobilePlanId.value
-      )
-      const fallbackIdx = normalizedPlans.value.findIndex((p) => p.featured)
-      scrollTrackToCard(
-        residentialGridRef.value,
-        idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
-        false
-      )
-    } else {
-      const featuredB2b = normalizedBusinessPlans.value.find((p) => p.featured)
-      if (featuredB2b && !normalizedBusinessPlans.value.some((p) => p.id === activeMobileB2bId.value)) {
-        activeMobileB2bId.value = featuredB2b.id
-      }
-      const idx = normalizedBusinessPlans.value.findIndex(
-        (p) => p.id === activeMobileB2bId.value
-      )
-      const fallbackIdx = normalizedBusinessPlans.value.findIndex((p) => p.featured)
-      scrollTrackToCard(
-        businessGridRef.value,
-        idx >= 0 ? idx : fallbackIdx >= 0 ? fallbackIdx : 0,
-        false
-      )
-    }
-  })
 }
 
 function selectMobileResidentialTab(plan, index) {
@@ -397,7 +400,11 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <Transition name="plans-switch" mode="out-in">
+      <Transition
+        name="plans-switch"
+        mode="out-in"
+        @enter="() => syncActiveTrackPosition(false)"
+      >
         <!-- Painel 1: Para sua casa -->
         <div
           v-if="activeSegment === 'residential'"
