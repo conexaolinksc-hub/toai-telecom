@@ -8,18 +8,14 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Copy,
-  Home,
   Loader2,
+  MapPin,
   MessageCircle,
-  Search,
-  ShieldCheck,
-  Wifi,
-  X,
 } from 'lucide-vue-next'
+
+import WizardRoadHeader from './WizardRoadHeader.vue'
 
 import {
   ADHESION_WORKFLOW_CONFIG,
@@ -144,16 +140,17 @@ const {
   onCepChange: (cep) => emit('update:prefilledCep', cep),
 })
 
-/* --------------------------------------------------------------------------
-   REFS DE INTERFACE, FOCO, COPIAR E AGENDAMENTO OPCIONAL
-   -------------------------------------------------------------------------- */
+/* Refs de foco, transição horizontal sincronizada e estados progressivos */
 const cepInputRef = ref(null)
+const streetInputRef = ref(null)
 const numberInputRef = ref(null)
 const complementInputRef = ref(null)
 const resumeInputRef = ref(null)
 const bodyScrollRef = ref(null)
 
-const mobileSummaryExpanded = ref(false)
+const manualAddressEdit = ref(false)
+const stepTransitionName = ref('step-slide-forward')
+
 const copiedProtocol = ref(false)
 const copiedPix = ref(false)
 
@@ -165,13 +162,18 @@ const stepsList = computed(
   () => props.workflowConfig?.steps || ADHESION_WORKFLOW_CONFIG.steps
 )
 
-const currentStepMeta = computed(
-  () => stepsList.value.find((s) => s.number === currentStep.value) || stepsList.value[0]
+const hasResolvedAddress = computed(() =>
+  Boolean(String(address.street || '').trim())
 )
 
-const progressPercentage = computed(() => {
-  const step = Math.min(5, Math.max(1, Number(currentStep.value) || 1))
-  return `${step * 20}%`
+const resolvedLocalityLine = computed(() => {
+  const parts = []
+  if (address.neighborhood) parts.push(address.neighborhood)
+  if (address.city) {
+    parts.push(address.uf ? `${address.city}/${address.uf}` : address.city)
+  }
+  if (address.cep) parts.push(`CEP ${address.cep}`)
+  return parts.join(' · ')
 })
 
 /* Grade determinística 13x13 para renderização vetorial limpa do QR Code Pix */
@@ -212,9 +214,30 @@ const pixQrMatrix = computed(() => {
   return cells
 })
 
-/* --------------------------------------------------------------------------
-   SINCRONIZAÇÃO DE PROPS, SCROLL DO BODY E ATALHOS DE TECLADO
-   -------------------------------------------------------------------------- */
+/* Direção horizontal sincronizada com o avanço ou retorno do carro */
+watch(
+  currentStep,
+  (next, prev) => {
+    if (typeof prev === 'number' && next !== prev) {
+      stepTransitionName.value =
+        next > prev ? 'step-slide-forward' : 'step-slide-backward'
+    }
+  },
+  { flush: 'sync' }
+)
+
+watch(
+  resumePanelOpen,
+  (isOpen, wasOpen) => {
+    if (isOpen !== wasOpen) {
+      stepTransitionName.value = isOpen
+        ? 'step-slide-forward'
+        : 'step-slide-backward'
+    }
+  },
+  { flush: 'sync' }
+)
+
 function handleGlobalKeydown(event) {
   if (event.key === 'Escape' && props.open) {
     closeModal()
@@ -234,7 +257,11 @@ watch(
 watch(
   () => props.selectedPlanId,
   (newId) => {
-    if (newId && String(newId) !== String(internalPlanId.value) && currentStep.value < 5) {
+    if (
+      newId &&
+      String(newId) !== String(internalPlanId.value) &&
+      currentStep.value < 5
+    ) {
       selectPlan(newId)
     }
   }
@@ -244,9 +271,15 @@ watch(
   () => props.prefilledCep,
   async (newCep) => {
     const formatted = formatCep(newCep || '')
-    if (props.open && formatted && formatted !== address.cep && currentStep.value === 1) {
+    if (
+      props.open &&
+      formatted &&
+      formatted !== address.cep &&
+      currentStep.value === 1
+    ) {
       const result = await lookupCep(formatted)
       if (result.found) {
+        manualAddressEdit.value = false
         await nextTick()
         numberInputRef.value?.focus()
       }
@@ -264,7 +297,7 @@ watch(
       if (typeof window !== 'undefined') {
         window.addEventListener('keydown', handleGlobalKeydown)
       }
-      mobileSummaryExpanded.value = false
+      manualAddressEdit.value = false
       const focusPlan = await initializeSession({
         planId: props.selectedPlanId,
         cep: props.prefilledCep,
@@ -317,13 +350,16 @@ onBeforeUnmount(() => {
   stopPaymentCountdown()
 })
 
-/* --------------------------------------------------------------------------
-   HANDLERS DE UI E FORMULÁRIOS
-   -------------------------------------------------------------------------- */
+/* Handlers de interação */
 function closeModal() {
   stopPaymentCountdown()
   emit('update:open', false)
   emit('close')
+}
+
+function handleSelectStep(stepNumber) {
+  resumePanelOpen.value = false
+  goToStep(stepNumber)
 }
 
 function openBusinessConsultant() {
@@ -359,7 +395,17 @@ async function copyTextToClipboard(text, targetFlag) {
       }, 2400)
     }
   } catch {
-    // Fallback silencioso
+    // Continua silenciosamente se o navegador bloquear área de transferência
+  }
+}
+
+async function enableManualAddressEdit(focusTarget = 'street') {
+  manualAddressEdit.value = true
+  await nextTick()
+  if (focusTarget === 'cep') {
+    cepInputRef.value?.focus()
+  } else {
+    streetInputRef.value?.focus()
   }
 }
 
@@ -368,14 +414,60 @@ async function handleCepInput(event) {
   address.cep = formatted
   emit('update:prefilledCep', formatted)
 
-  if (onlyDigits(formatted).length === 8) {
-    const result = await lookupCep(formatted)
-    if (result.found) {
-      await nextTick()
-      if (!address.isWithoutNumber) {
-        numberInputRef.value?.focus()
-      }
+  const digits = onlyDigits(formatted)
+  if (digits.length < 8) {
+    fieldErrors.cep = ''
+    return
+  }
+
+  const result = await lookupCep(formatted)
+  if (result.found) {
+    manualAddressEdit.value = false
+    await nextTick()
+    if (!address.isWithoutNumber) {
+      numberInputRef.value?.focus()
     }
+  } else if (!result.noCoverage) {
+    manualAddressEdit.value = true
+    await nextTick()
+    streetInputRef.value?.focus()
+  }
+}
+
+function handleConfirmAddress() {
+  const cepDigits = onlyDigits(address.cep)
+
+  // Se o cliente ainda está na tela inicial apenas com CEP incompleto, foca o CEP
+  if (!manualAddressEdit.value && !hasResolvedAddress.value && cepDigits.length < 8) {
+    confirmAddressStep()
+    cepInputRef.value?.focus()
+    return
+  }
+
+  // Se clicou em "Não sei meu CEP" e preencheu rua e cidade manualmente sem CEP postal
+  if (
+    manualAddressEdit.value &&
+    cepDigits.length === 0 &&
+    String(address.street || '').trim().length >= 3 &&
+    String(address.city || '').trim().length >= 2
+  ) {
+    const composedParts = [String(address.street).trim()]
+    if (address.number) composedParts.push(String(address.number).trim())
+    if (address.neighborhood) composedParts.push(String(address.neighborhood).trim())
+    composedParts.push(
+      address.uf ? `${String(address.city).trim()}/${address.uf}` : String(address.city).trim()
+    )
+    address.street = composedParts.join(', ')
+    openSpecialAvailabilityFlow()
+    return
+  }
+
+  const res = confirmAddressStep()
+  if (
+    res?.status === 'validation-error' &&
+    (fieldErrors.street || fieldErrors.city)
+  ) {
+    manualAddressEdit.value = true
   }
 }
 
@@ -390,6 +482,19 @@ function handleToggleWithoutNumber(event) {
   }
 }
 
+function handleSecondPointAction() {
+  const hasNumber = Boolean(String(address.number || '').trim())
+  if (hasResolvedAddress.value && hasNumber && !address.isWithoutNumber) {
+    address.hasExistingInstallationFlag = true
+    handleConfirmAddress()
+    return
+  }
+  address.hasExistingInstallationFlag = !address.hasExistingInstallationFlag
+  if (address.hasExistingInstallationFlag && !address.isWithoutNumber) {
+    nextTick(() => numberInputRef.value?.focus())
+  }
+}
+
 async function handleAdjustComplement() {
   returnToAddressForm('complement')
   await nextTick()
@@ -399,7 +504,6 @@ async function handleAdjustComplement() {
 function toggleResumeMode() {
   resumePanelOpen.value = !resumePanelOpen.value
   resumeError.value = ''
-  mobileSummaryExpanded.value = false
   if (resumePanelOpen.value) {
     nextTick(() => resumeInputRef.value?.focus())
   }
@@ -407,7 +511,15 @@ function toggleResumeMode() {
 
 function handleSelectSavedProtocol(protoCode) {
   resumeProtocolInput.value = protoCode
-  resumeByProtocol(protoCode)
+  if (resumeByProtocol(protoCode)) {
+    manualAddressEdit.value = false
+  }
+}
+
+function handleResumeSubmit() {
+  if (resumeByProtocol()) {
+    manualAddressEdit.value = false
+  }
 }
 
 function handleOpenSchedulePicker() {
@@ -431,6 +543,7 @@ async function handleConfirmOptionalSchedule() {
 
 function handleStartFreshOrder() {
   resetFieldsForNewOrder('', props.selectedPlanId)
+  manualAddressEdit.value = false
   showSchedulePicker.value = false
   nextTick(() => cepInputRef.value?.focus())
 }
@@ -454,264 +567,34 @@ function stepSavedLabel(stepNum) {
         aria-modal="true"
         aria-labelledby="assistant-dialog-title"
       >
-        <!-- ================================================================
-             SIDEBAR DESKTOP (>= 860px): MOLDURA DE 5 PASSOS APROVADA PELA GESTÃO
-             ================================================================ -->
-        <aside class="assistant-sidebar" aria-label="Etapas e resumo do pedido">
-          <div class="assistant-sidebar__brand">
-            <div class="assistant-sidebar__lockup">
-              <img
-                src="/brand/symbol-smile-white.svg"
-                alt=""
-                class="assistant-sidebar__symbol"
-                width="30"
-                height="34"
-                aria-hidden="true"
-              />
-              <img
-                src="/brand/logo-wordmark-white.svg"
-                alt="Toaí Telecom"
-                class="assistant-sidebar__wordmark"
-                width="88"
-                height="34"
-              />
-            </div>
-            <span class="assistant-sidebar__subtitle">Contratar online</span>
+        <!-- Palco Horizontal 2.5D com Veículo Toaí Telecom + Linha do Tempo -->
+        <WizardRoadHeader
+          :current-step="currentStep"
+          :highest-confirmed-step="highestConfirmedStep"
+          :active-plan="activePlan"
+          :protocol="protocol"
+          :resume-panel-open="resumePanelOpen"
+          :copied-protocol="copiedProtocol"
+          @select-step="handleSelectStep"
+          @toggle-resume="toggleResumeMode"
+          @copy-protocol="copyTextToClipboard(protocol, 'protocol')"
+          @close="closeModal"
+        />
+
+        <!-- Corpo Rolável com Transição Horizontal Sincronizada -->
+        <div ref="bodyScrollRef" class="assistant-body">
+          <div
+            v-if="resumeSuccessMessage && !resumePanelOpen"
+            class="status-banner status-banner--success assistant-banner-compact"
+            role="status"
+          >
+            <CheckCircle2 :size="18" :stroke-width="2" aria-hidden="true" />
+            <span>{{ resumeSuccessMessage }}</span>
           </div>
 
-          <ol class="assistant-stepper">
-            <li
-              v-for="step in stepsList"
-              :key="step.key"
-              class="assistant-stepper__item"
-              :class="{
-                'is-active': step.number === currentStep && !resumePanelOpen,
-                'is-done': step.number < currentStep,
-                'is-clickable':
-                  step.number <= highestConfirmedStep &&
-                  currentStep < 5 &&
-                  step.number !== currentStep,
-              }"
-            >
-              <button
-                type="button"
-                class="assistant-stepper__btn"
-                :disabled="step.number > highestConfirmedStep || currentStep === 5"
-                :aria-current="step.number === currentStep ? 'step' : undefined"
-                @click="
-                  resumePanelOpen = false;
-                  goToStep(step.number)
-                "
-              >
-                <span class="assistant-stepper__circle">
-                  <Check
-                    v-if="step.number < currentStep"
-                    :size="14"
-                    :stroke-width="2.5"
-                    aria-hidden="true"
-                  />
-                  <template v-else>{{ step.number }}</template>
-                </span>
-                <span class="assistant-stepper__label">{{ step.label }}</span>
-              </button>
-            </li>
-          </ol>
-
-          <div class="assistant-summary">
-            <div class="assistant-summary__head">
-              <span class="assistant-summary__heading">Seu pedido</span>
-              <img
-                src="/brand/smile-arc.svg"
-                alt=""
-                class="assistant-summary__arc"
-                width="44"
-                height="18"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div class="assistant-summary__row">
-              <Home :size="16" :stroke-width="1.9" class="assistant-summary__icon" aria-hidden="true" />
-              <div class="assistant-summary__meta">
-                <span class="assistant-summary__caption">Endereço</span>
-                <strong class="assistant-summary__value">{{ compactAddressSummary }}</strong>
-              </div>
-            </div>
-
-            <div class="assistant-summary__row">
-              <Wifi :size="16" :stroke-width="1.9" class="assistant-summary__icon" aria-hidden="true" />
-              <div class="assistant-summary__meta">
-                <span class="assistant-summary__caption">Plano</span>
-                <strong class="assistant-summary__value">
-                  {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}
-                </strong>
-              </div>
-            </div>
-
-            <div v-if="protocol" class="assistant-protocol-row">
-              <div class="assistant-protocol-row__info">
-                <span class="assistant-protocol-row__label">Nº do pedido</span>
-                <strong class="assistant-protocol-row__code">{{ protocol }}</strong>
-              </div>
-              <button
-                type="button"
-                class="assistant-protocol-row__copy"
-                :aria-label="`Copiar pedido ${protocol}`"
-                @click="copyTextToClipboard(protocol, 'protocol')"
-              >
-                <Check v-if="copiedProtocol" :size="14" :stroke-width="2.3" aria-hidden="true" />
-                <Copy v-else :size="14" :stroke-width="2" aria-hidden="true" />
-                <span>{{ copiedProtocol ? 'Copiado' : 'Copiar' }}</span>
-              </button>
-            </div>
-
-            <div class="assistant-security-seal">
-              <ShieldCheck :size="15" :stroke-width="2" aria-hidden="true" />
-              <span>Seus dados protegidos (LGPD)</span>
-            </div>
-          </div>
-        </aside>
-
-        <!-- ================================================================
-             BARRA SUPERIOR COMPACTA MOBILE (< 860px) COM RESUMO EXPANSÍVEL
-             ================================================================ -->
-        <header class="assistant-mobile-bar">
-          <div class="assistant-mobile-bar__top">
-            <div class="assistant-mobile-bar__step">
-              <span class="assistant-mobile-bar__kicker">
-                {{ resumePanelOpen ? 'Retomada' : `Passo ${currentStep} de 5` }}
-              </span>
-              <strong class="assistant-mobile-bar__title">
-                {{ resumePanelOpen ? 'Protocolo Toaí' : currentStepMeta.label }}
-              </strong>
-            </div>
-
-            <div class="assistant-mobile-bar__actions">
-              <button
-                type="button"
-                class="assistant-mobile-pill"
-                :aria-expanded="mobileSummaryExpanded"
-                @click="mobileSummaryExpanded = !mobileSummaryExpanded"
-              >
-                <span class="tabular">{{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} · {{ activePlan?.priceFormatted }}</span>
-                <ChevronUp v-if="mobileSummaryExpanded" :size="15" :stroke-width="2.2" aria-hidden="true" />
-                <ChevronDown v-else :size="15" :stroke-width="2.2" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                class="assistant-mobile-close"
-                aria-label="Fechar assistente"
-                @click="closeModal"
-              >
-                <X :size="20" :stroke-width="2.2" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div class="assistant-progress assistant-progress--mobile" aria-hidden="true">
-            <div class="assistant-progress__fill" :style="{ width: progressPercentage }"></div>
-          </div>
-
-          <div v-if="mobileSummaryExpanded" class="assistant-mobile-drawer">
-            <div class="assistant-mobile-drawer__grid">
-              <div>
-                <span class="assistant-mobile-drawer__label">Endereço</span>
-                <strong>{{ compactAddressSummary }}</strong>
-              </div>
-              <div>
-                <span class="assistant-mobile-drawer__label">Plano selecionado</span>
-                <strong class="tabular">
-                  Toaí {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }} ({{ activePlan?.priceFormatted }}/mês)
-                </strong>
-              </div>
-            </div>
-
-            <div v-if="protocol" class="assistant-mobile-drawer__proto">
-              <div>
-                <span class="assistant-mobile-drawer__label">Nº do pedido</span>
-                <strong class="tabular">{{ protocol }}</strong>
-              </div>
-              <button
-                type="button"
-                class="assistant-protocol-row__copy"
-                @click="copyTextToClipboard(protocol, 'protocol')"
-              >
-                <Check v-if="copiedProtocol" :size="14" :stroke-width="2.3" aria-hidden="true" />
-                <Copy v-else :size="14" :stroke-width="2" aria-hidden="true" />
-                <span>{{ copiedProtocol ? 'Copiado' : 'Copiar' }}</span>
-              </button>
-            </div>
-
-            <div class="assistant-mobile-drawer__footer">
-              <button
-                type="button"
-                class="assistant-mobile-drawer__resume"
-                @click="toggleResumeMode"
-              >
-                <Search :size="14" :stroke-width="2" aria-hidden="true" />
-                <span>{{ resumePanelOpen ? 'Voltar ao pedido atual' : 'Já começou um pedido? Continuar' }}</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <!-- ================================================================
-             PAINEL PRINCIPAL DIREITO (#FFFFFF)
-             ================================================================ -->
-        <div class="assistant-main">
-          <header class="assistant-header">
-            <div class="assistant-header__bar">
-              <div class="assistant-header__meta">
-                <span class="assistant-header__step tabular">
-                  {{ resumePanelOpen ? 'Atendimento contínuo' : `Passo ${currentStep} de 5 · ${currentStepMeta.label}` }}
-                </span>
-              </div>
-
-              <div class="assistant-header__right">
-                <button
-                  v-if="currentStep < 5 || resumePanelOpen"
-                  type="button"
-                  class="assistant-resume-trigger"
-                  @click="toggleResumeMode"
-                >
-                  <Search :size="14" :stroke-width="2" aria-hidden="true" />
-                  <span>
-                    {{ resumePanelOpen ? 'Voltar ao preenchimento' : 'Já começou um pedido? Continuar' }}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  class="assistant-close-btn"
-                  aria-label="Fechar janela de assinatura"
-                  @click="closeModal"
-                >
-                  <X :size="20" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div class="assistant-progress" aria-hidden="true">
-              <div class="assistant-progress__fill" :style="{ width: progressPercentage }"></div>
-            </div>
-          </header>
-
-          <!-- Corpo Rolável -->
-          <div ref="bodyScrollRef" class="assistant-body">
-            <div
-              v-if="resumeSuccessMessage && !resumePanelOpen"
-              class="status-banner status-banner--success assistant-banner-compact"
-              role="status"
-            >
-              <CheckCircle2 :size="18" :stroke-width="2" aria-hidden="true" />
-              <span>{{ resumeSuccessMessage }}</span>
-            </div>
-
-            <!-- ============================================================
-                 MODO RETOMADA DE PEDIDO POR PROTOCOLO (LOCALSTORAGE)
-                 ============================================================ -->
-            <section v-if="resumePanelOpen" class="step-section">
+          <Transition :name="stepTransitionName" mode="out-in">
+            <!-- Modo Retomada de Pedido por Protocolo -->
+            <section v-if="resumePanelOpen" key="resume" class="step-section">
               <div class="step-intro">
                 <h2 id="assistant-dialog-title" class="step-title">
                   Retome seu pedido
@@ -721,7 +604,7 @@ function stepSavedLabel(stepNum) {
                 </p>
               </div>
 
-              <form class="form-stack" @submit.prevent="resumeByProtocol()">
+              <form class="form-stack" @submit.prevent="handleResumeSubmit">
                 <div class="field-group">
                   <label for="resume-protocol-input" class="field-label">Protocolo Toaí</label>
                   <input
@@ -764,171 +647,315 @@ function stepSavedLabel(stepNum) {
               </form>
             </section>
 
-            <!-- ============================================================
-                 PASSO 1 DE 5: ENDEREÇO (VIABILIDADE, 2º PONTO E REDE NEUTRA)
-                 ============================================================ -->
-            <section v-else-if="currentStep === 1" class="step-section">
-              <!-- 1A. Formulário Principal de Endereço -->
+            <!-- Passo 1 de 5: Endereço com Revelação Progressiva -->
+            <section v-else-if="currentStep === 1" key="step-1" class="step-section">
               <template v-if="addressSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
                     Onde vai ser a instalação?
                   </h2>
                   <p class="step-subtitle">
-                    Digite o CEP e a gente confere se a fibra chega na sua rua.
+                    {{
+                      hasResolvedAddress && !manualAddressEdit
+                        ? 'Encontramos sua rua. Falta só confirmar o número do imóvel.'
+                        : 'Digite o CEP e a gente confere na hora se a fibra chega na sua rua.'
+                    }}
                   </p>
-                  <button
-                    type="button"
-                    class="mobile-inline-resume"
-                    @click="toggleResumeMode"
-                  >
-                    Já começou um pedido? Continuar
-                  </button>
                 </div>
 
-                <form class="form-stack" @submit.prevent="confirmAddressStep">
-                  <div class="form-row form-row--cep">
-                    <div class="field-group">
-                      <label for="wiz-cep" class="field-label">CEP</label>
-                      <div class="input-with-spinner">
-                        <input
-                          id="wiz-cep"
-                          ref="cepInputRef"
-                          :value="address.cep"
-                          type="text"
-                          inputmode="numeric"
-                          autocomplete="postal-code"
-                          maxlength="9"
-                          placeholder="00000-000"
-                          class="field-input tabular"
-                          :class="{ 'field-input--error': fieldErrors.cep }"
-                          @input="handleCepInput"
-                        />
-                        <Loader2
-                          v-if="cepLookupLoading"
+                <form class="form-stack" @submit.prevent="handleConfirmAddress">
+                  <!-- Estado 1A-1: Inicial enxuto (apenas CEP focado + Não sei meu CEP) -->
+                  <div v-if="!hasResolvedAddress && !manualAddressEdit" class="cep-entry-stage">
+                    <div class="cep-entry-row">
+                      <div class="field-group cep-entry-row__field">
+                        <label for="wiz-cep" class="field-label">CEP</label>
+                        <div class="input-with-spinner">
+                          <input
+                            id="wiz-cep"
+                            ref="cepInputRef"
+                            :value="address.cep"
+                            type="text"
+                            inputmode="numeric"
+                            autocomplete="postal-code"
+                            maxlength="9"
+                            placeholder="00000-000"
+                            class="field-input tabular"
+                            :class="{ 'field-input--error': fieldErrors.cep }"
+                            @input="handleCepInput"
+                          />
+                          <Loader2
+                            v-if="cepLookupLoading"
+                            :size="18"
+                            class="spin-icon"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="btn btn--ghost cep-entry-row__unknown"
+                        @click="enableManualAddressEdit('street')"
+                      >
+                        Não sei meu CEP
+                      </button>
+                    </div>
+
+                    <span v-if="fieldErrors.cep" class="field-error">{{ fieldErrors.cep }}</span>
+                    <span v-else-if="cepLookupHint" class="field-hint">{{ cepLookupHint }}</span>
+                  </div>
+
+                  <!-- Estado 1A-2: CEP resolvido (pílula limpa + Número e Complemento lado a lado) -->
+                  <template v-else-if="hasResolvedAddress && !manualAddressEdit">
+                    <div class="resolved-address-pill">
+                      <div class="resolved-address-pill__main">
+                        <MapPin
                           :size="18"
-                          class="spin-icon"
+                          :stroke-width="2"
+                          class="resolved-address-pill__icon"
                           aria-hidden="true"
                         />
+                        <div class="resolved-address-pill__text">
+                          <strong class="resolved-address-pill__street">
+                            {{ address.street }}
+                          </strong>
+                          <span class="resolved-address-pill__meta tabular">
+                            {{ resolvedLocalityLine }}
+                          </span>
+                        </div>
                       </div>
-                      <span v-if="fieldErrors.cep" class="field-error">{{ fieldErrors.cep }}</span>
-                      <span v-else-if="cepLookupHint" class="field-hint">{{ cepLookupHint }}</span>
+
+                      <button
+                        type="button"
+                        class="resolved-address-pill__edit"
+                        @click="enableManualAddressEdit('cep')"
+                      >
+                        Editar
+                      </button>
                     </div>
 
-                    <div class="field-group">
-                      <label for="wiz-street" class="field-label">Endereço</label>
-                      <input
-                        id="wiz-street"
-                        v-model="address.street"
-                        type="text"
-                        autocomplete="street-address"
-                        placeholder="Rua ou avenida"
-                        class="field-input"
-                        :class="{ 'field-input--error': fieldErrors.street }"
-                        @input="fieldErrors.street = ''"
-                      />
-                      <span v-if="fieldErrors.street" class="field-error">{{ fieldErrors.street }}</span>
-                    </div>
-                  </div>
+                    <div class="form-row form-row--num-compact">
+                      <div class="field-group">
+                        <label for="wiz-number" class="field-label">Número</label>
+                        <input
+                          id="wiz-number"
+                          ref="numberInputRef"
+                          v-model="address.number"
+                          type="text"
+                          inputmode="text"
+                          placeholder="Ex.: 100"
+                          :disabled="address.isWithoutNumber"
+                          class="field-input tabular"
+                          :class="{ 'field-input--error': fieldErrors.number }"
+                          @input="fieldErrors.number = ''"
+                        />
+                        <span v-if="fieldErrors.number" class="field-error">{{ fieldErrors.number }}</span>
+                      </div>
 
-                  <div class="form-row form-row--num">
-                    <div class="field-group">
-                      <label for="wiz-number" class="field-label">Número</label>
-                      <input
-                        id="wiz-number"
-                        ref="numberInputRef"
-                        v-model="address.number"
-                        type="text"
-                        inputmode="text"
-                        placeholder="Ex.: 100"
-                        :disabled="address.isWithoutNumber"
-                        class="field-input tabular"
-                        :class="{ 'field-input--error': fieldErrors.number }"
-                        @input="fieldErrors.number = ''"
-                      />
-                      <span v-if="fieldErrors.number" class="field-error">{{ fieldErrors.number }}</span>
+                      <div class="field-group">
+                        <label for="wiz-complement" class="field-label">Complemento (opcional)</label>
+                        <input
+                          id="wiz-complement"
+                          ref="complementInputRef"
+                          v-model="address.complement"
+                          type="text"
+                          placeholder="Apto, bloco, casa 2..."
+                          class="field-input"
+                        />
+                      </div>
                     </div>
 
-                    <div class="field-group">
-                      <label for="wiz-complement" class="field-label">Complemento (opcional)</label>
-                      <input
-                        id="wiz-complement"
-                        ref="complementInputRef"
-                        v-model="address.complement"
-                        type="text"
-                        placeholder="Apartamento, bloco, casa 2..."
-                        class="field-input"
-                      />
+                    <div class="address-compact-bar">
+                      <label class="compact-toggle">
+                        <input
+                          type="checkbox"
+                          :checked="address.isWithoutNumber"
+                          @change="handleToggleWithoutNumber"
+                        />
+                        <span>Sem número</span>
+                      </label>
+
+                      <button
+                        type="button"
+                        class="subtle-second-link"
+                        :class="{ 'is-selected': address.hasExistingInstallationFlag }"
+                        @click="handleSecondPointAction"
+                      >
+                        <Check
+                          v-if="address.hasExistingInstallationFlag"
+                          :size="14"
+                          :stroke-width="2.5"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {{
+                            address.hasExistingInstallationFlag
+                              ? 'Outro ponto selecionado'
+                              : 'Já sou cliente e quero outro ponto'
+                          }}
+                        </span>
+                      </button>
                     </div>
-                  </div>
+                  </template>
 
-                  <div class="form-row form-row--locality">
-                    <div class="field-group">
-                      <label for="wiz-neighborhood" class="field-label">Bairro</label>
-                      <input
-                        id="wiz-neighborhood"
-                        v-model="address.neighborhood"
-                        type="text"
-                        placeholder="Bairro"
-                        class="field-input"
-                      />
+                  <!-- Estado 1A-3: Edição Manual Completa (acionada por Editar ou Não sei meu CEP) -->
+                  <template v-else>
+                    <div class="form-row form-row--cep">
+                      <div class="field-group">
+                        <label for="wiz-cep" class="field-label">CEP</label>
+                        <div class="input-with-spinner">
+                          <input
+                            id="wiz-cep"
+                            ref="cepInputRef"
+                            :value="address.cep"
+                            type="text"
+                            inputmode="numeric"
+                            autocomplete="postal-code"
+                            maxlength="9"
+                            placeholder="00000-000"
+                            class="field-input tabular"
+                            :class="{ 'field-input--error': fieldErrors.cep }"
+                            @input="handleCepInput"
+                          />
+                          <Loader2
+                            v-if="cepLookupLoading"
+                            :size="18"
+                            class="spin-icon"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <span v-if="fieldErrors.cep" class="field-error">{{ fieldErrors.cep }}</span>
+                        <span v-else-if="cepLookupHint" class="field-hint">{{ cepLookupHint }}</span>
+                      </div>
+
+                      <div class="field-group">
+                        <label for="wiz-street" class="field-label">Endereço</label>
+                        <input
+                          id="wiz-street"
+                          ref="streetInputRef"
+                          v-model="address.street"
+                          type="text"
+                          autocomplete="street-address"
+                          placeholder="Rua ou avenida"
+                          class="field-input"
+                          :class="{ 'field-input--error': fieldErrors.street }"
+                          @input="fieldErrors.street = ''"
+                        />
+                        <span v-if="fieldErrors.street" class="field-error">{{ fieldErrors.street }}</span>
+                      </div>
                     </div>
 
-                    <div class="field-group">
-                      <label for="wiz-city" class="field-label">Cidade</label>
-                      <input
-                        id="wiz-city"
-                        v-model="address.city"
-                        type="text"
-                        placeholder="Cidade"
-                        class="field-input"
-                        :class="{ 'field-input--error': fieldErrors.city }"
-                        @input="fieldErrors.city = ''"
-                      />
-                      <span v-if="fieldErrors.city" class="field-error">{{ fieldErrors.city }}</span>
+                    <div class="form-row form-row--num-compact">
+                      <div class="field-group">
+                        <label for="wiz-number" class="field-label">Número</label>
+                        <input
+                          id="wiz-number"
+                          ref="numberInputRef"
+                          v-model="address.number"
+                          type="text"
+                          inputmode="text"
+                          placeholder="Ex.: 100"
+                          :disabled="address.isWithoutNumber"
+                          class="field-input tabular"
+                          :class="{ 'field-input--error': fieldErrors.number }"
+                          @input="fieldErrors.number = ''"
+                        />
+                        <span v-if="fieldErrors.number" class="field-error">{{ fieldErrors.number }}</span>
+                      </div>
+
+                      <div class="field-group">
+                        <label for="wiz-complement" class="field-label">Complemento (opcional)</label>
+                        <input
+                          id="wiz-complement"
+                          ref="complementInputRef"
+                          v-model="address.complement"
+                          type="text"
+                          placeholder="Apto, bloco, casa 2..."
+                          class="field-input"
+                        />
+                      </div>
                     </div>
 
-                    <div class="field-group">
-                      <label for="wiz-uf" class="field-label">UF</label>
-                      <input
-                        id="wiz-uf"
-                        v-model="address.uf"
-                        type="text"
-                        maxlength="2"
-                        placeholder="ES"
-                        class="field-input field-input--uf"
-                      />
+                    <div class="form-row form-row--locality">
+                      <div class="field-group">
+                        <label for="wiz-neighborhood" class="field-label">Bairro</label>
+                        <input
+                          id="wiz-neighborhood"
+                          v-model="address.neighborhood"
+                          type="text"
+                          placeholder="Bairro"
+                          class="field-input"
+                        />
+                      </div>
+
+                      <div class="field-group">
+                        <label for="wiz-city" class="field-label">Cidade</label>
+                        <input
+                          id="wiz-city"
+                          v-model="address.city"
+                          type="text"
+                          placeholder="Cidade"
+                          class="field-input"
+                          :class="{ 'field-input--error': fieldErrors.city }"
+                          @input="fieldErrors.city = ''"
+                        />
+                        <span v-if="fieldErrors.city" class="field-error">{{ fieldErrors.city }}</span>
+                      </div>
+
+                      <div class="field-group">
+                        <label for="wiz-uf" class="field-label">UF</label>
+                        <input
+                          id="wiz-uf"
+                          :value="address.uf"
+                          type="text"
+                          maxlength="2"
+                          placeholder="ES"
+                          class="field-input field-input--uf"
+                          @input="address.uf = $event.target.value.toUpperCase()"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  <div class="address-options">
-                    <label class="check-row">
-                      <input
-                        type="checkbox"
-                        :checked="address.isWithoutNumber"
-                        @change="handleToggleWithoutNumber"
-                      />
-                      <span>Meu endereço não tem número (lote ou S/N)</span>
-                    </label>
+                    <div class="address-compact-bar">
+                      <label class="compact-toggle">
+                        <input
+                          type="checkbox"
+                          :checked="address.isWithoutNumber"
+                          @change="handleToggleWithoutNumber"
+                        />
+                        <span>Sem número</span>
+                      </label>
 
-                    <label class="check-row">
-                      <input
-                        v-model="address.hasExistingInstallationFlag"
-                        type="checkbox"
-                      />
-                      <span>Já tenho Toaí aqui e quero outro ponto</span>
-                    </label>
-                  </div>
+                      <button
+                        type="button"
+                        class="subtle-second-link"
+                        :class="{ 'is-selected': address.hasExistingInstallationFlag }"
+                        @click="handleSecondPointAction"
+                      >
+                        <Check
+                          v-if="address.hasExistingInstallationFlag"
+                          :size="14"
+                          :stroke-width="2.5"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {{
+                            address.hasExistingInstallationFlag
+                              ? 'Outro ponto selecionado'
+                              : 'Já sou cliente e quero outro ponto'
+                          }}
+                        </span>
+                      </button>
 
-                  <div class="inline-links-row">
-                    <button
-                      type="button"
-                      class="text-link"
-                      @click="openSpecialAvailabilityFlow"
-                    >
-                      Não achei meu CEP
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        class="text-link text-link--sm"
+                        @click="openSpecialAvailabilityFlow"
+                      >
+                        Consultar disponibilidade especial
+                      </button>
+                    </div>
+                  </template>
                 </form>
               </template>
 
@@ -1164,10 +1191,8 @@ function stepSavedLabel(stepNum) {
               </template>
             </section>
 
-            <!-- ============================================================
-                 PASSO 2 DE 5: PLANOS (SELEÇÃO EM 1 CLIQUE E RESOLUÇÃO IXC)
-                 ============================================================ -->
-            <section v-else-if="currentStep === 2" class="step-section">
+            <!-- Passo 2 de 5: Planos -->
+            <section v-else-if="currentStep === 2" key="step-2" class="step-section">
               <div class="step-intro">
                 <h2 id="assistant-dialog-title" class="step-title">
                   Escolha seu plano
@@ -1246,10 +1271,8 @@ function stepSavedLabel(stepNum) {
               </div>
             </section>
 
-            <!-- ============================================================
-                 PASSO 3 DE 5: SEUS DADOS (TITULAR + PROPOSTA + TEIAH)
-                 ============================================================ -->
-            <section v-else-if="currentStep === 3" class="step-section">
+            <!-- Passo 3 de 5: Seus Dados (Titular + Proposta + TEIAH) -->
+            <section v-else-if="currentStep === 3" key="step-3" class="step-section">
               <template v-if="customerSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1340,7 +1363,6 @@ function stepSavedLabel(stepNum) {
                 </form>
               </template>
 
-              <!-- Caso de análise cadastral pendente -->
               <template v-else>
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1353,11 +1375,8 @@ function stepSavedLabel(stepNum) {
               </template>
             </section>
 
-            <!-- ============================================================
-                 PASSO 4 DE 5: PAGAMENTO (RESUMO + ACEITE + CHECKOUT 05:00)
-                 ============================================================ -->
-            <section v-else-if="currentStep === 4" class="step-section">
-              <!-- 4A. Revisão da Oferta, Antecipação, Recorrência e Aceite Formal -->
+            <!-- Passo 4 de 5: Pagamento (Resumo + Aceite + Checkout 05:00) -->
+            <section v-else-if="currentStep === 4" key="step-4" class="step-section">
               <template v-if="paymentSubstate === 'review'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1368,7 +1387,6 @@ function stepSavedLabel(stepNum) {
                   </p>
                 </div>
 
-                <!-- Lista Arquitetural com Hairlines (Zero caixas aninhadas) -->
                 <div class="hairline-list review-list">
                   <div class="hairline-row review-list__row">
                     <div>
@@ -1408,7 +1426,6 @@ function stepSavedLabel(stepNum) {
                   </div>
                 </div>
 
-                <!-- Escolha de Pagamento Inicial (Controles Radio Reais) -->
                 <div class="choice-block" role="radiogroup" aria-label="Quando iniciar o pagamento">
                   <span class="choice-block__title">Quando deseja realizar o primeiro pagamento?</span>
 
@@ -1441,14 +1458,11 @@ function stepSavedLabel(stepNum) {
                         <strong>Pagar a 1ª mensalidade agora (Pix ou cartão)</strong>
                         <span class="choice-option__price tabular">{{ activePlan?.priceFormatted }} hoje</span>
                       </div>
-                      <p>
-                        O valor é descontado da sua primeira fatura.
-                      </p>
+                      <p>O valor é descontado da sua primeira fatura.</p>
                     </button>
                   </div>
                 </div>
 
-                <!-- Recorrência usando .segmented-control não-botão (SKILL.md §4) -->
                 <div class="choice-block">
                   <span class="choice-block__title">
                     {{ props.workflowConfig?.recurrencePrompt || 'Quer que a mensalidade seja cobrada automático no cartão?' }}
@@ -1482,7 +1496,6 @@ function stepSavedLabel(stepNum) {
                   </div>
                 </div>
 
-                <!-- Checkbox Obrigatório de Aceite Formal Auditável -->
                 <div class="acceptance-panel" :class="{ 'has-error': fieldErrors.offerAccepted }">
                   <label class="check-row check-row--strong">
                     <input
@@ -1523,7 +1536,7 @@ function stepSavedLabel(stepNum) {
                 </div>
               </template>
 
-              <!-- 4B. Checkout Online Seguro (Pix | Crédito | Débito) com Cronômetro 05:00 -->
+              <!-- 4B. Checkout Online Seguro com Cronômetro 05:00 -->
               <template v-else-if="paymentSubstate === 'checkout'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title tabular">
@@ -1544,7 +1557,6 @@ function stepSavedLabel(stepNum) {
                   <span>{{ paymentDeclineMessage }}</span>
                 </div>
 
-                <!-- Controle Segmentado Conectado: Pix | Cartão de crédito | Cartão de débito -->
                 <div
                   class="segmented-control segmented-control--full"
                   role="tablist"
@@ -1584,7 +1596,6 @@ function stepSavedLabel(stepNum) {
                   </button>
                 </div>
 
-                <!-- Painel Pix (Superfície tonal simples, sem caixas aninhadas) -->
                 <div v-if="ixcState.paymentMethod === 'pix'" class="pix-panel">
                   <svg
                     class="pix-panel__qr"
@@ -1633,7 +1644,6 @@ function stepSavedLabel(stepNum) {
                   </div>
                 </div>
 
-                <!-- Painel Cartão de Crédito ou Débito -->
                 <form v-else class="form-stack" @submit.prevent="submitOnlinePayment">
                   <div class="field-group">
                     <label for="card-num" class="field-label">
@@ -1721,7 +1731,7 @@ function stepSavedLabel(stepNum) {
                 </div>
               </template>
 
-              <!-- 4C. Expiração de 5 Minutos (Monitoramento Assíncrono Mantido) -->
+              <!-- 4C. Expiração de 5 Minutos -->
               <template v-else-if="paymentSubstate === 'timeout'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1759,10 +1769,8 @@ function stepSavedLabel(stepNum) {
               </template>
             </section>
 
-            <!-- ============================================================
-                 PASSO 5 DE 5: TUDO PRONTO (PROTOCOLO + CONTRATO + OS + AGENDAMENTO)
-                 ============================================================ -->
-            <section v-else-if="currentStep === 5" class="step-section">
+            <!-- Passo 5 de 5: Instalação Confirmada -->
+            <section v-else-if="currentStep === 5" key="step-5" class="step-section">
               <div class="step-intro">
                 <h2 id="assistant-dialog-title" class="step-title">
                   Pedido confirmado!
@@ -1821,7 +1829,7 @@ function stepSavedLabel(stepNum) {
                 </div>
               </div>
 
-              <!-- REGRA ESTRITA DO FLUXOGRAMA: Exibir data e período APENAS se agendados -->
+              <!-- Exibe data e período apenas se o agendamento tiver sido confirmado -->
               <div class="tonal-panel schedule-panel">
                 <template v-if="ixcState.scheduleConfirmed">
                   <div class="schedule-panel__confirmed">
@@ -1927,204 +1935,75 @@ function stepSavedLabel(stepNum) {
                 </button>
               </div>
             </section>
-          </div>
+          </Transition>
+        </div>
 
-          <!-- ================================================================
-               RODAPÉ DE AÇÃO FIXO (MÁX. 1 BOTÃO PRIMÁRIO LARANJA .btn--cta)
-               ================================================================ -->
-          <footer class="assistant-footer">
-            <!-- Rodapé Modo Retomada -->
-            <template v-if="resumePanelOpen">
-              <button type="button" class="btn btn--ghost" @click="resumePanelOpen = false">
-                <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                <span>Voltar</span>
+        <!-- Rodapé Compacto de Ação (Máximo 1 CTA Laranja Primário) -->
+        <footer class="assistant-footer">
+          <template v-if="resumePanelOpen">
+            <button type="button" class="btn btn--ghost" @click="resumePanelOpen = false">
+              <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+              <span>Voltar</span>
+            </button>
+            <button type="button" class="btn btn--cta" @click="handleResumeSubmit">
+              <span>Restaurar pedido</span>
+              <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+            </button>
+          </template>
+
+          <template v-else-if="currentStep === 1">
+            <template v-if="addressSubstate === 'form'">
+              <button type="button" class="btn btn--ghost" @click="closeModal">
+                Cancelar
               </button>
-              <button type="button" class="btn btn--cta" @click="resumeByProtocol()">
-                <span>Restaurar pedido</span>
+              <button type="button" class="btn btn--cta" @click="handleConfirmAddress">
+                <span>Confirmar endereço</span>
                 <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
               </button>
             </template>
 
-            <!-- Rodapé Passo 1 -->
-            <template v-else-if="currentStep === 1">
-              <template v-if="addressSubstate === 'form'">
-                <button type="button" class="btn btn--ghost" @click="closeModal">
-                  Cancelar
-                </button>
-                <button type="button" class="btn btn--cta" @click="confirmAddressStep">
-                  <span>Confirmar endereço</span>
-                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="addressSubstate === 'inconclusive'">
-                <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
-                  Revisar endereço
-                </button>
-                <button type="button" class="btn btn--cta" @click="submitTechnicalValidationRequest">
-                  <span>Solicitar validação técnica</span>
-                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="addressSubstate === 'second-install'">
-                <button type="button" class="btn btn--ghost" @click="handleAdjustComplement">
-                  Revisar complemento
-                </button>
-                <button type="button" class="btn btn--cta" @click="authorizeSecondInstallationAndProceed">
-                  <span>Seguir com 2º ponto</span>
-                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="addressSubstate === 'no-coverage'">
-                <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
-                  <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                  <span>Voltar ao CEP</span>
-                </button>
-                <button type="button" class="btn btn--cta" @click="submitNeutralNetworkLead">
-                  <span>Receber retorno com protocolo</span>
-                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="addressSubstate === 'tech-validation-sent' || addressSubstate === 'neutral-sent'">
-                <button type="button" class="btn btn--ghost" @click="closeModal">
-                  Voltar ao site
-                </button>
-                <a
-                  class="btn btn--cta"
-                  :href="
-                    buildProtocolWhatsAppHref(
-                      addressSubstate === 'neutral-sent' ? 'neutral' : 'tech-validation'
-                    )
-                  "
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
-                  <span>Acompanhar pelo WhatsApp</span>
-                </a>
-              </template>
-            </template>
-
-            <!-- Rodapé Passo 2 -->
-            <template v-else-if="currentStep === 2">
-              <button type="button" class="btn btn--ghost" @click="goBack">
-                <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                <span>Voltar</span>
+            <template v-else-if="addressSubstate === 'inconclusive'">
+              <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
+                Revisar endereço
               </button>
-              <button type="button" class="btn btn--cta" @click="confirmPlanStep">
-                <span class="tabular">Continuar com {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}</span>
+              <button type="button" class="btn btn--cta" @click="submitTechnicalValidationRequest">
+                <span>Solicitar validação técnica</span>
                 <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
               </button>
             </template>
 
-            <!-- Rodapé Passo 3 -->
-            <template v-else-if="currentStep === 3">
-              <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
+            <template v-else-if="addressSubstate === 'second-install'">
+              <button type="button" class="btn btn--ghost" @click="handleAdjustComplement">
+                Revisar complemento
+              </button>
+              <button type="button" class="btn btn--cta" @click="authorizeSecondInstallationAndProceed">
+                <span>Seguir com 2º ponto</span>
+                <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+              </button>
+            </template>
+
+            <template v-else-if="addressSubstate === 'no-coverage'">
+              <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
                 <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                <span>Voltar</span>
+                <span>Voltar ao CEP</span>
               </button>
-              <a
-                v-if="customerSubstate === 'credit-pending'"
-                class="btn btn--cta"
-                :href="buildProtocolWhatsAppHref('timeout')"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
-                <span>Terminar pelo WhatsApp</span>
-              </a>
-              <button
-                v-else
-                type="button"
-                class="btn btn--cta"
-                :disabled="stepProcessing"
-                @click="confirmCustomerStep"
-              >
-                <span>{{ stepProcessing ? 'Validando...' : 'Ir para o pagamento' }}</span>
-                <ArrowRight v-if="!stepProcessing" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+              <button type="button" class="btn btn--cta" @click="submitNeutralNetworkLead">
+                <span>Receber retorno com protocolo</span>
+                <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
               </button>
             </template>
 
-            <!-- Rodapé Passo 4 -->
-            <template v-else-if="currentStep === 4">
-              <template v-if="paymentSubstate === 'review'">
-                <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
-                  <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                  <span>Voltar</span>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn--cta"
-                  :disabled="stepProcessing"
-                  @click="confirmOfferAndProceed"
-                >
-                  <span class="tabular">
-                    {{
-                      amountDueToday > 0
-                        ? `Ir para pagamento (${amountDueTodayFormatted})`
-                        : 'Confirmar pedido'
-                    }}
-                  </span>
-                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="paymentSubstate === 'checkout'">
-                <button
-                  type="button"
-                  class="btn btn--ghost"
-                  :disabled="stepProcessing"
-                  @click="returnToOfferReview"
-                >
-                  <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                  <span>Revisar oferta</span>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn--cta"
-                  :disabled="stepProcessing"
-                  @click="submitOnlinePayment"
-                >
-                  <span class="tabular">
-                    {{
-                      stepProcessing
-                        ? 'Processando...'
-                        : ixcState.paymentMethod === 'pix'
-                          ? 'Já paguei'
-                          : `Pagar ${amountDueTodayFormatted}`
-                    }}
-                  </span>
-                  <ArrowRight v-if="!stepProcessing" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-                </button>
-              </template>
-
-              <template v-else-if="paymentSubstate === 'timeout'">
-                <button type="button" class="btn btn--ghost" @click="restartPaymentWindow()">
-                  Tentar novamente
-                </button>
-                <a
-                  class="btn btn--cta"
-                  :href="buildProtocolWhatsAppHref('timeout')"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
-                  <span>Acompanhar pelo WhatsApp</span>
-                </a>
-              </template>
-            </template>
-
-            <!-- Rodapé Passo 5 -->
-            <template v-else-if="currentStep === 5">
+            <template v-else-if="addressSubstate === 'tech-validation-sent' || addressSubstate === 'neutral-sent'">
               <button type="button" class="btn btn--ghost" @click="closeModal">
                 Voltar ao site
               </button>
               <a
                 class="btn btn--cta"
-                :href="buildProtocolWhatsAppHref('final')"
+                :href="
+                  buildProtocolWhatsAppHref(
+                    addressSubstate === 'neutral-sent' ? 'neutral' : 'tech-validation'
+                  )
+                "
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -2132,19 +2011,136 @@ function stepSavedLabel(stepNum) {
                 <span>Acompanhar pelo WhatsApp</span>
               </a>
             </template>
-          </footer>
-        </div>
+          </template>
+
+          <template v-else-if="currentStep === 2">
+            <button type="button" class="btn btn--ghost" @click="goBack">
+              <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+              <span>Voltar</span>
+            </button>
+            <button type="button" class="btn btn--cta" @click="confirmPlanStep">
+              <span class="tabular">Continuar com {{ activePlan?.speedNumber }} {{ activePlan?.speedUnit }}</span>
+              <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+            </button>
+          </template>
+
+          <template v-else-if="currentStep === 3">
+            <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
+              <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+              <span>Voltar</span>
+            </button>
+            <a
+              v-if="customerSubstate === 'credit-pending'"
+              class="btn btn--cta"
+              :href="buildProtocolWhatsAppHref('timeout')"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
+              <span>Terminar pelo WhatsApp</span>
+            </a>
+            <button
+              v-else
+              type="button"
+              class="btn btn--cta"
+              :disabled="stepProcessing"
+              @click="confirmCustomerStep"
+            >
+              <span>{{ stepProcessing ? 'Validando...' : 'Ir para o pagamento' }}</span>
+              <ArrowRight v-if="!stepProcessing" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+            </button>
+          </template>
+
+          <template v-else-if="currentStep === 4">
+            <template v-if="paymentSubstate === 'review'">
+              <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
+                <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+                <span>Voltar</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn--cta"
+                :disabled="stepProcessing"
+                @click="confirmOfferAndProceed"
+              >
+                <span class="tabular">
+                  {{
+                    amountDueToday > 0
+                      ? `Ir para pagamento (${amountDueTodayFormatted})`
+                      : 'Confirmar pedido'
+                  }}
+                </span>
+                <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+              </button>
+            </template>
+
+            <template v-else-if="paymentSubstate === 'checkout'">
+              <button
+                type="button"
+                class="btn btn--ghost"
+                :disabled="stepProcessing"
+                @click="returnToOfferReview"
+              >
+                <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+                <span>Revisar oferta</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn--cta"
+                :disabled="stepProcessing"
+                @click="submitOnlinePayment"
+              >
+                <span class="tabular">
+                  {{
+                    stepProcessing
+                      ? 'Processando...'
+                      : ixcState.paymentMethod === 'pix'
+                        ? 'Já paguei'
+                        : `Pagar ${amountDueTodayFormatted}`
+                  }}
+                </span>
+                <ArrowRight v-if="!stepProcessing" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+              </button>
+            </template>
+
+            <template v-else-if="paymentSubstate === 'timeout'">
+              <button type="button" class="btn btn--ghost" @click="restartPaymentWindow()">
+                Tentar novamente
+              </button>
+              <a
+                class="btn btn--cta"
+                :href="buildProtocolWhatsAppHref('timeout')"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
+                <span>Acompanhar pelo WhatsApp</span>
+              </a>
+            </template>
+          </template>
+
+          <template v-else-if="currentStep === 5">
+            <button type="button" class="btn btn--ghost" @click="closeModal">
+              Voltar ao site
+            </button>
+            <a
+              class="btn btn--cta"
+              :href="buildProtocolWhatsAppHref('final')"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle :size="18" :stroke-width="2" aria-hidden="true" />
+              <span>Acompanhar pelo WhatsApp</span>
+            </a>
+          </template>
+        </footer>
       </div>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-/* ==========================================================================
-   DISCIPLINA v3 (GEMINI FRONTEND DESIGN)
-   Exatamente 3 tamanhos: var(--text-heading), var(--text-body), var(--text-sm).
-   Separação por espaço, hairlines e superfícies tonais simples.
-   ========================================================================== */
+/* Disciplina tipográfica estrita: var(--text-heading), var(--text-body), var(--text-sm) */
 .tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -2157,19 +2153,18 @@ function stepSavedLabel(stepNum) {
   backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
-  padding: clamp(12px, 2.5vh, 28px);
+  padding: clamp(12px, 2.5vh, 24px);
 }
 
 .assistant-dialog {
-  width: min(100%, 1080px);
-  height: min(92dvh, 750px);
-  min-height: 560px;
+  width: min(100%, 780px);
+  max-height: min(92dvh, 760px);
   background-color: var(--surface-primary);
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
   box-shadow: var(--shadow-modal);
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   animation: modalEnter var(--duration-normal) var(--ease-modal);
 }
 
@@ -2184,355 +2179,46 @@ function stepSavedLabel(stepNum) {
   }
 }
 
-/* ==========================================================================
-   SIDEBAR ESQUERDA (#020F53, SENTENCE CASE E MARCA OFICIAL)
-   ========================================================================== */
-.assistant-sidebar {
-  background-color: var(--brand-navy-deep);
-  color: var(--text-inverse);
-  padding: 28px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.assistant-sidebar__brand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.assistant-sidebar__lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.assistant-sidebar__symbol {
-  width: 30px;
-  height: auto;
-  flex-shrink: 0;
-}
-
-.assistant-sidebar__wordmark {
-  width: 88px;
-  height: auto;
-}
-
-.assistant-sidebar__subtitle {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--brand-blue-soft);
-}
-
-.assistant-stepper {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.assistant-stepper__btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border-radius: var(--radius-md);
-  color: var(--text-inverse-subtle);
-  font-size: var(--text-body);
-  font-weight: 500;
-  text-align: left;
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
-}
-
-.assistant-stepper__btn:disabled {
-  cursor: default;
-}
-
-.assistant-stepper__item.is-clickable .assistant-stepper__btn {
-  cursor: pointer;
-}
-
-.assistant-stepper__item.is-clickable .assistant-stepper__btn:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  color: var(--text-inverse);
-}
-
-.assistant-stepper__circle {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    border-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
-}
-
-.assistant-stepper__item.is-active .assistant-stepper__btn {
-  background-color: rgba(21, 132, 232, 0.16);
-  color: var(--text-inverse);
-  font-weight: 700;
-}
-
-.assistant-stepper__item.is-active .assistant-stepper__circle {
-  background-color: var(--brand-blue);
-  border-color: var(--brand-blue);
-  color: var(--text-inverse);
-}
-
-.assistant-stepper__item.is-done .assistant-stepper__btn {
-  color: var(--text-inverse-muted);
-}
-
-.assistant-stepper__item.is-done .assistant-stepper__circle {
-  background-color: rgba(21, 132, 232, 0.22);
-  border-color: var(--brand-blue-soft);
-  color: var(--brand-blue-soft);
-}
-
-/* Bloco Seu resumo na base da Sidebar */
-.assistant-summary {
-  margin-top: auto;
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--hairline-inverse);
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-.assistant-summary__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.assistant-summary__heading {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-inverse-subtle);
-}
-
-.assistant-summary__arc {
-  width: 42px;
-  height: auto;
-  opacity: 0.85;
-  flex-shrink: 0;
-}
-
-.assistant-summary__row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
-}
-
-.assistant-summary__icon {
-  color: var(--brand-blue-soft);
-  margin-top: 3px;
-  flex-shrink: 0;
-}
-
-.assistant-summary__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.assistant-summary__caption {
-  font-size: var(--text-sm);
-  color: var(--text-inverse-subtle);
-}
-
-.assistant-summary__value {
-  font-size: var(--text-body);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-inverse);
-  line-height: 1.35;
-  word-break: break-word;
-}
-
-.assistant-protocol-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--hairline-inverse);
-}
-
-.assistant-protocol-row__info {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.assistant-protocol-row__label {
-  font-size: var(--text-sm);
-  color: var(--text-inverse-subtle);
-}
-
-.assistant-protocol-row__code {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--brand-blue-soft);
-}
-
-.assistant-protocol-row__copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 36px;
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.12);
-  color: var(--text-inverse);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition: background-color var(--duration-fast) var(--ease-studio);
-}
-
-.assistant-protocol-row__copy:hover {
-  background-color: rgba(255, 255, 255, 0.22);
-}
-
-.assistant-security-seal {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: var(--text-sm);
-  color: var(--text-inverse-subtle);
-}
-
-/* ==========================================================================
-   BARRA MOBILE COMPACTA (OCULTA NO DESKTOP)
-   ========================================================================== */
-.assistant-mobile-bar {
-  display: none;
-}
-
-.mobile-inline-resume {
-  display: none;
-}
-
-/* ==========================================================================
-   PAINEL PRINCIPAL DIREITO (#FFFFFF)
-   ========================================================================== */
-.assistant-main {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
-  background-color: var(--surface-primary);
-}
-
-.assistant-header {
-  flex-shrink: 0;
-}
-
-.assistant-header__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 16px 36px 14px;
-}
-
-.assistant-header__step {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.assistant-header__right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.assistant-resume-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 38px;
-  padding: 0.375rem 0.875rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  color: var(--brand-navy);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
-}
-
-.assistant-resume-trigger:hover {
-  background-color: var(--surface-tint);
-  color: var(--brand-blue);
-}
-
-.assistant-close-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
-}
-
-.assistant-close-btn:hover {
-  background-color: var(--surface-tint);
-  color: var(--brand-navy);
-}
-
-.assistant-progress {
-  width: 100%;
-  height: 3px;
-  background-color: var(--surface-secondary);
-  overflow: hidden;
-}
-
-.assistant-progress__fill {
-  height: 100%;
-  background-color: var(--brand-blue);
-  transition: width var(--duration-normal) var(--ease-out);
-}
-
-/* Corpo Rolável */
+/* Corpo Rolável e Transição Horizontal ("a tela anda junto") */
 .assistant-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 28px 36px;
+  overflow-x: hidden;
+  padding: 24px 32px;
 }
 
 .assistant-banner-compact {
   margin-bottom: var(--space-4);
+}
+
+.step-slide-forward-enter-active,
+.step-slide-forward-leave-active,
+.step-slide-backward-enter-active,
+.step-slide-backward-leave-active {
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.step-slide-forward-enter-from {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+}
+
+.step-slide-forward-leave-to {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+}
+
+.step-slide-backward-enter-from {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+}
+
+.step-slide-backward-leave-to {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
 }
 
 .step-section {
@@ -2545,7 +2231,7 @@ function stepSavedLabel(stepNum) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 0.375rem;
 }
 
 .step-title {
@@ -2564,9 +2250,137 @@ function stepSavedLabel(stepNum) {
   max-width: 58ch;
 }
 
-/* ==========================================================================
-   GRIDS DE FORMULÁRIO E CONTROLES INTERNOS
-   ========================================================================== */
+/* Passo 1: Revelação Progressiva do Endereço */
+.cep-entry-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cep-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.cep-entry-row__field {
+  flex: 1 1 220px;
+  max-width: 280px;
+}
+
+.cep-entry-row__unknown {
+  height: 48px;
+  white-space: nowrap;
+}
+
+.resolved-address-pill {
+  padding: 0.875rem 1.125rem;
+  border-radius: 18px;
+  background-color: var(--surface-tint);
+  border: 1px solid rgba(21, 132, 232, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.resolved-address-pill__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.resolved-address-pill__icon {
+  color: var(--brand-blue);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.resolved-address-pill__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resolved-address-pill__street {
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--brand-navy);
+  line-height: 1.3;
+}
+
+.resolved-address-pill__meta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.resolved-address-pill__edit {
+  flex-shrink: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-primary);
+  color: var(--brand-blue);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    color var(--duration-fast) var(--ease-studio);
+}
+
+.resolved-address-pill__edit:hover {
+  background-color: var(--brand-blue);
+  color: var(--text-inverse);
+}
+
+.address-compact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.125rem;
+}
+
+.compact-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.compact-toggle input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand-blue);
+  cursor: pointer;
+}
+
+.subtle-second-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--ease-studio);
+}
+
+.subtle-second-link:hover,
+.subtle-second-link.is-selected {
+  color: var(--brand-blue);
+}
+
+/* Grids de Formulário e Controles Internos */
 .form-stack {
   display: flex;
   flex-direction: column;
@@ -2582,8 +2396,8 @@ function stepSavedLabel(stepNum) {
   grid-template-columns: 168px minmax(0, 1fr);
 }
 
-.form-row--num {
-  grid-template-columns: 148px minmax(0, 1fr);
+.form-row--num-compact {
+  grid-template-columns: 136px minmax(0, 1fr);
 }
 
 .form-row--locality {
@@ -2595,7 +2409,6 @@ function stepSavedLabel(stepNum) {
 }
 
 .field-input--uf {
-  text-transform: uppercase;
   text-align: center;
 }
 
@@ -2619,13 +2432,6 @@ function stepSavedLabel(stepNum) {
   to {
     transform: rotate(360deg);
   }
-}
-
-.address-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding-top: 0.25rem;
 }
 
 .check-row {
@@ -2686,7 +2492,7 @@ function stepSavedLabel(stepNum) {
   font-size: var(--text-sm);
 }
 
-/* Superfícies tonais simples de 1 camada (zero card-in-card) */
+/* Superfícies tonais simples de 1 camada */
 .tonal-panel {
   padding: 1rem 1.25rem;
   border-radius: var(--radius-md);
@@ -2792,9 +2598,7 @@ function stepSavedLabel(stepNum) {
   flex-shrink: 0;
 }
 
-/* ==========================================================================
-   PASSO 2: OPÇÕES DE PLANOS (RADIOGROUP EM SUPERFÍCIE TONAL)
-   ========================================================================== */
+/* Passo 2: Opções de Planos */
 .plan-picker {
   display: flex;
   flex-direction: column;
@@ -2894,9 +2698,7 @@ function stepSavedLabel(stepNum) {
   font-weight: 600;
 }
 
-/* ==========================================================================
-   PASSO 4: REVISÃO EM HAIRLINES, CONTROLES SEGMENTADOS E PIX 05:00
-   ========================================================================== */
+/* Passo 4: Revisão em Hairlines, Controles Segmentados e Pix 05:00 */
 .review-list__row {
   display: flex;
   align-items: flex-start;
@@ -3103,9 +2905,7 @@ function stepSavedLabel(stepNum) {
   text-overflow: ellipsis;
 }
 
-/* ==========================================================================
-   PASSO 5: RESUMO OPERACIONAL EM HAIRLINES E AGENDAMENTO OPCIONAL
-   ========================================================================== */
+/* Passo 5: Resumo Operacional e Agendamento Opcional */
 .done-list__row {
   display: flex;
   flex-wrap: wrap;
@@ -3188,12 +2988,10 @@ function stepSavedLabel(stepNum) {
   padding-top: 0.25rem;
 }
 
-/* ==========================================================================
-   RODAPÉ DE AÇÃO DO MODAL
-   ========================================================================== */
+/* Rodapé Compacto de Ação */
 .assistant-footer {
   flex-shrink: 0;
-  padding: 16px 36px;
+  padding: 14px 32px;
   border-top: 1px solid var(--hairline);
   background-color: var(--surface-primary);
   display: flex;
@@ -3202,10 +3000,8 @@ function stepSavedLabel(stepNum) {
   gap: var(--space-3);
 }
 
-/* ==========================================================================
-   RESPONSIVIDADE MOBILE-FIRST (< 860px, TESTADO PARA 390x844)
-   ========================================================================== */
-@media (max-width: 859px) {
+/* Responsividade Mobile (<= 640px, testado para 390x844) */
+@media (max-width: 640px) {
   .assistant-backdrop {
     padding: 0;
     align-items: stretch;
@@ -3215,159 +3011,31 @@ function stepSavedLabel(stepNum) {
     width: 100%;
     height: 100dvh;
     max-height: 100dvh;
-    min-height: 100dvh;
     border-radius: 0;
-    grid-template-columns: 1fr;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .assistant-sidebar,
-  .assistant-header {
-    display: none;
-  }
-
-  .assistant-mobile-bar {
-    display: block;
-    flex-shrink: 0;
-    background-color: var(--brand-navy-deep);
-    color: var(--text-inverse);
-  }
-
-  .assistant-mobile-bar__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 10px 14px;
-  }
-
-  .assistant-mobile-bar__step {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .assistant-mobile-bar__kicker {
-    font-size: var(--text-sm);
-    color: var(--brand-blue-soft);
-    font-weight: 600;
-  }
-
-  .assistant-mobile-bar__title {
-    font-family: var(--font-display);
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--text-inverse);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .assistant-mobile-bar__actions {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-shrink: 0;
-  }
-
-  .assistant-mobile-pill {
-    min-height: 38px;
-    padding: 0.35rem 0.7rem;
-    border-radius: var(--radius-pill);
-    background-color: rgba(255, 255, 255, 0.12);
-    color: var(--text-inverse);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    transition: background-color var(--duration-fast) var(--ease-studio);
-  }
-
-  .assistant-mobile-close {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-pill);
-    background-color: rgba(255, 255, 255, 0.08);
-    color: var(--text-inverse);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .assistant-progress--mobile {
-    background-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .assistant-mobile-drawer {
-    padding: 12px 14px 14px;
-    border-top: 1px solid var(--hairline-inverse);
-    background-color: var(--brand-navy-deep);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .assistant-mobile-drawer__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
-    font-size: var(--text-sm);
-  }
-
-  .assistant-mobile-drawer__label {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--text-inverse-subtle);
-  }
-
-  .assistant-mobile-drawer__proto {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--hairline-inverse);
-    font-size: var(--text-sm);
-  }
-
-  .assistant-mobile-drawer__footer {
-    display: flex;
-    justify-content: flex-start;
-  }
-
-  .assistant-mobile-drawer__resume {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    color: var(--brand-blue-soft);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: underline;
-  }
-
-  .mobile-inline-resume {
-    display: inline-flex;
-    color: var(--brand-blue);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .assistant-main {
-    flex: 1;
-    min-height: 0;
   }
 
   .assistant-body {
-    padding: 20px 16px 24px;
+    padding: 18px 16px 24px;
     -webkit-overflow-scrolling: touch;
   }
 
+  .cep-entry-row__field {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .cep-entry-row__unknown {
+    padding-inline: 0.5rem;
+    height: 40px;
+  }
+
+  /* Mantém Número e Complemento lado a lado mesmo no mobile */
+  .form-row--num-compact {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
   .form-row--cep,
-  .form-row--num,
   .form-row--two,
   .choice-grid {
     grid-template-columns: 1fr;
@@ -3376,6 +3044,7 @@ function stepSavedLabel(stepNum) {
 
   .form-row--locality {
     grid-template-columns: minmax(0, 1fr) 78px;
+    gap: 0.75rem;
   }
 
   .form-row--locality .field-group:first-child {
@@ -3449,18 +3118,24 @@ function stepSavedLabel(stepNum) {
     animation: none;
   }
 
-  .assistant-stepper__btn,
-  .assistant-stepper__circle,
-  .assistant-protocol-row__copy,
-  .assistant-resume-trigger,
-  .assistant-close-btn,
-  .assistant-progress__fill,
+  .step-slide-forward-enter-active,
+  .step-slide-forward-leave-active,
+  .step-slide-backward-enter-active,
+  .step-slide-backward-leave-active,
+  .resolved-address-pill__edit,
+  .subtle-second-link,
   .text-link,
   .plan-option,
   .plan-option__radio,
-  .choice-option,
-  .assistant-mobile-pill {
+  .choice-option {
     transition: none;
+  }
+
+  .step-slide-forward-enter-from,
+  .step-slide-forward-leave-to,
+  .step-slide-backward-enter-from,
+  .step-slide-backward-leave-to {
+    transform: none;
   }
 }
 </style>
