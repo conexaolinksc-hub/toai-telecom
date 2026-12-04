@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
-  ArrowRight,
   ArrowUpRight,
   FileText,
   Mail,
@@ -41,7 +40,6 @@ const brandWordmarkSrc = computed(
   () => props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')
 )
 const brandSymbolWhiteSrc = computed(() => publicAsset('brand/symbol-smile-white.svg'))
-const smileArcSrc = computed(() => publicAsset('brand/smile-arc.svg'))
 
 const LEGAL_TOPICS = {
   contracts: {
@@ -106,8 +104,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <footer id="contato" class="site-footer-v3">
-    <span class="site-footer-v3__top-bar" aria-hidden="true"></span>
+  <footer id="contato" class="site-footer">
+    <span class="site-footer__top-bar" aria-hidden="true"></span>
 
     <img
       :src="brandSymbolWhiteSrc"
@@ -115,56 +113,15 @@ onBeforeUnmount(() => {
       aria-hidden="true"
       width="205"
       height="230"
-      class="site-footer-v3__brand-mark"
+      class="site-footer__brand-mark"
       loading="lazy"
     />
 
-    <div class="container site-footer-v3__cta-wrap">
-      <div class="site-footer-v3__cta-panel">
-        <img
-          :src="smileArcSrc"
-          alt=""
-          aria-hidden="true"
-          width="160"
-          height="58"
-          class="site-footer-v3__cta-smile"
-          loading="lazy"
-        />
-
-        <div class="site-footer-v3__cta-copy">
-          <h2 class="site-footer-v3__cta-heading">Vamos ver se chegamos na sua rua?</h2>
-          <p class="site-footer-v3__cta-sub">
-            Consulte seu CEP em segundos e fale direto com a nossa equipe.
-          </p>
-        </div>
-
-        <div class="site-footer-v3__cta-actions">
-          <button
-            type="button"
-            class="btn btn--cta"
-            @click="emit('open-assistant', { planId: '600' })"
-          >
-            Consultar meu CEP
-            <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-          </button>
-          <a
-            class="site-footer-v3__cta-alt"
-            :href="whatsappMainHref"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle :size="17" :stroke-width="2" aria-hidden="true" />
-            Ou fale com um consultor
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="container site-footer-v3__grid">
-      <div class="site-footer-v3__brand-col">
+    <div class="container site-footer__grid">
+      <div class="site-footer__brand-col">
         <a
           href="#inicio"
-          class="site-footer-v3__lockup"
+          class="site-footer__lockup"
           :aria-label="`${props.brand.name}: voltar ao início`"
         >
           <img
@@ -172,105 +129,107 @@ onBeforeUnmount(() => {
             :alt="props.brand.name"
             width="148"
             height="50"
-            class="site-footer-v3__wordmark"
+            class="site-footer__wordmark"
             loading="lazy"
           />
         </a>
-
-        <p class="site-footer-v3__manifesto">
-          Internet fibra e atendimento local na Grande Vitória.
-        </p>
       </div>
 
-      <nav class="site-footer-v3__col" aria-label="Atalhos do site">
-        <h3 class="site-footer-v3__col-title">Atalhos</h3>
-        <ul class="site-footer-v3__links">
-          <li><a href="#planos">Planos de fibra</a></li>
-          <li><a href="#movel">Toaí Móvel</a></li>
+      <nav class="site-footer__col" aria-label="Planos">
+        <h3 class="site-footer__col-title">Planos</h3>
+        <ul class="site-footer__list">
+          <li><a href="#planos" class="site-footer__link">Para sua casa</a></li>
           <li>
-            <a :href="whatsappSecondCopyHref" target="_blank" rel="noopener noreferrer">
-              {{ props.channels.subscriberPortalLabel }} e 2ª via
+            <button
+              type="button"
+              class="site-footer__link"
+              @click="emit('open-b2b', { subject: 'fibra-empresarial' })"
+            >
+              Para sua empresa
+            </button>
+          </li>
+          <li><a href="#movel" class="site-footer__link">Toaí Móvel</a></li>
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-label="Cliente">
+        <h3 class="site-footer__col-title">Cliente</h3>
+        <ul class="site-footer__list">
+          <li>
+            <a
+              :href="whatsappSecondCopyHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="site-footer__link"
+            >
+              <span>{{ props.channels.subscriberPortalLabel }} e 2ª via</span>
               <ArrowUpRight :size="14" :stroke-width="2" aria-hidden="true" />
             </a>
           </li>
           <li>
             <button
               type="button"
-              class="site-footer-v3__btn-link"
+              class="site-footer__link"
               @click="emit('open-assistant', { resumeMode: true })"
             >
               Continuar meu pedido
             </button>
           </li>
-          <li>
-            <button
-              type="button"
-              class="site-footer-v3__btn-link"
-              @click="emit('open-b2b', { subject: 'fibra-empresarial' })"
-            >
-              Para empresas
-            </button>
-          </li>
+          <li><a href="#duvidas" class="site-footer__link">Perguntas frequentes</a></li>
         </ul>
       </nav>
 
-      <div class="site-footer-v3__col">
-        <h3 class="site-footer-v3__col-title">Canais oficiais</h3>
-        <ul class="site-footer-v3__contacts">
+      <div class="site-footer__col">
+        <h3 class="site-footer__col-title">Atendimento</h3>
+        <ul class="site-footer__list">
           <li>
             <a
-              class="site-footer-v3__contact"
+              class="site-footer__contact"
               :href="whatsappMainHref"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span class="site-footer-v3__contact-icon" aria-hidden="true">
-                <MessageCircle :size="16" :stroke-width="2" />
-              </span>
-              <strong>WhatsApp {{ props.channels.whatsappDisplay }}</strong>
+              <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
+              <span>WhatsApp {{ props.channels.whatsappDisplay }}</span>
             </a>
           </li>
           <li>
-            <a class="site-footer-v3__contact" :href="props.channels.phoneHref">
-              <span class="site-footer-v3__contact-icon" aria-hidden="true">
-                <Phone :size="16" :stroke-width="2" />
-              </span>
-              <strong>{{ props.channels.phone0800 }}</strong>
+            <a class="site-footer__contact" :href="props.channels.phoneHref">
+              <Phone :size="16" :stroke-width="2" aria-hidden="true" />
+              <span>{{ props.channels.phone0800 }}</span>
             </a>
           </li>
           <li>
-            <a class="site-footer-v3__contact" :href="`mailto:${props.channels.email}`">
-              <span class="site-footer-v3__contact-icon" aria-hidden="true">
-                <Mail :size="16" :stroke-width="2" />
-              </span>
-              <strong>{{ props.channels.email }}</strong>
+            <a class="site-footer__contact" :href="`mailto:${props.channels.email}`">
+              <Mail :size="16" :stroke-width="2" aria-hidden="true" />
+              <span>{{ props.channels.email }}</span>
             </a>
           </li>
         </ul>
       </div>
     </div>
 
-    <div class="container site-footer-v3__bottom">
-      <div class="site-footer-v3__copy">
+    <div class="container site-footer__bottom">
+      <div class="site-footer__copy">
         <span>© {{ props.brand.copyrightYear }} {{ props.brand.name }} · {{ props.brand.region }}</span>
       </div>
 
-      <nav class="site-footer-v3__legal" aria-label="Informações regulatórias e privacidade">
+      <nav class="site-footer__legal" aria-label="Informações regulatórias e privacidade">
         <a
           href="https://www.gov.br/anatel/pt-br"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Portal Anatel
+          <span>Portal Anatel</span>
           <ArrowUpRight :size="13" :stroke-width="2" aria-hidden="true" />
         </a>
         <button type="button" @click="openLegalModal('contracts')">
           <FileText :size="13" :stroke-width="2" aria-hidden="true" />
-          Contratos SCM
+          <span>Contratos SCM</span>
         </button>
         <button type="button" @click="openLegalModal('privacy')">
           <ShieldCheck :size="13" :stroke-width="2" aria-hidden="true" />
-          Privacidade e LGPD
+          <span>Privacidade e LGPD</span>
         </button>
       </nav>
     </div>
@@ -328,20 +287,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.site-footer-v3 {
+.site-footer {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 12% 18%, rgba(21, 132, 232, 0.20) 0%, rgba(21, 132, 232, 0) 46%),
-    radial-gradient(circle at 88% 82%, rgba(21, 132, 232, 0.14) 0%, rgba(21, 132, 232, 0) 48%),
-    linear-gradient(165deg, #041984 0%, #020F53 56%, #010A3B 100%);
+    radial-gradient(circle at 12% 16%, rgba(21, 132, 232, 0.18) 0%, rgba(21, 132, 232, 0) 44%),
+    radial-gradient(circle at 90% 90%, rgba(21, 132, 232, 0.14) 0%, rgba(21, 132, 232, 0) 48%),
+    linear-gradient(165deg, #041984 0%, #020F53 58%, #010A3B 100%);
   color: var(--text-inverse);
-  border-radius: 0;
-  padding-top: clamp(38px, 4.4vw, 56px);
-  padding-bottom: 72px;
+  padding-top: clamp(40px, 4.5vw, 56px);
+  padding-bottom: 68px;
 }
 
-.site-footer-v3__top-bar {
+.site-footer__top-bar {
   position: absolute;
   top: 0;
   left: 0;
@@ -351,134 +309,53 @@ onBeforeUnmount(() => {
   z-index: 2;
 }
 
-.site-footer-v3__brand-mark {
+.site-footer__brand-mark {
   position: absolute;
-  right: -28px;
-  bottom: -44px;
-  width: clamp(280px, 30vw, 420px);
+  right: -24px;
+  bottom: -48px;
+  width: clamp(220px, 24vw, 340px);
   height: auto;
-  opacity: 0.06;
+  opacity: 0.055;
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
 
-.site-footer-v3__cta-wrap {
-  position: relative;
-  z-index: 1;
-}
-
-.site-footer-v3__cta-panel {
-  position: relative;
-  overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  padding: clamp(24px, 3vw, 34px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-}
-
-.site-footer-v3__cta-smile {
-  position: absolute;
-  right: -18px;
-  bottom: -18px;
-  width: 184px;
-  height: auto;
-  opacity: 0.16;
-  pointer-events: none;
-  user-select: none;
-}
-
-.site-footer-v3__cta-copy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.site-footer-v3__cta-heading {
-  margin: 0;
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
-  color: var(--text-inverse);
-}
-
-.site-footer-v3__cta-sub {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-inverse-muted);
-}
-
-.site-footer-v3__cta-actions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-}
-
-.site-footer-v3__cta-alt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--text-inverse);
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-  text-underline-offset: 4px;
-}
-
-.site-footer-v3__grid {
+.site-footer__grid {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.85fr) minmax(240px, 1fr);
-  gap: clamp(24px, 3.5vw, 48px);
-  padding-block: clamp(28px, 3.2vw, 38px);
+  grid-template-columns: minmax(180px, 1.05fr) minmax(150px, 0.9fr) minmax(180px, 1fr) minmax(240px, 1.25fr);
+  align-items: start;
+  gap: clamp(24px, 3.2vw, 48px);
+  padding-bottom: clamp(28px, 3.2vw, 40px);
   border-bottom: 1px solid var(--hairline-inverse);
 }
 
-.site-footer-v3__brand-col {
+.site-footer__brand-col {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
 }
 
-.site-footer-v3__lockup {
+.site-footer__lockup {
   display: inline-flex;
   align-items: center;
 }
 
-.site-footer-v3__wordmark {
-  height: 44px;
+.site-footer__wordmark {
+  height: 46px;
   width: auto;
+  display: block;
 }
 
-.site-footer-v3__manifesto {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--text-inverse-muted);
-  max-width: 36ch;
-}
-
-.site-footer-v3__col {
+.site-footer__col {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.site-footer-v3__col-title {
+.site-footer__col-title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -486,17 +363,17 @@ onBeforeUnmount(() => {
   color: var(--brand-blue-soft);
 }
 
-.site-footer-v3__links {
+.site-footer__list {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
-.site-footer-v3__links a,
-.site-footer-v3__btn-link {
+.site-footer__link,
+.site-footer__contact {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   font-weight: 500;
@@ -505,65 +382,30 @@ onBeforeUnmount(() => {
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.site-footer-v3__links a:hover,
-.site-footer-v3__btn-link:hover {
-  color: var(--text-inverse);
-}
-
-.site-footer-v3__contacts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.site-footer-v3__contact {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  color: var(--text-inverse-muted);
-}
-
-.site-footer-v3__contact-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(21, 132, 232, 0.18);
-  border: 1px solid rgba(158, 208, 255, 0.22);
-  color: var(--brand-blue-soft);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    border-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio);
-}
-
-.site-footer-v3__contact:hover .site-footer-v3__contact-icon {
-  background-color: rgba(21, 132, 232, 0.32);
-  border-color: rgba(158, 208, 255, 0.42);
-  color: var(--text-inverse);
-}
-
-.site-footer-v3__contact strong {
-  display: block;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+.site-footer__contact {
   font-weight: 600;
   color: var(--text-inverse);
   font-variant-numeric: tabular-nums;
-  transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.site-footer-v3__contact:hover strong {
+.site-footer__contact :deep(svg) {
+  color: var(--brand-blue-soft);
+  flex-shrink: 0;
+}
+
+.site-footer__link:hover,
+.site-footer__contact:hover {
+  color: var(--text-inverse);
+}
+
+.site-footer__contact:hover {
   color: var(--brand-blue-soft);
 }
 
-.site-footer-v3__bottom {
+.site-footer__bottom {
   position: relative;
   z-index: 1;
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -573,26 +415,26 @@ onBeforeUnmount(() => {
   color: var(--text-inverse-subtle);
 }
 
-.site-footer-v3__legal {
+.site-footer__legal {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
 }
 
-.site-footer-v3__legal a,
-.site-footer-v3__legal button {
+.site-footer__legal a,
+.site-footer__legal button {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-inverse-muted);
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.site-footer-v3__legal a:hover,
-.site-footer-v3__legal button:hover {
+.site-footer__legal a:hover,
+.site-footer__legal button:hover {
   color: var(--text-inverse);
 }
 
@@ -654,20 +496,35 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--hairline);
 }
 
-@media (max-width: 1024px) {
-  .site-footer-v3__grid {
+@media (max-width: 960px) {
+  .site-footer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .site-footer__brand-col {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 640px) {
-  .site-footer-v3__cta-panel .btn {
-    width: 100%;
+@media (max-width: 600px) {
+  .site-footer {
+    padding-bottom: 84px;
   }
 
-  .site-footer-v3__grid {
+  .site-footer__grid {
     grid-template-columns: 1fr;
     gap: var(--space-5);
+  }
+
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .site-footer__legal {
+    gap: var(--space-4);
   }
 
   .legal-dialog {
