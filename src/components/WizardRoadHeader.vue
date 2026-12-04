@@ -5,7 +5,6 @@ import {
   CreditCard,
   Home,
   MapPin,
-  Search,
   User,
   Wifi,
   X,
@@ -21,10 +20,6 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
-  activePlan: {
-    type: Object,
-    default: null,
-  },
   resumePanelOpen: {
     type: Boolean,
     default: false,
@@ -33,7 +28,6 @@ const props = defineProps({
 
 const emit = defineEmits([
   'select-step',
-  'toggle-resume',
   'close',
 ])
 
@@ -149,21 +143,6 @@ function handleSelectMilestone(stepNumber) {
       </div>
 
       <div class="road-header__right">
-        <span v-if="props.activePlan" class="road-header__plan tabular">
-          {{ props.activePlan.speedNumber }} {{ props.activePlan.speedUnit }} · {{ props.activePlan.priceFormatted }}
-        </span>
-
-        <button
-          v-if="props.currentStep < 5 || props.resumePanelOpen"
-          type="button"
-          class="road-header__resume"
-          :aria-label="props.resumePanelOpen ? 'Voltar ao pedido' : 'Retomar pedido'"
-          @click="emit('toggle-resume')"
-        >
-          <Search :size="14" :stroke-width="2.1" aria-hidden="true" />
-          <span>{{ props.resumePanelOpen ? 'Voltar' : 'Retomar' }}</span>
-        </button>
-
         <button
           type="button"
           class="road-header__close"
@@ -401,31 +380,6 @@ function handleSelectMilestone(stepNumber) {
   flex-shrink: 0;
 }
 
-.road-header__plan {
-  color: var(--brand-blue-soft);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.road-header__resume {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 34px;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(21, 132, 232, 0.22);
-  color: var(--text-inverse);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease-studio);
-}
-
-.road-header__resume:hover {
-  background-color: rgba(21, 132, 232, 0.36);
-}
 
 .road-header__close {
   width: 34px;
@@ -743,15 +697,6 @@ function handleSelectMilestone(stepNumber) {
     height: 22px;
   }
 
-  .road-header__resume span {
-    display: none;
-  }
-
-  .road-header__resume {
-    width: 34px;
-    padding: 0;
-    justify-content: center;
-  }
 
   .road-stage {
     height: 66px;
@@ -778,7 +723,6 @@ function handleSelectMilestone(stepNumber) {
   .road-timeline__rail-fill,
   .road-timeline__node,
   .road-timeline__btn,
-  .road-header__resume,
   .road-header__close {
     animation: none;
     transition: none;

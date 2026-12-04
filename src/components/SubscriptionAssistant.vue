@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Building2,
   Calendar,
   Check,
   CheckCircle2,
@@ -582,10 +581,8 @@ function planBenefitText(plan) {
         <WizardRoadHeader
           :current-step="currentStep"
           :highest-confirmed-step="highestConfirmedStep"
-          :active-plan="activePlan"
           :resume-panel-open="resumePanelOpen"
           @select-step="handleSelectStep"
-          @toggle-resume="toggleResumeMode"
           @close="closeModal"
         />
 
@@ -1256,13 +1253,6 @@ function planBenefitText(plan) {
                 </button>
               </div>
 
-              <div class="b2b-inline">
-                <Building2 :size="16" :stroke-width="1.9" aria-hidden="true" />
-                <span>Para empresa?</span>
-                <button type="button" class="text-link" @click="openBusinessConsultant">
-                  Falar com consultor
-                </button>
-              </div>
             </section>
 
             <!-- Passo 3 de 5: Seus Dados (Titular + Proposta + TEIAH) -->
@@ -2653,16 +2643,6 @@ function planBenefitText(plan) {
   border-color: var(--brand-blue);
 }
 
-.b2b-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--hairline);
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
 
 .processing-row {
   display: inline-flex;
