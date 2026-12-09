@@ -1,18 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowRight, MapPin } from 'lucide-vue-next'
-import { useScrollDepth } from '../composables/useScrollDepth.js'
 import { buildWhatsAppUrl, formatCep, publicAsset } from '../data/siteData.js'
 
-const heroCasalBgSrc = publicAsset('images/hero-casal-bg.webp')
-const heroCasalFgSrc = publicAsset('images/hero-casal-fg.png')
-const heroMovelBgSrc = publicAsset('images/hero-movel-bg.webp')
-const heroMovelFgSrc = publicAsset('images/hero-movel-fg.png')
-const heroHomeOfficeBgSrc = publicAsset('images/hero-homeoffice-bg.webp')
-const heroHomeOfficeFgSrc = publicAsset('images/hero-homeoffice-fg.png')
-
-const heroRef = ref(null)
-useScrollDepth(heroRef, { mode: 'hero' })
+const heroCasalSrc = publicAsset('images/hero-casal.webp')
+const heroMovelSrc = publicAsset('images/hero-movel-cafe.webp')
+const heroHomeOfficeSrc = publicAsset('images/hero-homeoffice.webp')
 
 const props = defineProps({
   featuredPlan: {
@@ -147,7 +140,6 @@ onBeforeUnmount(() => {
 <template>
   <section
     id="inicio"
-    ref="heroRef"
     class="hero"
     aria-roledescription="carrossel"
     aria-label="Destaques Toaí Telecom"
@@ -168,29 +160,15 @@ onBeforeUnmount(() => {
         :inert="activeSlide !== 0 || undefined"
       >
         <div class="hero-slide__media" aria-hidden="true">
-          <div class="hero-depth__layer hero-depth__layer--bg">
-            <img
-              :src="heroCasalBgSrc"
-              alt=""
-              width="940"
-              height="571"
-              fetchpriority="high"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--bg hero-slide__photo--casal"
-            />
-          </div>
-          <div class="hero-depth__atmo"></div>
-          <div class="hero-depth__layer hero-depth__layer--fg">
-            <img
-              :src="heroCasalFgSrc"
-              alt=""
-              width="940"
-              height="571"
-              fetchpriority="high"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--fg hero-slide__photo--casal"
-            />
-          </div>
+          <img
+            :src="heroCasalSrc"
+            alt=""
+            width="940"
+            height="571"
+            fetchpriority="high"
+            decoding="async"
+            class="hero-slide__photo hero-slide__photo--casal"
+          />
           <div class="hero-slide__scrim"></div>
         </div>
 
@@ -251,29 +229,15 @@ onBeforeUnmount(() => {
         :inert="activeSlide !== 1 || undefined"
       >
         <div class="hero-slide__media" aria-hidden="true">
-          <div class="hero-depth__layer hero-depth__layer--bg">
-            <img
-              :src="heroMovelBgSrc"
-              alt=""
-              width="1024"
-              height="571"
-              loading="eager"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--bg hero-slide__photo--movel"
-            />
-          </div>
-          <div class="hero-depth__atmo"></div>
-          <div class="hero-depth__layer hero-depth__layer--fg">
-            <img
-              :src="heroMovelFgSrc"
-              alt=""
-              width="1024"
-              height="571"
-              loading="eager"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--fg hero-slide__photo--movel"
-            />
-          </div>
+          <img
+            :src="heroMovelSrc"
+            alt=""
+            width="1024"
+            height="571"
+            loading="eager"
+            decoding="async"
+            class="hero-slide__photo hero-slide__photo--movel"
+          />
           <div class="hero-slide__scrim hero-slide__scrim--movel"></div>
         </div>
 
@@ -307,29 +271,15 @@ onBeforeUnmount(() => {
         :inert="activeSlide !== 2 || undefined"
       >
         <div class="hero-slide__media" aria-hidden="true">
-          <div class="hero-depth__layer hero-depth__layer--bg">
-            <img
-              :src="heroHomeOfficeBgSrc"
-              alt=""
-              width="1024"
-              height="571"
-              loading="eager"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--bg hero-slide__photo--office"
-            />
-          </div>
-          <div class="hero-depth__atmo"></div>
-          <div class="hero-depth__layer hero-depth__layer--fg">
-            <img
-              :src="heroHomeOfficeFgSrc"
-              alt=""
-              width="1024"
-              height="571"
-              loading="eager"
-              decoding="async"
-              class="hero-slide__photo hero-slide__photo--fg hero-slide__photo--office"
-            />
-          </div>
+          <img
+            :src="heroHomeOfficeSrc"
+            alt=""
+            width="1024"
+            height="571"
+            loading="eager"
+            decoding="async"
+            class="hero-slide__photo hero-slide__photo--office"
+          />
           <div class="hero-slide__scrim"></div>
         </div>
 
@@ -436,47 +386,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
-}
-
-.hero-depth__layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.hero-depth__layer--bg {
-  transform: translate3d(
-      calc(var(--sc-p, 0) * -10px),
-      calc(var(--sc-p, 0) * -16px),
-      0
-    )
-    scale(calc(1.015 + var(--sc-p, 0) * 0.025));
-  transform-origin: 65% 55%;
-}
-
-.hero-depth__atmo {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 72% 40%,
-    rgba(26, 151, 243, 0.24) 0%,
-    rgba(4, 25, 132, 0.34) 72%
-  );
-  opacity: calc(0.14 + var(--sc-p, 0) * 0.62);
-  pointer-events: none;
-}
-
-.hero-depth__layer--fg {
-  transform: translate3d(
-      calc(var(--sc-p, 0) * 14px),
-      calc(var(--sc-p, 0) * 4px),
-      0
-    )
-    scale(calc(1 + var(--sc-p, 0) * 0.055));
-  transform-origin: 66% 100%;
 }
 
 .hero-slide__photo {
@@ -488,10 +398,12 @@ onBeforeUnmount(() => {
   height: 100%;
   max-width: none;
   object-fit: cover;
+  transform: scale(1.045);
+  transition: transform 750ms var(--ease-studio);
 }
 
-.hero-slide__photo--fg {
-  filter: drop-shadow(0 12px 26px rgba(2, 15, 83, 0.22));
+.hero-slide.is-active .hero-slide__photo {
+  transform: scale(1);
 }
 
 .hero-slide .hero__title,
@@ -934,14 +846,11 @@ onBeforeUnmount(() => {
   }
 
   .hero-slide__photo,
-  .hero-depth__layer--bg,
-  .hero-depth__layer--fg,
   .hero-slide .hero__title,
   .hero-slide .hero__lead,
   .hero-slide .hero__conversion,
   .hero-slide .hero__cta-wrap {
-    transform: none !important;
-    will-change: auto;
+    transform: none;
   }
 
   .hero__bar-btn.is-active .hero__bar-fill {

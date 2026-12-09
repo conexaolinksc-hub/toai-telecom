@@ -2,12 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { usePointerGlow } from '../composables/usePointerGlow.js'
-import { useScrollDepth } from '../composables/useScrollDepth.js'
 import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
 
 const { onPointerMove: handleGlowMove, onPointerLeave: handleGlowLeave } = usePointerGlow()
-const businessRef = ref(null)
-useScrollDepth(businessRef, { mode: 'section' })
 
 const props = defineProps({
   solutions: {
@@ -27,19 +24,13 @@ const BG_SWITCH_INTERVAL_MS = 8000
 const backgroundSlides = [
   {
     id: 'eventos',
-    bgSrc: publicAsset('images/empresas-eventos-bg.webp'),
-    fgSrc: publicAsset('images/empresas-eventos-fg.png'),
-    width: 1024,
-    height: 571,
+    src: publicAsset('images/banner-empresas-studio.webp'),
     alt: 'Equipe operando transmissão e internet em evento ao vivo pela Toaí Telecom',
     photoClass: 'b2b-banner__photo--events',
   },
   {
     id: 'hotelaria',
-    bgSrc: publicAsset('images/empresas-hotelaria-bg.jpg'),
-    fgSrc: publicAsset('images/empresas-hotelaria-fg.png'),
-    width: 1024,
-    height: 317,
+    src: publicAsset('images/banner-empresas-hotelaria.jpg'),
     alt: 'Hóspedes e recepção de hotel conectados com internet Toaí Telecom',
     photoClass: 'b2b-banner__photo--hotel',
   },
@@ -105,12 +96,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section
-    id="empresas"
-    ref="businessRef"
-    class="section section--primary business-v3"
-    aria-labelledby="empresas-v3-heading"
-  >
+  <section id="empresas" class="section section--primary business-v3" aria-labelledby="empresas-v3-heading">
     <div class="container">
       <div
         v-reveal
@@ -131,39 +117,18 @@ onBeforeUnmount(() => {
         />
 
         <div class="b2b-banner__media">
-          <div
+          <img
             v-for="(slide, idx) in backgroundSlides"
             :key="slide.id"
-            class="b2b-slide-layer"
-            :class="{ 'is-active': idx === activeBgIndex }"
+            :src="slide.src"
+            :alt="idx === activeBgIndex ? slide.alt : ''"
             :aria-hidden="idx !== activeBgIndex ? 'true' : undefined"
-          >
-            <div class="b2b-depth__layer b2b-depth__layer--bg">
-              <img
-                :src="slide.bgSrc"
-                alt=""
-                :width="slide.width"
-                :height="slide.height"
-                loading="lazy"
-                decoding="async"
-                class="b2b-banner__photo"
-                :class="slide.photoClass"
-              />
-            </div>
-            <div class="b2b-depth__atmo"></div>
-            <div class="b2b-depth__layer b2b-depth__layer--fg">
-              <img
-                :src="slide.fgSrc"
-                :alt="idx === activeBgIndex ? slide.alt : ''"
-                :width="slide.width"
-                :height="slide.height"
-                loading="lazy"
-                decoding="async"
-                class="b2b-banner__photo b2b-banner__photo--fg"
-                :class="slide.photoClass"
-              />
-            </div>
-          </div>
+            width="1024"
+            height="571"
+            loading="lazy"
+            class="b2b-banner__photo"
+            :class="[slide.photoClass, { 'is-active': idx === activeBgIndex }]"
+          />
           <span class="b2b-banner__fade" aria-hidden="true"></span>
         </div>
 
@@ -282,65 +247,18 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.b2b-slide-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 750ms var(--ease-studio);
-  pointer-events: none;
-}
-
-.b2b-slide-layer.is-active {
-  opacity: 1;
-}
-
-.b2b-depth__layer {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-  pointer-events: none;
-}
-
-.b2b-depth__layer--bg {
-  transform: translate3d(
-      calc((var(--sc-p, 0.5) - 0.5) * -14px),
-      calc((var(--sc-p, 0.5) - 0.5) * -8px),
-      0
-    )
-    scale(calc(1.02 + (var(--sc-p, 0.5) - 0.5) * 0.03));
-  transform-origin: 65% 55%;
-}
-
-.b2b-depth__atmo {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 74% 38%,
-    rgba(21, 132, 232, 0.20) 0%,
-    rgba(3, 18, 79, 0.34) 74%
-  );
-  opacity: calc(0.18 + var(--sc-p, 0.5) * 0.54);
-  pointer-events: none;
-}
-
-.b2b-depth__layer--fg {
-  transform: translate3d(
-      calc((var(--sc-p, 0.5) - 0.5) * 16px),
-      calc((var(--sc-p, 0.5) - 0.5) * 4px),
-      0
-    )
-    scale(calc(1.01 + (var(--sc-p, 0.5) - 0.5) * 0.055));
-  transform-origin: 70% 100%;
-}
-
 .b2b-banner__photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
   object-fit: cover;
   display: block;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 750ms var(--ease-studio),
+    transform 750ms var(--ease-studio);
 }
 
 .b2b-banner__photo--events {
@@ -351,9 +269,18 @@ onBeforeUnmount(() => {
   object-position: right center;
 }
 
+.b2b-banner__photo.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.b2b-banner:hover .b2b-banner__photo.is-active {
+  transform: scale(1.035);
+}
+
 .b2b-banner__fade {
   position: absolute;
-  inset: -2px;
+  inset: 0;
   background: linear-gradient(
     90deg,
     #03124F 0%,
@@ -503,18 +430,6 @@ onBeforeUnmount(() => {
 @media (max-width: 560px) {
   .b2b-banner__cta .btn {
     width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .b2b-slide-layer {
-    transition: none;
-  }
-
-  .b2b-depth__layer--bg,
-  .b2b-depth__layer--fg {
-    transform: none !important;
-    will-change: auto;
   }
 }
 </style>
