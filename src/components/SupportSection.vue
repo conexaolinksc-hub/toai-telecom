@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowUpRight } from 'lucide-vue-next'
+import { useScrollDepth } from '../composables/useScrollDepth.js'
 import { CHANNELS, SUPPORT_CENTER, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
 
 const props = defineProps({
@@ -16,7 +17,11 @@ const props = defineProps({
 
 const emit = defineEmits(['open-assistant'])
 
-const fleetBannerSrc = computed(() => publicAsset('images/banner-frota-strada.webp'))
+const supportRef = ref(null)
+useScrollDepth(supportRef, { mode: 'section' })
+
+const fleetBgSrc = computed(() => publicAsset('images/frota-strada-bg.webp'))
+const fleetTruckSrc = computed(() => publicAsset('images/toai-strada-cutout.webp'))
 const brandSymbolSrc = computed(() => publicAsset('brand/symbol-smile.svg'))
 
 const secondCopyHref = computed(() =>
@@ -33,7 +38,12 @@ function openResumeProtocol() {
 </script>
 
 <template>
-  <section id="atendimento" class="section section--secondary support-v3" aria-labelledby="support-v3-heading">
+  <section
+    id="atendimento"
+    ref="supportRef"
+    class="section section--secondary support-v3"
+    aria-labelledby="support-v3-heading"
+  >
     <img
       :src="brandSymbolSrc"
       alt=""
@@ -46,14 +56,32 @@ function openResumeProtocol() {
 
     <div class="container support-v3__grid">
       <div v-reveal.left class="support-v3__frame">
-        <img
-          :src="fleetBannerSrc"
-          alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
-          width="952"
-          height="717"
-          class="support-v3__photo"
-          loading="lazy"
-        />
+        <div class="strada-depth__stage">
+          <div class="strada-depth__card-clip" aria-hidden="true">
+            <img
+              :src="fleetBgSrc"
+              alt=""
+              width="952"
+              height="717"
+              class="strada-depth__bg-img"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="strada-depth__atmo"></div>
+          </div>
+
+          <div class="strada-depth__shadow" aria-hidden="true"></div>
+
+          <img
+            :src="fleetTruckSrc"
+            alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
+            width="460"
+            height="254"
+            class="strada-depth__truck"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
 
       <div v-reveal="80" class="support-v3__editorial">
@@ -153,19 +181,95 @@ function openResumeProtocol() {
   justify-content: center;
 }
 
-.support-v3__photo {
+.strada-depth__stage {
+  position: relative;
   width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 16px 32px rgba(4, 25, 132, 0.10));
-  transition:
-    transform 420ms var(--ease-studio),
-    filter 420ms var(--ease-studio);
+  aspect-ratio: 952 / 717;
+  overflow: visible;
 }
 
-.support-v3__frame:hover .support-v3__photo {
-  transform: translateY(-4px) scale(1.015);
-  filter: drop-shadow(0 22px 38px rgba(4, 25, 132, 0.15));
+.strada-depth__card-clip {
+  position: absolute;
+  top: 0.4%;
+  bottom: 0.4%;
+  left: 0.4%;
+  width: 87.8%;
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: 0 18px 36px rgba(4, 25, 132, 0.12);
+}
+
+.strada-depth__bg-img {
+  position: absolute;
+  top: 0;
+  left: -3%;
+  width: 118%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  transform: translate3d(
+      calc((var(--sc-p, 0.5) - 0.5) * -28px),
+      0,
+      0
+    )
+    scale(1.04);
+  will-change: transform;
+}
+
+.strada-depth__atmo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(26, 151, 243, 0.14) 0%,
+    rgba(4, 25, 132, 0.22) 100%
+  );
+  opacity: calc(0.18 + var(--sc-p, 0.5) * 0.45);
+  pointer-events: none;
+}
+
+.strada-depth__shadow {
+  position: absolute;
+  left: 7%;
+  right: 2%;
+  bottom: 3.5%;
+  height: 9%;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(2, 15, 83, 0.34) 0%,
+    rgba(2, 15, 83, 0.12) 52%,
+    transparent 76%
+  );
+  filter: blur(4px);
+  transform: translate3d(
+    calc((var(--sc-p, 0.5) - 0.5) * 24px),
+    0,
+    0
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+
+.strada-depth__truck {
+  position: absolute;
+  right: -1%;
+  bottom: 4.5%;
+  width: 90%;
+  max-width: none;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 28px rgba(4, 25, 132, 0.18));
+  transform: translate3d(
+      calc((var(--sc-p, 0.5) - 0.5) * 28px),
+      calc((var(--sc-p, 0.5) - 0.5) * -4px),
+      0
+    )
+    scale(calc(1 + (var(--sc-p, 0.5) - 0.5) * 0.045));
+  transform-origin: 65% 85%;
+  will-change: transform;
+  pointer-events: none;
 }
 
 .support-v3__editorial {
@@ -244,10 +348,24 @@ function openResumeProtocol() {
     grid-template-columns: 1fr;
   }
 
+  .strada-depth__truck {
+    right: 0;
+    width: 89%;
+  }
+
   .support-v3__brand-mark {
     width: 240px;
     right: -28px;
     bottom: -28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strada-depth__bg-img,
+  .strada-depth__shadow,
+  .strada-depth__truck {
+    transform: none !important;
+    will-change: auto;
   }
 }
 </style>
