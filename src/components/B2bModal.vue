@@ -329,6 +329,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <button
+                  v-if="isSubmitted"
                   type="button"
                   class="b2b-protocol-btn"
                   :title="`Copiar protocolo ${protocolCode}`"
@@ -529,10 +530,6 @@ onBeforeUnmount(() => {
 
           <!-- Rodapé com 1 único CTA primário -->
           <footer v-if="!isSubmitted" class="b2b-footer">
-            <span class="b2b-footer__meta">
-              Quem responde é nosso time técnico. Prefere ligar? {{ props.channels.whatsappDisplay }}
-            </span>
-
             <button type="submit" form="b2b-briefing-form" class="btn btn--cta">
               Revisar pedido
               <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
@@ -674,11 +671,26 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
+  border-radius: 25px 25px 25px 0;
+  background-color: #F1F5F9;
 }
 
 .b2b-segmented__option {
   width: 100%;
   padding-inline: 0.75rem;
+}
+
+.b2b-form .field-input {
+  border-radius: 12px 12px 12px 0;
+  border: 1px solid #CBD5E1;
+}
+
+.b2b-form .field-input:focus {
+  border-color: var(--border-focus);
+}
+
+.b2b-form .field-input--error {
+  border-color: var(--status-error);
 }
 
 .b2b-fields-grid {
@@ -774,18 +786,13 @@ onBeforeUnmount(() => {
 
 .b2b-footer {
   padding: var(--space-4) var(--space-8);
-  background-color: var(--surface-secondary);
+  background-color: var(--surface-subtle);
+  border-top: 1px solid var(--border-line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-3);
-}
-
-.b2b-footer__meta {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-muted);
 }
 
 .b2b-fade-enter-active,

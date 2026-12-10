@@ -52,7 +52,7 @@ export const BRAND_INFO = {
     frotaStrada: publicAsset('images/banner-frota-strada.webp'),
     empresasStudio: publicAsset('images/banner-empresas-studio.webp'),
     empresasHotelaria: publicAsset('images/banner-empresas-hotelaria.jpg'),
-    mascoteTecnico: publicAsset('images/mascote-tecnico-toai.png'),
+    mascoteTecnico: publicAsset('images/mascote-tecnico-toai.webp'),
   },
 }
 
@@ -107,16 +107,13 @@ export function generateToaiProtocol() {
 }
 
 export const NAV_LINKS = [
-  { id: 'planos', label: 'Planos', href: '#planos' },
-  { id: 'movel', label: 'Toaí Móvel', href: '#movel' },
+  { id: 'inicio', label: 'Para você', href: '#inicio' },
+  { id: 'empresas', label: 'Para empresas', href: '#empresas' },
   { id: 'atendimento', label: 'Atendimento', href: '#atendimento' },
-  { id: 'empresas', label: 'Empresas', href: '#empresas' },
-  { id: 'blog', label: 'Blog', href: '#blog' },
 ]
 
 /* --------------------------------------------------------------------------
-   PLANOS RESIDENCIAIS OFICIAIS (100, 300 e 600 Mega)
-   Sem apps inclusos; 3 benefícios curtos e diretos de 1 linha por card
+   PLANOS RESIDENCIAIS OFICIAIS V2 (100, 300, 600 e 800 Mega)
    -------------------------------------------------------------------------- */
 export const PLAN_COMPARISON_ROWS = [
   { key: 'usage', label: 'Perfil de uso' },
@@ -128,7 +125,7 @@ export const RESIDENTIAL_PLANS = [
   {
     id: '100',
     ixcPlanId: 'TOAI-RES-100',
-    name: 'Redes sociais, estudos e streaming',
+    name: 'Navegue, estude e assista com tranquilidade.',
     tierLabel: 'Essencial',
     badge: null,
     featured: false,
@@ -145,15 +142,15 @@ export const RESIDENTIAL_PLANS = [
     wifiIncluded: true,
     wifiSpec: 'Roteador Wi-Fi incluso',
     audience: 'Essencial',
-    shortDescription: 'Redes sociais, estudos e streaming.',
-    ctaLabel: 'Quero o 100 Mega',
+    shortDescription: 'Navegue, estude e assista com tranquilidade.',
+    ctaLabel: 'Quero 100 Mega',
     highlights: [
-      'Redes sociais, estudos e streaming',
+      'Navegue, estude e assista com tranquilidade',
       'Roteador Wi-Fi incluso',
       'Instalação grátis',
     ],
     features: [
-      { key: 'usage', label: 'Redes sociais, estudos e streaming', included: true },
+      { key: 'usage', label: 'Navegue, estude e assista com tranquilidade', included: true },
       { key: 'wifi', label: 'Roteador Wi-Fi incluso', included: true },
       { key: 'support', label: 'Instalação grátis', included: true },
     ],
@@ -161,8 +158,8 @@ export const RESIDENTIAL_PLANS = [
   {
     id: '300',
     ixcPlanId: 'TOAI-RES-300',
-    name: 'Home office, videochamadas e TV 4K',
-    tierLabel: 'Casa conectada',
+    name: 'Para trabalhar, assistir e conectar vários dispositivos.',
+    tierLabel: 'Mais ritmo',
     badge: null,
     featured: false,
     speedNumber: '300',
@@ -177,16 +174,16 @@ export const RESIDENTIAL_PLANS = [
     priceFormatted: 'R$ 89,90',
     wifiIncluded: true,
     wifiSpec: 'Roteador Wi-Fi incluso',
-    audience: 'Casa conectada',
-    shortDescription: 'Home office, videochamadas e TV 4K.',
-    ctaLabel: 'Quero o 300 Mega',
+    audience: 'Mais ritmo',
+    shortDescription: 'Para trabalhar, assistir e conectar vários dispositivos.',
+    ctaLabel: 'Quero 300 Mega',
     highlights: [
-      'Home office, videochamadas e TV 4K',
+      'Para trabalhar, assistir e conectar vários dispositivos',
       'Roteador Wi-Fi incluso',
       'Instalação grátis',
     ],
     features: [
-      { key: 'usage', label: 'Home office, videochamadas e TV 4K', included: true },
+      { key: 'usage', label: 'Para trabalhar, assistir e conectar vários dispositivos', included: true },
       { key: 'wifi', label: 'Roteador Wi-Fi incluso', included: true },
       { key: 'support', label: 'Instalação grátis', included: true },
     ],
@@ -194,9 +191,9 @@ export const RESIDENTIAL_PLANS = [
   {
     id: '600',
     ixcPlanId: 'TOAI-RES-600',
-    name: 'Várias telas, jogos e 4K ao mesmo tempo',
-    tierLabel: 'Mais escolhido',
-    badge: 'Mais escolhido',
+    name: 'Jogos online, vídeos em 4K e várias pessoas conectadas.',
+    tierLabel: 'Casa conectada',
+    badge: 'Casa conectada',
     featured: true,
     speedNumber: '600',
     speedUnit: 'Mega',
@@ -210,18 +207,18 @@ export const RESIDENTIAL_PLANS = [
     priceFormatted: 'R$ 99,90',
     wifiIncluded: true,
     wifiSpec: 'Wi-Fi de maior alcance incluso',
-    audience: 'Mais escolhido',
-    shortDescription: 'Várias telas, jogos e 4K ao mesmo tempo.',
-    ctaLabel: 'Quero o 600 Mega',
+    audience: 'Casa conectada',
+    shortDescription: 'Jogos online, vídeos em 4K e várias pessoas conectadas.',
+    ctaLabel: 'Quero 600 Mega',
     highlights: [
-      'Várias telas, jogos e 4K ao mesmo tempo',
+      'Jogos online, vídeos em 4K e várias pessoas conectadas',
       'Wi-Fi de maior alcance incluso',
       'Instalação grátis e suporte prioritário',
     ],
     features: [
       {
         key: 'usage',
-        label: 'Várias telas, jogos e 4K ao mesmo tempo',
+        label: 'Jogos online, vídeos em 4K e várias pessoas conectadas',
         included: true,
         emphasized: true,
       },
@@ -237,6 +234,39 @@ export const RESIDENTIAL_PLANS = [
         included: true,
         emphasized: true,
       },
+    ],
+  },
+  {
+    id: '800',
+    ixcPlanId: 'TOAI-RES-800',
+    name: 'Mais velocidade para casas com muitos dispositivos.',
+    tierLabel: 'Mais velocidade',
+    badge: null,
+    featured: false,
+    speedNumber: '800',
+    speedUnit: 'Mega',
+    downloadMbps: 800,
+    uploadMbps: 400,
+    monthlyPrice: 104.9,
+    priceCurrency: 'R$',
+    priceAmount: '104',
+    priceCents: ',90',
+    pricePeriod: '/mês',
+    priceFormatted: 'R$ 104,90',
+    wifiIncluded: true,
+    wifiSpec: 'Wi-Fi de alta capacidade incluso',
+    audience: 'Mais velocidade',
+    shortDescription: 'Mais velocidade para casas com muitos dispositivos.',
+    ctaLabel: 'Quero 800 Mega',
+    highlights: [
+      'Mais velocidade para casas com muitos dispositivos',
+      'Wi-Fi de alta capacidade incluso',
+      'Instalação grátis e suporte prioritário',
+    ],
+    features: [
+      { key: 'usage', label: 'Mais velocidade para casas com muitos dispositivos', included: true },
+      { key: 'wifi', label: 'Wi-Fi de alta capacidade incluso', included: true },
+      { key: 'support', label: 'Instalação grátis e suporte prioritário', included: true },
     ],
   },
 ]
@@ -407,38 +437,324 @@ export const SUPPORT_CENTER = {
 }
 
 /* --------------------------------------------------------------------------
-   BLOG DICAS DO TÉCNICO (Atalho editorial na Home e na Área do cliente)
+   BLOG DICAS DO TÉCNICO (Atalho editorial na Home e páginas individuais)
    -------------------------------------------------------------------------- */
 export const BLOG_TECH_TIPS = [
   {
     id: 'dicas-wifi',
     title: '5 dicas de Wi-Fi',
+    fullTitle: '5 Dicas de Conectividade para Melhorar seu Wi-Fi!',
     summary: 'Guia prático para otimizar sua navegação diária.',
-    image: publicAsset('images/blog-dicas-wifi.jpg'),
+    author: 'Equipe Técnica Toaí Telecom',
+    readTime: '3 min',
+    image: publicAsset('images/blog-dicas-wifi.webp'),
     alt: 'Ambiente residencial com boa cobertura de Wi-Fi',
+    intro: [
+      'Você já teve a sensação de que a sua internet não está rendendo o esperado, mesmo com um ótimo plano contratado? Na maioria das vezes, o problema não está na velocidade que chega até a sua residência, mas sim na forma como o sinal Wi-Fi está sendo distribuído pelos cômodos da casa.',
+      'Para ajudar você a tirar o máximo proveito da sua conexão, nosso time técnico separou 5 dicas simples e fáceis de aplicar hoje mesmo:',
+    ],
+    sections: [
+      {
+        heading: '1. A posição do roteador faz toda a diferença',
+        paragraphs: [
+          'O maior erro é esconder o roteador dentro de armários, gavetas, atrás da TV ou no chão. O sinal Wi-Fi se propaga em ondas pelo ar. Portanto, coloque o aparelho em um local central da casa, de preferência em uma posição alta e livre de obstáculos físicos.',
+        ],
+      },
+      {
+        heading: '2. Fuja das interferências',
+        paragraphs: [
+          'Você sabia que alguns eletrodomésticos podem "brigar" com o seu Wi-Fi? Fornos micro-ondas, telefones sem fio antigos, babás eletrônicas e até grandes espelhos ou aquários podem enfraquecer o sinal. Mantenha seu roteador longe deles.',
+        ],
+      },
+      {
+        heading: '3. Saiba escolher: 2.4GHz ou 5GHz?',
+        paragraphs: [
+          'A grande maioria dos roteadores modernos transmite o sinal em duas redes:',
+        ],
+        bullets: [
+          'Rede 5GHz: oferece velocidade máxima, ideal para vídeos em alta resolução e jogos, mas tem um alcance menor. É ideal para usar no mesmo cômodo onde está o roteador.',
+          'Rede 2.4GHz: é um pouco mais lenta, mas o sinal vai muito mais longe e atravessa paredes com maior facilidade. É a melhor opção para cômodos mais distantes.',
+        ],
+      },
+      {
+        heading: '4. Dê uma pausa para o seu equipamento',
+        paragraphs: [
+          'Assim como um celular ou computador, o roteador também acumula processos. Desligá-lo da tomada, esperar 30 segundos e ligá-lo novamente ajuda a limpar a memória e pode resolver travamentos e lentidões instantaneamente.',
+        ],
+      },
+      {
+        heading: '5. Controle os "Vampiros de Banda"',
+        paragraphs: [
+          'Celulares antigos não utilizados, Smart TVs conectadas em segundo plano e tablets na gaveta podem estar consumindo sua internet com atualizações automáticas. Desconecte do Wi-Fi os aparelhos que você não utiliza com frequência.',
+        ],
+      },
+    ],
+    closingHeading: 'Quer extrair ainda mais velocidade em casa?',
+    closingText:
+      'Se mesmo aplicando essas dicas você sentir que precisa de mais velocidade para suprir a demanda da família toda, fale com a equipe da Toaí Telecom e conheça nossos planos de ultravelocidade.',
+    ctaType: 'plans',
+    ctaLabel: 'Conhecer nossos planos',
   },
   {
     id: 'internet-lenta-plano',
     title: 'Internet lenta ou plano pequeno?',
+    fullTitle: 'Internet Lenta ou Plano Pequeno? Descubra a Verdade',
     summary: 'Como saber a hora certa de aumentar o plano.',
-    image: publicAsset('images/blog-plano-velocidade.jpg'),
+    author: 'Equipe Técnica Toaí Telecom',
+    readTime: '4 min',
+    image: publicAsset('images/blog-plano-velocidade.webp'),
     alt: 'Casa conectada com vários dispositivos usando internet fibra',
+    intro: [
+      'Você senta no sofá para assistir àquela série em 4K e a temida "rodinha de carregamento" aparece. A primeira coisa que vem à mente é: "Minha internet está lenta!". Mas será que a culpa é realmente do sinal, ou o seu plano de internet simplesmente ficou pequeno para a sua casa?',
+      'Nas instalações e manutenções de rede feitas diariamente pela nossa equipe, um padrão se repete: muitas vezes o cliente acredita que a internet tem falhas, quando, na verdade, a matemática do consumo simplesmente não fecha. Entenda o porquê.',
+    ],
+    sections: [
+      {
+        heading: 'A matemática dos aparelhos: a internet é dividida',
+        paragraphs: [
+          'Pare e conte: quantos dispositivos estão conectados ao seu Wi-Fi neste exato momento? A lista costuma ser maior do que imaginamos:',
+        ],
+        bullets: [
+          'Smartphones de toda a família;',
+          'Smart TVs na sala e no quarto;',
+          'Videogames ou PCs gamers;',
+          'Notebooks de trabalho e estudos;',
+          'Dispositivos de casa inteligente (lâmpadas, câmeras, tomadas e assistentes virtuais).',
+        ],
+      },
+      {
+        heading: 'A divisão de banda na prática',
+        paragraphs: [
+          'A regra de ouro da conectividade é que a sua internet não é multiplicada, ela é dividida. Se vários aparelhos fazem downloads pesados ou consomem vídeos ao mesmo tempo em um plano menor, cada um recebe apenas uma fatia menor da banda.',
+        ],
+      },
+      {
+        heading: 'Qual é o seu perfil de uso?',
+        paragraphs: [
+          'A forma como você e sua família utilizam a rede determina diretamente a necessidade de velocidade. Avalie em qual cenário sua casa se encaixa:',
+        ],
+        bullets: [
+          'Uso básico: troca de mensagens de texto, redes sociais e leitura de e-mails. Para esse perfil, planos iniciais dão conta com tranquilidade.',
+          'Uso intenso: trabalho constante com arquivos na nuvem, reuniões em vídeo, jogos competitivos online ou streaming em 4K simultâneo. Aqui, planos mais robustos fazem toda a diferença.',
+        ],
+      },
+      {
+        heading: 'O teste de fogo: como ter certeza?',
+        paragraphs: [
+          'Antes de se frustrar com a conexão, faça o teste definitivo: desligue o Wi-Fi do seu computador, conecte-o diretamente ao roteador com um cabo de rede e meça a velocidade.',
+          'Se a velocidade contratada chega perfeitamente no cabo, mas o Wi-Fi começa a travar na hora em que toda a família chega em casa e conecta os celulares, o diagnóstico é claro: vale atualizar o seu plano ou melhorar o alcance do Wi-Fi.',
+        ],
+      },
+      {
+        heading: 'A tecnologia evolui, e a sua internet precisa acompanhar',
+        paragraphs: [
+          'Nossa necessidade de velocidade cresce a cada dia. De nada adianta ter uma Smart TV de última geração — uma verdadeira "Ferrari" — e tentar rodar com ela em uma conexão limitada.',
+        ],
+      },
+    ],
+    closingHeading: 'Hora de dar um upgrade na sua conexão?',
+    closingText:
+      'Faça um levantamento de quantos aparelhos estão conectados hoje em casa. Se percebeu que é hora de subir de velocidade, confira os planos da Toaí Telecom feitos para o seu ritmo.',
+    ctaType: 'plans',
+    ctaLabel: 'Conferir planos de fibra',
   },
   {
     id: 'proteja-rede-wifi',
     title: 'Proteja sua rede Wi-Fi',
+    fullTitle: 'Proteja sua Rede Wi-Fi: Conexão Segura',
     summary: 'Passos essenciais para blindar sua conexão contra invasores.',
-    image: publicAsset('images/blog-proteja-wifi.jpg'),
+    author: 'Equipe Técnica Toaí Telecom',
+    readTime: '3 min',
+    image: publicAsset('images/blog-proteja-wifi.webp'),
     alt: 'Smartphone e roteador representando segurança na rede Wi-Fi',
+    intro: [
+      'Deixar a sua rede Wi-Fi desprotegida ou com uma senha muito simples é como sair de casa e deixar a porta da frente encostada. Uma rede vulnerável traz dois grandes problemas:',
+      'Internet mais lenta, por permitir que terceiros usem a sua banda sem autorização, e riscos de privacidade, expondo dispositivos conectados na sua rede doméstica.',
+      'Siga estes passos simples recomendados pelos técnicos da Toaí Telecom para blindar a sua conexão:',
+    ],
+    sections: [
+      {
+        heading: '1. Mude a senha e o nome da rede (SSID)',
+        paragraphs: [
+          'Pequenos ajustes na identificação e na senha da rede já fecham a porta para a maioria dos acessos indevidos:',
+        ],
+        bullets: [
+          'Crie uma senha forte: jamais mantenha senhas óbvias ou fáceis de adivinhar. Combine letras maiúsculas, minúsculas, números e símbolos.',
+          'Proteja sua identidade: ao escolher o nome da sua rede Wi-Fi, evite colocar nome completo, telefone ou número do apartamento.',
+        ],
+      },
+      {
+        heading: '2. Crie uma rede para visitantes',
+        paragraphs: [
+          'Vai receber amigos ou fazer uma reunião em casa? Sempre que disponível no roteador, ative uma rede separada para convidados.',
+          'Assim seus visitantes navegam perfeitamente, mas ficam isolados da sua rede principal e dos seus equipamentos particulares.',
+        ],
+      },
+      {
+        heading: '3. Mantenha seus aparelhos atualizados',
+        paragraphs: [
+          'A segurança também começa nos seus próprios dispositivos. Mantenha o sistema operacional do celular, computador e smart TVs sempre em dia para evitar vulnerabilidades locais.',
+        ],
+      },
+    ],
+    closingHeading: 'Precisa de ajuda?',
+    closingText:
+      'Se precisar de auxílio para alterar os dados da sua rede ou trocar a senha do seu Wi-Fi com segurança, o suporte técnico da Toaí Telecom está à disposição pelo WhatsApp.',
+    ctaType: 'whatsapp',
+    ctaLabel: 'Falar com o suporte no WhatsApp',
+    whatsappMessage: 'Olá! Gostaria de ajuda para alterar a senha ou configurar a segurança do meu Wi-Fi Toaí Telecom.',
   },
   {
     id: 'internet-para-gamers',
     title: 'Internet para gamers',
+    fullTitle: 'Internet para Gamers: O Segredo para Jogar sem Lag',
     summary: 'O segredo para jogar com ping baixo e máxima estabilidade.',
-    image: publicAsset('images/blog-gamers.jpg'),
+    author: 'Equipe Técnica Toaí Telecom',
+    readTime: '4 min',
+    image: publicAsset('images/blog-gamers.webp'),
     alt: 'Setup gamer conectado com internet fibra de baixa latência',
+    intro: [
+      'Para quem leva os jogos online a sério — seja no PC, PlayStation, Xbox ou no mobile —, velocidade de download alta não é o único fator que importa para a vitória. Nada é mais frustrante do que o lag na hora decisiva.',
+      'No mundo dos games competitivos, o segredo do sucesso atende por dois nomes: Ping Baixo (latência) e Estabilidade. O ping mede os milissegundos entre o comando no seu controle e a resposta do servidor do jogo. Veja como otimizar sua rede:',
+    ],
+    sections: [
+      {
+        heading: '1. O cabo de rede é obrigatório para PCs e consoles',
+        paragraphs: [
+          'Essa é a regra de ouro do Dicas do Técnico para gamers. O Wi-Fi é excelente para celular e TV, mas sofre micro-interferências pelo ar o tempo todo.',
+          'Se você quer jogar com precisão máxima, conecte seu console ou PC diretamente ao roteador com um cabo de rede de boa qualidade. A estabilidade do ping melhora na hora.',
+        ],
+      },
+      {
+        heading: '2. Joga no mobile? Priorize a rede 5GHz',
+        paragraphs: [
+          'Joga pelo celular e não usa cabo? Garanta que o smartphone esteja conectado na rede Wi-Fi 5GHz e jogue próximo ao roteador. Essa frequência entrega mais velocidade com menos interferência em curtas distâncias.',
+        ],
+      },
+      {
+        heading: '3. Cuidado com downloads em segundo plano',
+        paragraphs: [
+          'Se outros dispositivos estão baixando atualizações pesadas ou fazendo streaming em 4K simultaneamente em um plano apertado, a latência pode oscilar durante a partida.',
+          'Antes de abrir a ranqueada, verifique se Steam, Epic Games, consoles ou atualizações automáticas do sistema não estão puxando banda em silêncio.',
+        ],
+      },
+      {
+        heading: '4. O poder da Fibra Óptica',
+        paragraphs: [
+          'Para ter latência baixa de verdade, a tecnologia da conexão faz toda a diferença. A rede 100% fibra óptica da Toaí Telecom sofre mínima interferência externa e entrega pacotes de dados com estabilidade contínua.',
+        ],
+      },
+    ],
+    closingHeading: 'Chega de passar raiva nas ranqueadas!',
+    closingText:
+      'Quer mais estabilidade e ping baixo para o seu setup? Confira os planos de 600 Mega e 800 Mega da Toaí Telecom e jogue sem interrupções.',
+    ctaType: 'plans',
+    ctaLabel: 'Ver planos ideais para jogar',
   },
 ]
+
+/* --------------------------------------------------------------------------
+   PÁGINA SOBRE NÓS (Adaptada à identidade visual V2 da Toaí Telecom)
+   -------------------------------------------------------------------------- */
+export const ABOUT_PAGE_DATA = {
+  hero: {
+    titlePrefix: 'Conectando pessoas através da ',
+    titleAccent: 'tecnologia.',
+    lead: 'Internet 100% fibra óptica com atendimento local, transparente e próximo de você na Grande Vitória.',
+    photo: publicAsset('images/v2/institucional-fachada.webp'),
+    photoAlt: 'Fachada da central Toaí Telecom na Grande Vitória',
+  },
+  story: {
+    heading: 'Sobre a Toaí Telecom',
+    photo: publicAsset('images/v2/institucional-evento.webp'),
+    photoAlt: 'Equipe e estrutura da Toaí Telecom no Espírito Santo',
+    paragraphs: [
+      {
+        prefix: 'A Toaí Telecom nasceu com o propósito de levar internet ',
+        strong: '100% fibra óptica',
+        suffix: ' com estabilidade real e atendimento próximo para casas, empresas e eventos na Grande Vitória.',
+      },
+      {
+        prefix: 'Operamos com ',
+        strong: 'licença da Anatel (SCM)',
+        suffix: ' e rede própria monitorada, entregando velocidade consistente para trabalhar, estudar, assistir e jogar sem dor de cabeça.',
+      },
+      {
+        prefix: 'Nossa central e nossa equipe técnica ficam no ',
+        strong: 'Espírito Santo',
+        suffix: ', prontas para resolver tudo com agilidade, linguagem clara e gente de verdade do outro lado.',
+      },
+      {
+        prefix: 'Acreditamos que uma boa conexão transforma o dia a dia. Por isso unimos ',
+        strong: 'tecnologia atual, clareza nos planos e respeito',
+        suffix: ' em cada atendimento.',
+      },
+    ],
+  },
+  missionVisionValues: [
+    {
+      id: 'missao',
+      icon: 'Target',
+      tone: 'blue',
+      title: 'Missão',
+      description:
+        'Conectar casas, empresas e eventos com internet 100% fibra óptica de alta estabilidade, unindo tecnologia atual e atendimento humano de verdade.',
+    },
+    {
+      id: 'visao',
+      icon: 'Eye',
+      tone: 'orange',
+      title: 'Visão',
+      description:
+        'Ser a operadora referência em qualidade de conexão, transparência e proximidade na Grande Vitória e em todo o Espírito Santo.',
+    },
+    {
+      id: 'valores',
+      icon: 'HeartHandshake',
+      tone: 'mint',
+      title: 'Valores',
+      description:
+        'Transparência sem letras miúdas, agilidade no suporte, respeito com cada cliente e paixão por inovar todos os dias.',
+    },
+  ],
+  pillars: {
+    heading: 'Nossos pilares',
+    subtitle: 'O que guia cada instalação, cada atendimento e cada plano da Toaí Telecom.',
+    items: [
+      {
+        id: 'preco-velocidade-atendimento',
+        icon: 'Gauge',
+        title: 'Preço, velocidade e atendimento',
+        description:
+          'Preço justo, alta velocidade e ótimo atendimento são nossos pilares. Você não precisa abrir mão da qualidade para pagar menos. Nosso compromisso é com a sua satisfação e confiança.',
+      },
+      {
+        id: 'mais-tecnologia',
+        icon: 'Cpu',
+        title: 'Mais tecnologia',
+        description:
+          'Somos apaixonados por inovação, e isso se reflete na qualidade da sua conexão. Buscamos sempre estar à frente no mercado de telecom para entregar a melhor experiência.',
+      },
+      {
+        id: 'sem-letras-miudas',
+        icon: 'ShieldCheck',
+        title: 'Sem letras miúdas',
+        description:
+          'Transparência é a base da nossa relação. Explicamos planos, prazos e condições com clareza para você fazer escolhas conscientes, sem surpresas e sem pressão.',
+      },
+    ],
+  },
+  careers: {
+    eyebrow: 'Trabalhe conosco',
+    heading: 'Quer fazer parte da nossa equipe?',
+    description:
+      'Estamos sempre em busca de novos talentos no Espírito Santo. Envie seu currículo para uma de nossas vagas.',
+    ctaLabel: 'Enviar currículo',
+    whatsappMessage:
+      'Olá! Vi a página Sobre Nós no site da Toaí Telecom e gostaria de enviar meu currículo para trabalhar com vocês.',
+    emailSubject: 'Currículo - Trabalhe Conosco Toaí Telecom',
+  },
+}
 
 /* --------------------------------------------------------------------------
    PERGUNTAS FREQUENTES (Exclusivas na Área do cliente, 1 a 2 frases curtas)

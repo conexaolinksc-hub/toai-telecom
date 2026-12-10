@@ -1,69 +1,50 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowRight, MapPin } from 'lucide-vue-next'
-import { buildWhatsAppUrl, formatCep, publicAsset } from '../data/siteData.js'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import ScrollSequenceCanvas from './ScrollSequenceCanvas.vue'
+import { publicAsset } from '../data/siteData.js'
 
-const heroCasalSrc = publicAsset('images/hero-casal.webp')
-const heroMovelSrc = publicAsset('images/hero-movel-cafe.webp')
-const heroHomeOfficeSrc = publicAsset('images/hero-homeoffice.webp')
+const CASAL_TOTAL_FRAMES = 62
+const TECNICO_TOTAL_FRAMES = 64
+const EMPREENDEDOR_TOTAL_FRAMES = 64
+const FIRST_STEP_PROGRESS = 0.35
+const LERP_FACTOR = 0.10
 
-const props = defineProps({
-  featuredPlan: {
-    type: Object,
-    default: () => ({
-      id: '600',
-      speedNumber: '600',
-      speedUnit: 'Mega',
-      priceFormatted: 'R$ 99,90',
-    }),
-  },
-  initialCep: {
-    type: String,
-    default: '',
-  },
-})
+const heroSmileArcSrc = publicAsset('icons/v2/hero-smile-arc.svg')
+const whatsappBtnIconSrc = publicAsset('icons/v2/whatsapp-btn-icon.svg')
 
-const emit = defineEmits(['open-assistant'])
+const emit = defineEmits(['open-whatsapp'])
 
 const SLIDE_INTERVAL_MS = 7500
 
 const slides = [
-  { id: 'fibra-casa', ariaLabel: 'Banner 1: Internet residencial' },
-  { id: 'toai-movel', ariaLabel: 'Banner 2: Toaí Móvel' },
-  { id: 'home-office', ariaLabel: 'Banner 3: Trabalhe de casa' },
+  { id: 'fibra-casa', ariaLabel: 'Banner 1: Internet residencial', hasVideo: true },
+  { id: 'atendimento-tecnico', ariaLabel: 'Banner 2: Atendimento residencial', hasVideo: true },
+  { id: 'trabalho', ariaLabel: 'Banner 3: Internet para trabalho', hasVideo: true },
 ]
 
+const heroSectionRef = ref(null)
 const activeSlide = ref(0)
 const isHovered = ref(false)
 const isFocused = ref(false)
 const reducedMotion = ref(false)
-const cepInput = ref(formatCep(props.initialCep || ''))
+const heroProgress = ref(0)
 
 let slideTimer = null
+let rafId = 0
+let currentProgress = 0
+let targetProgress = 0
+let firstStepConsumed = false
+let hadScrolledDown = false
+let trackpadHoldUntil = 0
+let mql = null
 
 const isAutoplayPaused = computed(
-  () =>
-    reducedMotion.value ||
-    isHovered.value ||
-    isFocused.value ||
-    cepInput.value.trim().length > 0
+  () => reducedMotion.value || isHovered.value || isFocused.value
 )
 
-const isCepComplete = computed(() => cepInput.value.replace(/\D/g, '').length === 8)
-
-const salesWhatsappHref = buildWhatsAppUrl(
-  'Olá! Vim pelo site da Toaí Telecom e gostaria de falar com um consultor sobre os planos.'
-)
-
-watch(
-  () => props.initialCep,
-  (nextCep) => {
-    const formatted = formatCep(nextCep || '')
-    if (formatted !== cepInput.value) {
-      cepInput.value = formatted
-    }
-  }
-)
+function clamp01(val) {
+  return val < 0 ? 0 : val > 1 ? 1 : val
+}
 
 function clearSlideTimer() {
   if (slideTimer !== null && typeof window !== 'undefined') {
@@ -78,12 +59,14 @@ function restartSlideTimer() {
   slideTimer = window.setInterval(() => {
     if (!isAutoplayPaused.value) {
       activeSlide.value = (activeSlide.value + 1) % slides.length
+      publishProgress(currentProgress)
     }
   }, SLIDE_INTERVAL_MS)
 }
 
 function goToSlide(index) {
   activeSlide.value = (index + slides.length) % slides.length
+  publishProgress(currentProgress)
   restartSlideTimer()
 }
 
@@ -109,37 +92,204 @@ function handleTouchEnd(event) {
   }
 }
 
-function handleCepInput(event) {
-  const formatted = formatCep(event.target.value)
-  cepInput.value = formatted
-  event.target.value = formatted
+function computeTargetFromScroll() {
+  if (typeof window === 'undefined') return 0
+  const scrollY = window.scrollY || window.pageYOffset || 0
+  const coarsePointer = Boolean(window.matchMedia?.('(pointer: coarse)').matches)
+  const scrubSpan = window.innerWidth <= 768 ? 400 : 460
+  const hasVideo = Boolean(slides[activeSlide.value]?.hasVideo)
+
+  if (scrollY > 2) {
+    hadScrolledDown = true
+    firstStepConsumed = true
+    const tail = clamp01(scrollY / scrubSpan)
+    if (coarsePointer || !hasVideo) {
+      return tail
+    }
+    return clamp01(FIRST_STEP_PROGRESS + tail * (1 - FIRST_STEP_PROGRESS))
+  }
+
+  if (hadScrolledDown) {
+    hadScrolledDown = false
+    firstStepConsumed = false
+    trackpadHoldUntil = 0
+    return 0
+  }
+
+  return !coarsePointer && hasVideo && firstStepConsumed ? FIRST_STEP_PROGRESS : 0
 }
 
-function handleConsultCoverage() {
-  const formatted = formatCep(cepInput.value)
-  cepInput.value = formatted
-  emit('open-assistant', {
-    cep: formatted,
-    planId: String(props.featuredPlan?.id || '600'),
-  })
+function publishProgress(p) {
+  heroProgress.value = p
+  const el = heroSectionRef.value
+  if (!el) return
+  const totalFrames =
+    activeSlide.value === 0
+      ? CASAL_TOTAL_FRAMES
+      : activeSlide.value === 1
+        ? TECNICO_TOTAL_FRAMES
+        : EMPREENDEDOR_TOTAL_FRAMES
+  el.style.setProperty('--hero-p', p.toFixed(4))
+  el.setAttribute('data-hero-frame', String(Math.round(p * (totalFrames - 1))))
+}
+
+function scheduleTick() {
+  if (!rafId && typeof window !== 'undefined') {
+    rafId = window.requestAnimationFrame(tick)
+  }
+}
+
+function tick() {
+  rafId = 0
+  if (reducedMotion.value) {
+    currentProgress = 0
+    targetProgress = 0
+    firstStepConsumed = false
+    hadScrolledDown = false
+    trackpadHoldUntil = 0
+    publishProgress(0)
+    return
+  }
+
+  const diff = targetProgress - currentProgress
+  if (Math.abs(diff) < 0.0008) {
+    currentProgress = targetProgress
+    publishProgress(currentProgress)
+    return
+  }
+
+  currentProgress += diff * LERP_FACTOR
+  publishProgress(currentProgress)
+  rafId = window.requestAnimationFrame(tick)
+}
+
+function handleWheel(event) {
+  if (typeof window === 'undefined' || reducedMotion.value) return
+  if (window.matchMedia?.('(pointer: coarse)').matches) return
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+  if (document.querySelector('[aria-modal="true"]')) return
+  if (!slides[activeSlide.value]?.hasVideo) return
+
+  const scrollY = window.scrollY || window.pageYOffset || 0
+  if (scrollY > 2) return
+
+  let dy = event.deltaY
+  if (event.deltaMode === 1) {
+    dy *= 32
+  } else if (event.deltaMode === 2) {
+    dy *= 400
+  }
+  if (dy === 0) return
+
+  if (dy > 0) {
+    if (!firstStepConsumed) {
+      event.preventDefault()
+      firstStepConsumed = true
+      if (Math.abs(dy) < 40) {
+        trackpadHoldUntil = performance.now() + 140
+      }
+      targetProgress = FIRST_STEP_PROGRESS
+      scheduleTick()
+      return
+    }
+    if (performance.now() < trackpadHoldUntil) {
+      event.preventDefault()
+      return
+    }
+    return
+  }
+
+  if (firstStepConsumed) {
+    firstStepConsumed = false
+    trackpadHoldUntil = 0
+    targetProgress = 0
+    scheduleTick()
+  }
+}
+
+function handleScrollOrResize() {
+  if (reducedMotion.value) {
+    currentProgress = 0
+    targetProgress = 0
+    firstStepConsumed = false
+    hadScrolledDown = false
+    trackpadHoldUntil = 0
+    publishProgress(0)
+    return
+  }
+  targetProgress = computeTargetFromScroll()
+  scheduleTick()
+}
+
+function handleReducedMotionChange(event) {
+  reducedMotion.value = Boolean(event?.matches)
+  if (reducedMotion.value) {
+    clearSlideTimer()
+    if (rafId && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+    currentProgress = 0
+    targetProgress = 0
+    firstStepConsumed = false
+    hadScrolledDown = false
+    trackpadHoldUntil = 0
+    publishProgress(0)
+  } else {
+    restartSlideTimer()
+    handleScrollOrResize()
+  }
 }
 
 onMounted(() => {
   if (typeof window === 'undefined') return
-  reducedMotion.value = Boolean(
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  )
+  mql = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null
+  reducedMotion.value = Boolean(mql?.matches)
+
+  if (mql) {
+    if (mql.addEventListener) {
+      mql.addEventListener('change', handleReducedMotionChange)
+    } else if (mql.addListener) {
+      mql.addListener(handleReducedMotionChange)
+    }
+  }
+
+  const initialP = reducedMotion.value ? 0 : computeTargetFromScroll()
+  currentProgress = initialP
+  targetProgress = initialP
+  publishProgress(initialP)
+
   restartSlideTimer()
+  window.addEventListener('wheel', handleWheel, { passive: false })
+  window.addEventListener('scroll', handleScrollOrResize, { passive: true })
+  window.addEventListener('resize', handleScrollOrResize, { passive: true })
 })
 
 onBeforeUnmount(() => {
   clearSlideTimer()
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('wheel', handleWheel)
+    window.removeEventListener('scroll', handleScrollOrResize)
+    window.removeEventListener('resize', handleScrollOrResize)
+  }
+  if (mql) {
+    if (mql.removeEventListener) {
+      mql.removeEventListener('change', handleReducedMotionChange)
+    } else if (mql.removeListener) {
+      mql.removeListener(handleReducedMotionChange)
+    }
+  }
+  if (rafId && typeof window !== 'undefined') {
+    window.cancelAnimationFrame(rafId)
+    rafId = 0
+  }
 })
 </script>
 
 <template>
   <section
     id="inicio"
+    ref="heroSectionRef"
     class="hero"
     aria-roledescription="carrossel"
     aria-label="Destaques Toaí Telecom"
@@ -151,7 +301,7 @@ onBeforeUnmount(() => {
     @touchend.passive="handleTouchEnd"
   >
     <div class="hero__slides">
-      <!-- Slide 1: Fibra residencial -->
+      <!-- Slide 1: Fibra residencial (vídeo sincronizado ao scroll) -->
       <article
         id="hero-panel-fibra-casa"
         class="hero-slide"
@@ -160,143 +310,210 @@ onBeforeUnmount(() => {
         :inert="activeSlide !== 0 || undefined"
       >
         <div class="hero-slide__media" aria-hidden="true">
-          <img
-            :src="heroCasalSrc"
-            alt=""
-            width="940"
-            height="571"
-            fetchpriority="high"
-            decoding="async"
-            class="hero-slide__photo hero-slide__photo--casal"
-          />
+          <div class="hero-slide__photo-box">
+            <ScrollSequenceCanvas
+              frame-prefix="videos/hero-casal/frame-"
+              :total-frames="CASAL_TOTAL_FRAMES"
+              :progress="heroProgress"
+              :active="activeSlide === 0"
+              :reduced-motion="reducedMotion"
+              :focal-x="0.56"
+              :focal-y="0.32"
+              :mobile-focal-x="0.47"
+              :mobile-focal-y="0.18"
+              :width="1120"
+              :height="630"
+              fetchpriority="high"
+              :preload-delay-ms="150"
+            />
+          </div>
           <div class="hero-slide__scrim"></div>
         </div>
+
+        <img
+          :src="heroSmileArcSrc"
+          alt=""
+          width="875"
+          height="352"
+          aria-hidden="true"
+          class="hero__smile-arc"
+        />
 
         <div class="container hero-slide__inner">
           <div class="hero-slide__content">
             <h1 class="hero__title">
-              Internet que aproxima tudo <span class="hero__accent">o que importa.</span>
+              Internet que aproxima <span class="hero__accent">o que importa.</span>
             </h1>
 
-            <div class="hero__conversion">
-              <form
-                class="hero__cep-bar"
-                :class="{ 'is-complete': isCepComplete }"
-                novalidate
-                @submit.prevent="handleConsultCoverage"
-              >
-                <div class="hero__cep-field">
-                  <label for="hero-cep-input" class="sr-only">Seu CEP</label>
-                  <span class="hero__cep-pin" aria-hidden="true">
-                    <MapPin :size="18" :stroke-width="2" />
-                  </span>
-                  <input
-                    id="hero-cep-input"
-                    :value="cepInput"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="postal-code"
-                    maxlength="9"
-                    placeholder="Seu CEP"
-                    class="hero__cep-input"
-                    @input="handleCepInput"
-                  />
-                </div>
-
-                <button type="submit" class="btn btn--cta hero__cep-submit">
-                  <span>Ver se chega aqui</span>
-                  <ArrowRight :size="17" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-                </button>
-              </form>
-
-              <p class="hero__alt">
-                Não sabe o CEP?
-                <a :href="salesWhatsappHref" target="_blank" rel="noopener noreferrer">
-                  Chame um vendedor no WhatsApp
-                </a>
-              </p>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- Slide 2: Toaí Móvel -->
-      <article
-        id="hero-panel-toai-movel"
-        class="hero-slide"
-        :class="{ 'is-active': activeSlide === 1 }"
-        :aria-hidden="activeSlide !== 1 ? 'true' : 'false'"
-        :inert="activeSlide !== 1 || undefined"
-      >
-        <div class="hero-slide__media" aria-hidden="true">
-          <img
-            :src="heroMovelSrc"
-            alt=""
-            width="1024"
-            height="571"
-            loading="eager"
-            decoding="async"
-            class="hero-slide__photo hero-slide__photo--movel"
-          />
-          <div class="hero-slide__scrim hero-slide__scrim--movel"></div>
-        </div>
-
-        <div class="container hero-slide__inner">
-          <div class="hero-slide__content">
-            <h2 class="hero__title hero__title--wide">
-              Toaí Móvel: conectado
-              <span class="hero__accent hero__accent--green">onde você estiver.</span>
-            </h2>
-
             <p class="hero__lead">
-              Chip com cobertura nacional e atendimento no WhatsApp.
+              Internet 100% fibra para sua casa.
             </p>
 
-            <div class="hero__cta-wrap">
-              <a href="#movel" class="btn btn--cta">
-                <span>Conhecer o Toaí Móvel</span>
-                <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+            <div class="hero__actions">
+              <button
+                type="button"
+                class="btn btn--mint hero__btn-primary"
+                @click="emit('open-whatsapp')"
+              >
+                <img
+                  :src="whatsappBtnIconSrc"
+                  alt=""
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  class="hero__btn-icon"
+                />
+                <span>Falar no WhatsApp</span>
+              </button>
+
+              <a href="#planos" class="btn btn--outline-light">
+                <span>Ver planos</span>
               </a>
             </div>
           </div>
         </div>
       </article>
 
-      <!-- Slide 3: Trabalhe de casa -->
+      <!-- Slide 2: Técnico em atendimento residencial -->
       <article
-        id="hero-panel-home-office"
+        id="hero-panel-atendimento-tecnico"
+        class="hero-slide"
+        :class="{ 'is-active': activeSlide === 1 }"
+        :aria-hidden="activeSlide !== 1 ? 'true' : 'false'"
+        :inert="activeSlide !== 1 || undefined"
+      >
+        <div class="hero-slide__media" aria-hidden="true">
+          <div class="hero-slide__photo-box hero-slide__photo-box--tecnico">
+            <ScrollSequenceCanvas
+              frame-prefix="videos/hero-tecnico/frame-"
+              :total-frames="TECNICO_TOTAL_FRAMES"
+              :progress="heroProgress"
+              :active="activeSlide === 1"
+              :reduced-motion="reducedMotion"
+              :focal-x="0.25"
+              :focal-y="0.30"
+              :mobile-focal-x="0.42"
+              :mobile-focal-y="0.22"
+              :width="1120"
+              :height="630"
+              fetchpriority="low"
+              :lazy-poster="true"
+            />
+          </div>
+          <div class="hero-slide__scrim hero-slide__scrim--atendimento"></div>
+        </div>
+
+        <img
+          :src="heroSmileArcSrc"
+          alt=""
+          width="875"
+          height="352"
+          aria-hidden="true"
+          class="hero__smile-arc"
+        />
+
+        <div class="container hero-slide__inner">
+          <div class="hero-slide__content">
+            <h2 class="hero__title">
+              Toaí perto <span class="hero__accent">de você.</span>
+            </h2>
+
+            <p class="hero__lead">
+              Atendimento rápido e eficiência fazem parte da nossa missão.
+            </p>
+
+            <div class="hero__actions">
+              <button
+                type="button"
+                class="btn btn--mint hero__btn-primary"
+                @click="emit('open-whatsapp')"
+              >
+                <img
+                  :src="whatsappBtnIconSrc"
+                  alt=""
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  class="hero__btn-icon"
+                />
+                <span>Falar no WhatsApp</span>
+              </button>
+
+              <a href="#atendimento" class="btn btn--outline-light">
+                <span>Ver atendimento</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 3: Internet para trabalho (vídeo Empreendedor sincronizado ao scroll) -->
+      <article
+        id="hero-panel-trabalho"
         class="hero-slide"
         :class="{ 'is-active': activeSlide === 2 }"
         :aria-hidden="activeSlide !== 2 ? 'true' : 'false'"
         :inert="activeSlide !== 2 || undefined"
       >
         <div class="hero-slide__media" aria-hidden="true">
-          <img
-            :src="heroHomeOfficeSrc"
-            alt=""
-            width="1024"
-            height="571"
-            loading="eager"
-            decoding="async"
-            class="hero-slide__photo hero-slide__photo--office"
-          />
+          <div class="hero-slide__photo-box">
+            <ScrollSequenceCanvas
+              frame-prefix="videos/hero-empreendedor/frame-"
+              :total-frames="EMPREENDEDOR_TOTAL_FRAMES"
+              :progress="heroProgress"
+              :active="activeSlide === 2"
+              :reduced-motion="reducedMotion"
+              :focal-x="0.72"
+              :focal-y="0.34"
+              :mobile-focal-x="0.68"
+              :mobile-focal-y="0.28"
+              :width="1120"
+              :height="630"
+              fetchpriority="low"
+              :lazy-poster="true"
+            />
+          </div>
           <div class="hero-slide__scrim"></div>
         </div>
 
+        <img
+          :src="heroSmileArcSrc"
+          alt=""
+          width="875"
+          height="352"
+          aria-hidden="true"
+          class="hero__smile-arc"
+        />
+
         <div class="container hero-slide__inner">
           <div class="hero-slide__content">
-            <h2 class="hero__title hero__title--wide">
-              Trabalhe de casa <span class="hero__accent">sem travar.</span>
+            <h2 class="hero__title">
+              Internet para trabalhar <span class="hero__accent">sem travar.</span>
             </h2>
 
             <p class="hero__lead">
-              Internet rápida e estável para reuniões, estudos e lazer.
+              Fibra rápida e estável para atender clientes, vender e produzir sem parar.
             </p>
 
-            <div class="hero__cta-wrap">
-              <a href="#planos" class="btn btn--cta">
+            <div class="hero__actions">
+              <button
+                type="button"
+                class="btn btn--mint hero__btn-primary"
+                @click="emit('open-whatsapp')"
+              >
+                <img
+                  :src="whatsappBtnIconSrc"
+                  alt=""
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  class="hero__btn-icon"
+                />
+                <span>Falar no WhatsApp</span>
+              </button>
+
+              <a href="#planos" class="btn btn--outline-light">
                 <span>Ver planos</span>
-                <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -304,34 +521,36 @@ onBeforeUnmount(() => {
       </article>
     </div>
 
-    <!-- Indicadores minimalistas em 3 barrinhas clicáveis (zero tags textuais e zero setas) -->
+    <!-- Controles do carrossel alinhados ao padrão V2: 3 indicadores -->
     <div class="hero__controls-band">
       <div class="container hero__controls-inner">
-        <div class="hero__bars" role="tablist" aria-label="Navegação de destaques">
-          <button
-            v-for="(slide, idx) in slides"
-            :key="slide.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeSlide === idx ? 'true' : 'false'"
-            :aria-controls="`hero-panel-${slide.id}`"
-            :aria-label="slide.ariaLabel"
-            class="hero__bar-btn"
-            :class="{
-              'is-active': activeSlide === idx,
-              'is-paused': activeSlide === idx && isAutoplayPaused,
-            }"
-            @click="goToSlide(idx)"
-            @keydown.left.prevent="goToSlide(idx - 1)"
-            @keydown.right.prevent="goToSlide(idx + 1)"
-          >
-            <span class="hero__bar-track" aria-hidden="true">
-              <span
-                :key="activeSlide === idx ? `fill-${idx}-${activeSlide}` : `idle-${idx}`"
-                class="hero__bar-fill"
-              ></span>
-            </span>
-          </button>
+        <div class="hero__controls-group">
+          <div class="hero__bars" role="tablist" aria-label="Navegação de destaques">
+            <button
+              v-for="(slide, idx) in slides"
+              :key="slide.id"
+              type="button"
+              role="tab"
+              :aria-selected="activeSlide === idx ? 'true' : 'false'"
+              :aria-controls="`hero-panel-${slide.id}`"
+              :aria-label="slide.ariaLabel"
+              class="hero__bar-btn"
+              :class="{
+                'is-active': activeSlide === idx,
+                'is-paused': activeSlide === idx && isAutoplayPaused,
+              }"
+              @click="goToSlide(idx)"
+              @keydown.left.prevent="goToSlide(idx - 1)"
+              @keydown.right.prevent="goToSlide(idx + 1)"
+            >
+              <span class="hero__bar-track" aria-hidden="true">
+                <span
+                  :key="activeSlide === idx ? `fill-${idx}-${activeSlide}` : `idle-${idx}`"
+                  class="hero__bar-fill"
+                ></span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -339,11 +558,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Altura 100% fixa: zero variação entre os 3 slides */
 .hero {
   position: relative;
   width: 100%;
-  height: 600px;
+  height: 560px;
   overflow: hidden;
   background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
@@ -386,30 +604,28 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.hero-slide__photo {
+.hero-slide__photo-box {
   position: absolute;
-  top: 0;
+  top: -90px;
   right: 0;
-  bottom: 0;
-  width: 78%;
-  height: 100%;
+  width: 74%;
+  height: calc(100% + 90px);
   max-width: none;
-  object-fit: cover;
-  transform: scale(1.045);
-  transition: transform 750ms var(--ease-studio);
+  transform: translate3d(0, calc(var(--hero-p, 0) * 90px), 0);
+  will-change: transform;
 }
 
-.hero-slide.is-active .hero-slide__photo {
-  transform: scale(1);
+.hero-slide__photo-box--tecnico {
+  width: 68%;
 }
 
 .hero-slide .hero__title,
 .hero-slide .hero__lead,
-.hero-slide .hero__conversion,
-.hero-slide .hero__cta-wrap {
+.hero-slide .hero__actions {
   opacity: 0;
   transform: translateY(12px);
   transition:
@@ -418,249 +634,136 @@ onBeforeUnmount(() => {
 }
 
 .hero-slide .hero__lead,
-.hero-slide .hero__conversion,
-.hero-slide .hero__cta-wrap {
+.hero-slide .hero__actions {
   transition-delay: 50ms;
 }
 
 .hero-slide.is-active .hero__title,
 .hero-slide.is-active .hero__lead,
-.hero-slide.is-active .hero__conversion,
-.hero-slide.is-active .hero__cta-wrap {
+.hero-slide.is-active .hero__actions {
   opacity: 1;
   transform: translateY(0);
-}
-
-.hero-slide__photo--casal {
-  object-position: 62% 24%;
-}
-
-.hero-slide__photo--movel {
-  object-position: 66% 24%;
-}
-
-.hero-slide__photo--office {
-  object-position: 64% 22%;
 }
 
 .hero-slide__scrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
     linear-gradient(
       180deg,
-      rgba(2, 15, 83, 0.16) 0%,
-      rgba(2, 15, 83, 0) 20%,
-      rgba(2, 15, 83, 0) 80%,
-      rgba(2, 15, 83, 0.66) 100%
+      rgba(2, 15, 83, 0) 70%,
+      rgba(2, 15, 83, 0.8) 100%
     ),
     linear-gradient(
       90deg,
       #020F53 0%,
       #020F53 27%,
-      rgba(3, 18, 92, 0.92) 37%,
-      rgba(4, 25, 132, 0.48) 50%,
-      rgba(4, 25, 132, 0.14) 68%,
-      rgba(4, 25, 132, 0.06) 100%
+      rgba(2, 15, 83, 0.88) 36%,
+      rgba(2, 15, 83, 0.42) 48%,
+      rgba(2, 15, 83, 0) 64%
     );
 }
 
-.hero-slide__scrim--movel {
+.hero-slide__scrim--atendimento {
   background:
     linear-gradient(
       180deg,
-      rgba(2, 15, 83, 0.16) 0%,
-      rgba(2, 15, 83, 0) 20%,
-      rgba(2, 15, 83, 0) 80%,
-      rgba(2, 15, 83, 0.68) 100%
+      rgba(2, 15, 83, 0) 70%,
+      rgba(2, 15, 83, 0.8) 100%
     ),
     linear-gradient(
       90deg,
       #020F53 0%,
-      #020F53 26%,
-      rgba(3, 18, 92, 0.9) 36%,
-      rgba(4, 25, 132, 0.42) 47%,
-      rgba(4, 25, 132, 0.08) 62%,
-      rgba(4, 25, 132, 0.04) 100%
+      #020F53 31%,
+      rgba(2, 15, 83, 0.88) 40%,
+      rgba(2, 15, 83, 0.34) 48%,
+      rgba(2, 15, 83, 0) 58%
     );
+}
+
+.hero__smile-arc {
+  position: absolute;
+  left: -46px;
+  top: 193px;
+  width: 875px;
+  height: 352px;
+  max-width: none;
+  z-index: 2;
+  transform: rotate(11.7deg);
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 .hero-slide__inner {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .hero-slide__content {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   padding-top: 76px;
-  padding-bottom: 52px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
+  gap: 16px;
 }
 
 .hero__title {
   margin: 0;
-  max-width: 11.5ch;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.15rem, 4.1vw, 3.6rem);
-  line-height: 1.03;
-  letter-spacing: -0.035em;
-  color: var(--text-inverse);
-}
-
-.hero__title--wide {
   max-width: 13ch;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.45rem, 4.72vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.036em;
+  color: var(--text-inverse);
 }
 
 .hero__accent {
   display: block;
-  color: #8DC9FF;
-}
-
-.hero__accent--green {
-  color: var(--brand-green-soft, #4ADE80);
+  color: #A8D5FF;
 }
 
 .hero__lead {
   margin: 0;
-  max-width: 44ch;
+  max-width: 42ch;
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(1rem, 1.55vw, 1.375rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #E8F0FF;
 }
 
-.hero__cta-wrap {
+.hero__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 10px;
 }
 
-.hero__conversion {
-  width: 100%;
-  max-width: 520px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.hero__btn-primary {
+  gap: 9px;
 }
 
-.hero__cep-bar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 6px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-primary);
-  box-shadow: 0 16px 36px rgba(2, 15, 83, 0.28);
-  transition:
-    box-shadow var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
-}
-
-.hero__cep-bar:focus-within {
-  transform: translateY(-1px);
-  box-shadow:
-    0 18px 40px rgba(2, 15, 83, 0.34),
-    0 0 0 3px rgba(158, 208, 255, 0.44);
-}
-
-.hero__cep-field {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding-left: 0.5rem;
-}
-
-.hero__cep-pin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+.hero__btn-icon {
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-tint);
-  color: var(--brand-blue);
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
+  display: block;
 }
 
-.hero__cep-bar:focus-within .hero__cep-pin {
-  background-color: var(--brand-blue);
-  color: var(--text-inverse);
-  transform: scale(1.08);
-}
-
-.hero__cep-bar.is-complete .hero__cep-pin {
-  background-color: var(--status-success-bg);
-  color: var(--status-success);
-  transform: scale(1.08);
-}
-
-.hero__cep-input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-
-.hero__cep-input::placeholder {
-  color: var(--text-muted);
-}
-
-.hero__cep-submit {
-  flex-shrink: 0;
-  min-height: 46px;
-  padding: 0.5rem 1.35rem;
-  font-size: var(--text-sm);
-}
-
-.hero__alt {
-  margin: 10px 0 0 8px;
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.hero__alt a {
-  font-weight: 700;
-  color: #9ED0FF;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color var(--duration-fast) var(--ease-studio);
-}
-
-.hero__alt a:hover {
-  color: var(--text-inverse);
-}
-
-/* Barra inferior: apenas as 3 barrinhas minimalistas clicáveis */
 .hero__controls-band {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 42px;
   z-index: 4;
-  padding-block: 10px 16px;
 }
 
 .hero__controls-inner {
@@ -669,47 +772,51 @@ onBeforeUnmount(() => {
   justify-content: flex-start;
 }
 
+.hero__controls-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .hero__bars {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .hero__bar-btn {
   display: inline-flex;
   align-items: center;
-  padding-block: 10px;
+  padding-block: 8px;
   background: transparent;
 }
 
 .hero__bar-track {
   position: relative;
   display: block;
-  width: 28px;
+  width: 20px;
   height: 4px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.32);
+  border-radius: 4px;
+  background-color: rgba(168, 213, 255, 0.7);
   overflow: hidden;
   transition:
     width var(--duration-normal) var(--ease-studio),
-    background-color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
+    background-color var(--duration-fast) var(--ease-studio);
 }
 
 .hero__bar-btn:hover .hero__bar-track {
-  background-color: rgba(255, 255, 255, 0.48);
-  transform: scaleY(1.3);
+  background-color: rgba(255, 255, 255, 0.85);
 }
 
 .hero__bar-btn.is-active .hero__bar-track {
-  width: 52px;
+  width: 32px;
 }
 
 .hero__bar-fill {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: 4px;
   background-color: var(--text-inverse);
   transform: scaleX(0);
   transform-origin: left center;
@@ -735,45 +842,53 @@ onBeforeUnmount(() => {
 
 @media (max-width: 980px) {
   .hero {
-    height: 560px;
+    height: 540px;
   }
 
+  .hero-slide__photo-box,
   .hero-slide__photo {
-    width: 84%;
+    width: 82%;
+  }
+
+  .hero-slide__photo-box--tecnico {
+    width: 76%;
   }
 }
 
 @media (max-width: 768px) {
   .hero {
-    height: 550px;
+    height: 560px;
   }
 
-  .hero-slide__photo {
+  .hero-slide__photo-box {
+    top: 0;
+    bottom: auto;
     width: 100%;
-  }
-
-  .hero-slide__photo--casal {
-    object-position: 64% 18%;
-  }
-
-  .hero-slide__photo--movel {
-    object-position: 56% 18%;
-  }
-
-  .hero-slide__photo--office {
-    object-position: 64% 18%;
+    height: 62%;
+    transform: none;
+    will-change: auto;
   }
 
   .hero-slide__scrim,
-  .hero-slide__scrim--movel {
+  .hero-slide__scrim--atendimento {
     background: linear-gradient(
       180deg,
-      rgba(2, 15, 83, 0.2) 0%,
-      rgba(2, 15, 83, 0.14) 28%,
-      rgba(2, 15, 83, 0.78) 50%,
-      rgba(2, 15, 83, 0.96) 72%,
+      rgba(2, 15, 83, 0.14) 0%,
+      rgba(2, 15, 83, 0.1) 34%,
+      rgba(2, 15, 83, 0.84) 56%,
+      #020F53 72%,
       #020F53 100%
     );
+  }
+
+  .hero__smile-arc {
+    left: -54px;
+    top: auto;
+    bottom: -26px;
+    width: 520px;
+    height: auto;
+    transform-origin: center center;
+    opacity: 0.85;
   }
 
   .hero-slide__inner {
@@ -782,74 +897,55 @@ onBeforeUnmount(() => {
 
   .hero-slide__content {
     max-width: 100%;
-    padding-top: 68px;
-    padding-bottom: 52px;
-    gap: var(--space-3);
+    padding-top: 24px;
+    padding-bottom: 64px;
+    gap: 12px;
   }
 
-  .hero__title,
-  .hero__title--wide {
+  .hero__title {
     max-width: 14ch;
-    font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+    font-size: clamp(2rem, 8.2vw, 2.5rem);
   }
 
-  .hero__conversion {
-    max-width: 100%;
+  .hero__lead {
+    font-size: 1rem;
+  }
+
+  .hero__controls-band {
+    bottom: 18px;
   }
 }
 
-@media (max-width: 560px) {
-  .hero__cep-bar {
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: 20px;
-    padding: 6px;
-    gap: 6px;
-  }
-
-  .hero__cep-field {
-    padding-inline: 0.375rem;
-    border-radius: 14px;
-    background-color: var(--surface-secondary);
-  }
-
-  .hero__cep-pin {
-    width: 30px;
-    height: 30px;
-    background-color: var(--surface-primary);
-  }
-
-  .hero__cep-input {
-    min-height: 40px;
-  }
-
-  .hero__cep-submit {
+@media (max-width: 480px) {
+  .hero__actions {
     width: 100%;
-    min-height: 44px;
-    font-size: var(--text-body);
   }
 
-  .hero__alt {
-    margin: 8px 0 0 2px;
+  .hero__actions .btn {
+    flex: 1 1 auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-slide,
   .hero-slide.is-active,
-  .hero-slide__photo,
   .hero-slide .hero__title,
   .hero-slide .hero__lead,
-  .hero-slide .hero__conversion,
-  .hero-slide .hero__cta-wrap {
+  .hero-slide .hero__actions {
     transition: none;
+  }
+
+  .hero-slide__photo-box {
+    top: 0;
+    height: 100%;
+    transform: none !important;
+    will-change: auto;
   }
 
   .hero-slide__photo,
   .hero-slide .hero__title,
   .hero-slide .hero__lead,
-  .hero-slide .hero__conversion,
-  .hero-slide .hero__cta-wrap {
+  .hero-slide .hero__actions {
     transform: none;
   }
 

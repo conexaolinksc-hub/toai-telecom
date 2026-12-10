@@ -128,8 +128,6 @@ function handleSelectMilestone(stepNumber) {
 
 <template>
   <header class="road-header" :style="stageCssVars">
-    <div class="road-header__accent" aria-hidden="true"></div>
-
     <!-- Barra Utilitária Enxuta -->
     <div class="road-header__bar">
       <div class="road-header__left">
@@ -341,12 +339,6 @@ function handleSelectMilestone(stepNumber) {
   background: linear-gradient(160deg, #041984 0%, #020F53 72%, #010B3E 100%);
   color: var(--text-inverse);
   overflow: hidden;
-}
-
-.road-header__accent {
-  height: 3px;
-  width: 100%;
-  background: linear-gradient(90deg, #1584E8 0%, #00D26A 52%, #ED6306 100%);
 }
 
 /* Barra Utilitária Superior */

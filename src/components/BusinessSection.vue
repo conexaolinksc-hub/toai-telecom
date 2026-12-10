@@ -1,215 +1,311 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import ScrollSequenceCanvas from './ScrollSequenceCanvas.vue'
 import { usePointerGlow } from '../composables/usePointerGlow.js'
-import { BUSINESS_SOLUTIONS, CHANNELS, publicAsset } from '../data/siteData.js'
+import { publicAsset } from '../data/siteData.js'
+
+const EVENTO_TOTAL_FRAMES = 64
+const LERP_FACTOR = 0.07
 
 const { onPointerMove: handleGlowMove, onPointerLeave: handleGlowLeave } = usePointerGlow()
 
-const props = defineProps({
-  solutions: {
-    type: Array,
-    default: () => BUSINESS_SOLUTIONS,
-  },
-  channels: {
-    type: Object,
-    default: () => CHANNELS,
-  },
-})
-
 const emit = defineEmits(['open-b2b'])
 
-const BG_SWITCH_INTERVAL_MS = 8000
+const smileArcSrc = publicAsset('icons/v2/hero-smile-arc.svg')
 
-const backgroundSlides = [
-  {
-    id: 'eventos',
-    src: publicAsset('images/banner-empresas-studio.webp'),
-    alt: 'Equipe operando transmissão e internet em evento ao vivo pela Toaí Telecom',
-    photoClass: 'b2b-banner__photo--events',
-  },
-  {
-    id: 'hotelaria',
-    src: publicAsset('images/banner-empresas-hotelaria.jpg'),
-    alt: 'Hóspedes e recepção de hotel conectados com internet Toaí Telecom',
-    photoClass: 'b2b-banner__photo--hotel',
-  },
-]
+const bannerRef = ref(null)
+const scrollProgress = ref(0)
+const isNearViewport = ref(false)
+const reducedMotion = ref(false)
 
-const activeBgIndex = ref(0)
-let bgIntervalId = null
+let currentProgress = 0
+let targetProgress = 0
+let rafId = 0
+let mql = null
+let observer = null
 
-const FALLBACK_CORPORATE_ROWS = [
-  {
-    id: 'link-dedicado',
-    subject: 'link-dedicado',
-    title: 'Link dedicado',
-    description: 'Conexão exclusiva com IP fixo e suporte prioritário.',
-  },
-  {
-    id: 'internet-empresarial',
-    subject: 'internet-empresarial',
-    title: 'Internet para empresas',
-    description: 'Wi-Fi bem distribuído e atendimento rápido para sua equipe.',
-  },
-  {
-    id: 'hotelaria-pousadas',
-    subject: 'hotelaria',
-    title: 'Hotelaria e pousadas',
-    description: 'Cobertura de alta performance nos quartos e áreas comuns.',
-  },
-  {
-    id: 'eventos',
-    subject: 'eventos',
-    title: 'Eventos',
-    description: 'Internet temporária para feiras, shows, vendas e lives.',
-  },
-]
+function computeTargetProgress() {
+  if (typeof window === 'undefined' || !bannerRef.value || reducedMotion.value) return 0
+  const rect = bannerRef.value.getBoundingClientRect()
+  const vh = window.innerHeight || 900
+  const startY = (vh - rect.height) / 2
+  const endY = -rect.height
+  const span = Math.max(startY - endY, 1)
+  const raw = (startY - rect.top) / span
+  return Math.max(0, Math.min(1, raw))
+}
 
-const corporateRows = computed(() => {
-  if (Array.isArray(props.solutions) && props.solutions.length >= 4) {
-    return props.solutions.slice(0, 4)
+function tick() {
+  rafId = 0
+  if (reducedMotion.value) {
+    currentProgress = 0
+    targetProgress = 0
+    scrollProgress.value = 0
+    return
   }
-  return FALLBACK_CORPORATE_ROWS
-})
 
-function openB2b(subject = 'projeto-corporativo') {
-  emit('open-b2b', { subject })
+  const diff = targetProgress - currentProgress
+  if (Math.abs(diff) < 0.0008) {
+    currentProgress = targetProgress
+    scrollProgress.value = currentProgress
+    return
+  }
+
+  currentProgress += diff * LERP_FACTOR
+  scrollProgress.value = currentProgress
+  rafId = window.requestAnimationFrame(tick)
+}
+
+function scheduleTick() {
+  if (typeof window === 'undefined' || reducedMotion.value) return
+  if (!rafId) {
+    rafId = window.requestAnimationFrame(tick)
+  }
+}
+
+function handleScrollOrResize() {
+  if (reducedMotion.value) {
+    currentProgress = 0
+    targetProgress = 0
+    scrollProgress.value = 0
+    return
+  }
+  targetProgress = computeTargetProgress()
+  scheduleTick()
+}
+
+function handleReducedMotionChange(event) {
+  reducedMotion.value = Boolean(event?.matches)
+  if (reducedMotion.value) {
+    if (rafId && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+    currentProgress = 0
+    targetProgress = 0
+    scrollProgress.value = 0
+  } else {
+    handleScrollOrResize()
+  }
 }
 
 onMounted(() => {
   if (typeof window === 'undefined') return
-  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  if (prefersReduced) return
+  mql = window.matchMedia?.('(prefers-reduced-motion: reduce)') || null
+  reducedMotion.value = Boolean(mql?.matches)
 
-  bgIntervalId = window.setInterval(() => {
-    activeBgIndex.value = (activeBgIndex.value + 1) % backgroundSlides.length
-  }, BG_SWITCH_INTERVAL_MS)
+  if (mql) {
+    if (mql.addEventListener) {
+      mql.addEventListener('change', handleReducedMotionChange)
+    } else if (mql.addListener) {
+      mql.addListener(handleReducedMotionChange)
+    }
+  }
+
+  if (typeof IntersectionObserver !== 'undefined' && bannerRef.value) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        isNearViewport.value = Boolean(entry?.isIntersecting)
+        if (entry?.isIntersecting) {
+          handleScrollOrResize()
+        }
+      },
+      { rootMargin: '150px 0px' }
+    )
+    observer.observe(bannerRef.value)
+  } else {
+    isNearViewport.value = true
+  }
+
+  const initialP = computeTargetProgress()
+  currentProgress = initialP
+  targetProgress = initialP
+  scrollProgress.value = initialP
+
+  window.addEventListener('scroll', handleScrollOrResize, { passive: true })
+  window.addEventListener('resize', handleScrollOrResize, { passive: true })
 })
 
 onBeforeUnmount(() => {
-  if (bgIntervalId !== null && typeof window !== 'undefined') {
-    window.clearInterval(bgIntervalId)
-    bgIntervalId = null
+  if (typeof window !== 'undefined') {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+    window.removeEventListener('scroll', handleScrollOrResize)
+    window.removeEventListener('resize', handleScrollOrResize)
+  }
+  if (observer) {
+    observer.disconnect()
+    observer = null
+  }
+  if (mql) {
+    if (mql.removeEventListener) {
+      mql.removeEventListener('change', handleReducedMotionChange)
+    } else if (mql.removeListener) {
+      mql.removeListener(handleReducedMotionChange)
+    }
+    mql = null
   }
 })
+
+const serviceCards = [
+  {
+    id: 'internet-empresarial',
+    subject: 'internet-empresarial',
+    title: 'Internet para empresas',
+    description: 'Estrutura para seu time trabalhar e sua operação crescer.',
+    ctaLabel: 'Falar com consultor',
+    iconSrc: publicAsset('icons/v2/svc-empresas.svg'),
+  },
+  {
+    id: 'link-dedicado',
+    subject: 'link-dedicado',
+    title: 'Link dedicado',
+    description: 'Banda exclusiva e previsibilidade para operar sem parar.',
+    ctaLabel: 'Solicitar proposta',
+    iconSrc: publicAsset('icons/v2/svc-dedicado.svg'),
+  },
+  {
+    id: 'eventos',
+    subject: 'eventos',
+    title: 'Conectividade para eventos',
+    description: 'Plano temporário de transmissão, credenciamento, equipe e público.',
+    ctaLabel: 'Cotar meu evento',
+    iconSrc: publicAsset('icons/v2/svc-eventos.svg'),
+  },
+]
+
+function openB2b(subject = 'projeto-corporativo') {
+  emit('open-b2b', { subject })
+}
 </script>
 
 <template>
-  <section id="empresas" class="section section--primary business-v3" aria-labelledby="empresas-v3-heading">
+  <section id="empresas" class="b2b-v2" aria-labelledby="empresas-v2-heading">
     <div class="container">
       <div
+        ref="bannerRef"
         v-reveal
-        class="b2b-banner"
+        class="b2b-v2__banner"
         @pointermove="handleGlowMove"
         @pointerleave="handleGlowLeave"
       >
-        <span class="b2b-banner__glow" aria-hidden="true"></span>
-        <span class="b2b-banner__pointer-glow" aria-hidden="true"></span>
+        <span class="b2b-v2__pointer-glow" aria-hidden="true"></span>
+
         <img
-          :src="publicAsset('brand/smile-arc.svg')"
+          :src="smileArcSrc"
           alt=""
+          width="525"
+          height="211"
           aria-hidden="true"
-          width="160"
-          height="58"
-          class="b2b-banner__arc"
-          loading="lazy"
+          class="b2b-v2__smile-arc"
         />
 
-        <div class="b2b-banner__media">
-          <img
-            v-for="(slide, idx) in backgroundSlides"
-            :key="slide.id"
-            :src="slide.src"
-            :alt="idx === activeBgIndex ? slide.alt : ''"
-            :aria-hidden="idx !== activeBgIndex ? 'true' : undefined"
-            width="1024"
-            height="571"
-            loading="lazy"
-            class="b2b-banner__photo"
-            :class="[slide.photoClass, { 'is-active': idx === activeBgIndex }]"
-          />
-          <span class="b2b-banner__fade" aria-hidden="true"></span>
+        <div class="b2b-v2__copy">
+          <h2 id="empresas-v2-heading" class="b2b-v2__title">
+            Internet para <span class="b2b-v2__accent">empresas e eventos.</span>
+          </h2>
+
+          <p class="b2b-v2__lead">
+            Conte como sua operação funciona. Nossa equipe ajuda a escolher a conexão para o seu negócio ou projeto.
+          </p>
+
+          <button
+            type="button"
+            class="btn btn--mint b2b-v2__cta"
+            @click="openB2b('projeto-corporativo')"
+          >
+            Falar com a equipe comercial
+          </button>
         </div>
 
-        <div class="b2b-banner__editorial">
-          <div class="b2b-banner__header">
-            <h2 id="empresas-v3-heading" class="b2b-banner__title">
-              Internet para empresas, hotelaria e eventos.
-            </h2>
-            <p class="b2b-banner__lead">
-              Conexão sob medida para comércios, escritórios, hotéis e eventos.
-            </p>
+        <div
+          class="b2b-v2__media"
+          role="img"
+          aria-label="Equipe técnica operando conexão e transmissão ao vivo em evento com a Toaí Telecom"
+        >
+          <div class="b2b-v2__video-box">
+            <ScrollSequenceCanvas
+              frame-prefix="videos/empresas-evento/frame-"
+              :total-frames="EVENTO_TOTAL_FRAMES"
+              :progress="scrollProgress"
+              :active="isNearViewport"
+              :reduced-motion="reducedMotion"
+              :focal-x="0.60"
+              :focal-y="0.42"
+              :mobile-focal-x="0.56"
+              :mobile-focal-y="0.40"
+              :width="1120"
+              :height="630"
+              fetchpriority="low"
+              :lazy-poster="true"
+            />
           </div>
-
-          <div class="hairline-list hairline-list--inverse b2b-banner__list" role="list">
-            <button
-              v-for="item in corporateRows"
-              :key="item.id"
-              type="button"
-              role="listitem"
-              class="hairline-row b2b-banner__row"
-              @click="openB2b(item.subject)"
-            >
-              <div class="b2b-banner__row-copy">
-                <h3 class="b2b-banner__row-title">{{ item.title }}</h3>
-                <p class="b2b-banner__row-desc">{{ item.description }}</p>
-              </div>
-              <span class="circle-arrow b2b-banner__arrow" aria-hidden="true">
-                <ArrowUpRight :size="18" :stroke-width="2" />
-              </span>
-            </button>
-          </div>
-
-          <div class="b2b-banner__cta">
-            <button
-              type="button"
-              class="btn btn--cta"
-              @click="openB2b('projeto-corporativo')"
-            >
-              <span>Falar com um consultor</span>
-              <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
-            </button>
-          </div>
+          <span class="b2b-v2__fade" aria-hidden="true"></span>
         </div>
+      </div>
+
+      <div class="b2b-v2__services">
+        <article
+          v-for="item in serviceCards"
+          :key="item.id"
+          class="b2b-service-card"
+        >
+          <div class="b2b-service-card__head">
+            <img
+              :src="item.iconSrc"
+              alt=""
+              width="25"
+              height="25"
+              aria-hidden="true"
+              class="b2b-service-card__icon"
+              loading="lazy"
+            />
+            <h3 class="b2b-service-card__title">{{ item.title }}</h3>
+          </div>
+
+          <p class="b2b-service-card__desc">{{ item.description }}</p>
+
+          <button
+            type="button"
+            class="b2b-service-card__link"
+            @click="openB2b(item.subject)"
+          >
+            {{ item.ctaLabel }}
+          </button>
+        </article>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.b2b-banner {
+.b2b-v2 {
+  background-color: var(--surface-paper);
+  padding-block: 48px;
+}
+
+.b2b-v2__banner {
   position: relative;
-  border-radius: 24px;
+  border-radius: 30px 30px 30px 2px;
   overflow: hidden;
-  background-color: #03124F;
+  background-color: var(--brand-navy-deep);
   color: var(--text-inverse);
   display: grid;
-  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
   align-items: center;
-  min-height: 480px;
-  box-shadow: var(--shadow-md);
+  min-height: 370px;
 }
 
-.b2b-banner__glow {
+.b2b-v2__pointer-glow {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: radial-gradient(
-    circle at 14% 20%,
-    rgba(21, 132, 232, 0.20) 0%,
-    rgba(21, 132, 232, 0) 48%
-  );
-  pointer-events: none;
-}
-
-.b2b-banner__pointer-glow {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    circle 360px at var(--mx, 24%) var(--my, 38%),
-    rgba(21, 132, 232, 0.22),
+    circle 340px at var(--mx, 22%) var(--my, 42%),
+    rgba(0, 255, 194, 0.11),
     transparent 72%
   );
   opacity: calc(var(--glow-active, 0) * 1);
@@ -217,219 +313,218 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.b2b-banner__arc {
+.b2b-v2__smile-arc {
   position: absolute;
-  left: -24px;
-  bottom: -18px;
-  width: 185px;
-  height: auto;
-  opacity: 0.10;
-  z-index: 1;
+  left: 16px;
+  top: 101px;
+  width: 525px;
+  height: 211px;
+  max-width: none;
+  z-index: 2;
+  opacity: 0.65;
+  transform: rotate(11.7deg);
+  transform-origin: 0 0;
   pointer-events: none;
   user-select: none;
-  transition:
-    transform 480ms var(--ease-studio),
-    opacity 320ms var(--ease-studio);
 }
 
-.b2b-banner:hover .b2b-banner__arc {
-  transform: translate(4px, -4px) rotate(4deg);
-  opacity: 0.16;
+.b2b-v2__copy {
+  position: relative;
+  z-index: 3;
+  padding: 48px 36px 48px clamp(32px, 5.8vw, 84px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.b2b-banner__media {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 74%;
-  z-index: 0;
+.b2b-v2__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2rem, 3.47vw, 3.125rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--text-inverse);
+}
+
+.b2b-v2__accent {
+  display: block;
+  color: #9ED0FF;
+}
+
+.b2b-v2__lead {
+  margin: 0;
+  max-width: 44ch;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-inverse-muted);
+}
+
+.b2b-v2__cta {
+  min-height: 48px;
+  padding-inline: 20px;
+  border-radius: 10px 10px 10px 2px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.b2b-v2__media {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 370px;
   overflow: hidden;
 }
 
-.b2b-banner__photo {
+.b2b-v2__video-box {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  opacity: 0;
-  transform: scale(1.03);
-  transition:
-    opacity 750ms var(--ease-studio),
-    transform 750ms var(--ease-studio);
+  z-index: 0;
 }
 
-.b2b-banner__photo--events {
-  object-position: 62% center;
-}
-
-.b2b-banner__photo--hotel {
-  object-position: right center;
-}
-
-.b2b-banner__photo.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.b2b-banner:hover .b2b-banner__photo.is-active {
-  transform: scale(1.035);
-}
-
-.b2b-banner__fade {
+.b2b-v2__fade {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     90deg,
-    #03124F 0%,
-    #03124F 22%,
-    rgba(3, 18, 79, 0.94) 33%,
-    rgba(3, 18, 79, 0.72) 45%,
-    rgba(3, 18, 79, 0.36) 57%,
-    rgba(3, 18, 79, 0.12) 69%,
-    rgba(3, 18, 79, 0) 82%
+    #020F53 0%,
+    rgba(2, 15, 83, 0) 38%
   );
   pointer-events: none;
 }
 
-.b2b-banner__editorial {
-  position: relative;
-  z-index: 2;
-  grid-column: 1;
-  padding: clamp(28px, 3.6vw, 48px);
-  padding-right: clamp(20px, 2.5vw, 32px);
+.b2b-v2__services {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3.6vw, 52px);
+}
+
+.b2b-service-card {
+  background-color: #F1F6FD;
+  border: 1px solid #D8E6FF;
+  border-radius: 20px 20px 20px 0;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--space-5);
+  align-items: flex-start;
+  gap: 10px;
+  transition:
+    transform var(--duration-normal) var(--ease-studio),
+    box-shadow var(--duration-normal) var(--ease-studio);
 }
 
-.b2b-banner__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.b2b-service-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xs);
 }
 
-.b2b-banner__title {
-  margin: 0;
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
-  color: var(--text-inverse);
-}
-
-.b2b-banner__lead {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-inverse-muted);
-  max-width: 46ch;
-}
-
-.b2b-banner__row {
-  width: 100%;
-  padding-block: 0.75rem;
-  padding-inline: 10px;
-  margin-inline: -10px;
-  border-radius: 12px;
+.b2b-service-card__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  text-align: left;
-  transition: background-color var(--duration-fast) var(--ease-studio);
+  gap: 10px;
 }
 
-.b2b-banner__row:hover,
-.b2b-banner__row:focus-visible {
-  background-color: rgba(255, 255, 255, 0.04);
+.b2b-service-card__icon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  display: block;
 }
 
-.b2b-banner__row-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  max-width: 46ch;
-  transition: transform var(--duration-normal) var(--ease-studio);
-}
-
-.b2b-banner__row:hover .b2b-banner__row-copy,
-.b2b-banner__row:focus-visible .b2b-banner__row-copy {
-  transform: translateX(6px);
-}
-
-.b2b-banner__row-title {
+.b2b-service-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  color: var(--text-inverse);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--text-navy);
+}
+
+.b2b-service-card__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.b2b-service-card__link {
+  margin-top: auto;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand-link-blue);
+  text-decoration: none;
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.b2b-banner__row:hover .b2b-banner__row-title,
-.b2b-banner__row:focus-visible .b2b-banner__row-title {
-  color: var(--brand-blue-soft);
-}
-
-.b2b-banner__row-desc {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-inverse-muted);
-}
-
-.b2b-banner__arrow {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: var(--text-inverse);
-}
-
-.b2b-banner__cta {
-  display: flex;
-  align-items: center;
+.b2b-service-card__link:hover,
+.b2b-service-card__link:focus-visible {
+  color: var(--text-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 960px) {
-  .b2b-banner {
+  .b2b-v2__banner {
     grid-template-columns: 1fr;
     min-height: 0;
   }
 
-  .b2b-banner__media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 10;
+  .b2b-v2__media {
+    order: -1;
+    min-height: 240px;
+    aspect-ratio: 16 / 9;
   }
 
-  .b2b-banner__photo--events {
-    object-position: 56% center;
-  }
-
-  .b2b-banner__photo--hotel {
-    object-position: 78% center;
-  }
-
-  .b2b-banner__fade {
+  .b2b-v2__fade {
     background: linear-gradient(
       180deg,
-      rgba(3, 18, 79, 0) 52%,
-      rgba(3, 18, 79, 0.68) 80%,
-      #03124F 100%
+      rgba(2, 15, 83, 0) 48%,
+      #020F53 100%
     );
   }
 
-  .b2b-banner__editorial {
-    padding: var(--space-5) var(--space-5) var(--space-6);
-    gap: var(--space-4);
+  .b2b-v2__smile-arc {
+    left: -24px;
+    top: auto;
+    bottom: -18px;
+    width: 380px;
+    height: auto;
+    transform-origin: center center;
+    opacity: 0.85;
+  }
+
+  .b2b-v2__copy {
+    padding: 24px 24px 32px;
+  }
+
+  .b2b-v2__services {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
 @media (max-width: 560px) {
-  .b2b-banner__cta .btn {
+  .b2b-v2__cta {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .b2b-service-card {
+    transition: none;
+  }
+
+  .b2b-service-card:hover {
+    transform: none;
   }
 }
 </style>

@@ -1984,7 +1984,13 @@ function planBenefitText(plan) {
           </template>
 
           <template v-else-if="currentStep === 3">
-            <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
+            <button
+              v-if="customerSubstate === 'credit-pending'"
+              type="button"
+              class="btn btn--ghost"
+              :disabled="stepProcessing"
+              @click="goBack"
+            >
               <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
               <span>Voltar</span>
             </button>
@@ -2012,10 +2018,6 @@ function planBenefitText(plan) {
 
           <template v-else-if="currentStep === 4">
             <template v-if="paymentSubstate === 'review'">
-              <button type="button" class="btn btn--ghost" :disabled="stepProcessing" @click="goBack">
-                <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
-                <span>Voltar</span>
-              </button>
               <button
                 type="button"
                 class="btn btn--cta"
@@ -2079,9 +2081,6 @@ function planBenefitText(plan) {
           </template>
 
           <template v-else-if="currentStep === 5">
-            <button type="button" class="btn btn--ghost" @click="closeModal">
-              Voltar ao site
-            </button>
             <a
               class="btn btn--cta"
               :href="buildProtocolWhatsAppHref('final')"
@@ -2956,6 +2955,10 @@ function planBenefitText(plan) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.assistant-footer > :only-child {
+  margin-left: auto;
 }
 
 /* Responsividade Mobile (<= 640px, testado para 390x844) */

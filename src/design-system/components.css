@@ -285,11 +285,47 @@
 .btn--navy {
   background-color: var(--brand-navy);
   color: var(--text-inverse);
+  border-radius: 10px 10px 10px 2px;
 }
 
 .btn--navy:hover:not(:disabled) {
   background-color: var(--brand-navy-hover);
   box-shadow: var(--shadow-xs);
+}
+
+.btn--mint {
+  background-color: var(--cta-mint);
+  color: var(--brand-navy-deep);
+  font-weight: 800;
+  border-radius: 10px 10px 10px 2px;
+  box-shadow: 0 8px 20px rgba(0, 255, 194, 0.18);
+}
+
+.btn--mint:hover:not(:disabled) {
+  background-color: var(--cta-mint-hover);
+  box-shadow: 0 12px 26px rgba(0, 255, 194, 0.28);
+}
+
+.btn--mint:active:not(:disabled) {
+  background-color: var(--cta-mint-active);
+}
+
+.btn--mint:focus-visible {
+  outline: 2px solid var(--cta-mint);
+  outline-offset: 3px;
+}
+
+.btn--outline-light {
+  background-color: transparent;
+  border: 1px solid #A0B7E7;
+  color: var(--text-inverse);
+  font-weight: 800;
+  border-radius: 10px 10px 10px 2px;
+}
+
+.btn--outline-light:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--text-inverse);
 }
 
 .btn--outline {

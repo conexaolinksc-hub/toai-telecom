@@ -13,7 +13,7 @@ import {
   publicAsset,
 } from '../data/siteData.js'
 
-const logoPositiveSrc = publicAsset('brand/logo-completa-ajustada.png')
+const logoHeaderSrc = publicAsset('icons/v2/logo-toai-header.svg')
 
 const props = defineProps({
   navLinks: {
@@ -34,38 +34,55 @@ const emit = defineEmits(['navigate-home', 'navigate-client-area', 'open-assista
 
 const isScrolled = ref(false)
 const mobileMenuOpen = ref(false)
-const activeSectionId = ref('')
+const activeSectionId = ref('inicio')
+let clickLockUntil = 0
 let scrollRafId = null
 
 const subscriberLabel = computed(
   () => props.channels?.subscriberPortalLabel || 'Área do cliente'
 )
 
-function updateScrollState() {
-  isScrolled.value = window.scrollY > 24
+function setActiveSection(nextId) {
+  activeSectionId.value = nextId
+}
 
-  if (window.scrollY < 260) {
+function updateScrollState() {
+  isScrolled.value = window.scrollY > 12
+
+  if (props.currentPage !== 'home') {
     activeSectionId.value = ''
     return
   }
 
-  if (props.currentPage === 'client-area') {
-    const blogSection = document.querySelector('#blog')
-    activeSectionId.value =
-      blogSection && blogSection.getBoundingClientRect().top <= 160 ? 'blog' : ''
+  if (typeof performance !== 'undefined' && performance.now() < clickLockUntil) {
     return
   }
 
-  let currentId = ''
+  if (window.scrollY < 460) {
+    setActiveSection('inicio')
+    return
+  }
+
+  const atBottom =
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 36
+  if (atBottom) {
+    const lastSection = [...props.navLinks].reverse().find((item) => item?.href?.startsWith('#'))
+    if (lastSection) {
+      setActiveSection(lastSection.id)
+      return
+    }
+  }
+
+  let currentId = 'inicio'
   for (const item of props.navLinks) {
     if (!item?.href || !item.href.startsWith('#')) continue
     const section = document.querySelector(item.href)
     if (!section) continue
-    if (section.getBoundingClientRect().top <= 140) {
+    if (section.getBoundingClientRect().top <= 240) {
       currentId = item.id
     }
   }
-  activeSectionId.value = currentId
+  setActiveSection(currentId)
 }
 
 function handleScroll() {
@@ -77,7 +94,7 @@ function handleScroll() {
 }
 
 function handleViewportResize() {
-  if (window.innerWidth > 900 && mobileMenuOpen.value) {
+  if (window.innerWidth > 960 && mobileMenuOpen.value) {
     mobileMenuOpen.value = false
   }
 }
@@ -108,20 +125,21 @@ function handleResumeOrder() {
 
 function handleBrandClick() {
   closeMobileMenu()
+  setActiveSection('inicio')
+  clickLockUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1400
   emit('navigate-home', '#inicio')
 }
 
 function handleNavClick(event, item) {
   closeMobileMenu()
-  if (!item?.href) return
+  if (!item?.href || item.external) return
 
-  if (props.currentPage === 'client-area') {
+  setActiveSection(item.id)
+  clickLockUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1400
+
+  if (props.currentPage !== 'home') {
     event.preventDefault()
-    if (item.id === 'blog') {
-      document.querySelector('#blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    } else {
-      emit('navigate-home', item.href)
-    }
+    emit('navigate-home', item.href)
   }
 }
 
@@ -171,28 +189,30 @@ onBeforeUnmount(() => {
       'site-header--menu-open': mobileMenuOpen,
     }"
   >
-    <div class="container site-header__shell">
-      <div class="site-header__bar">
-        <a
-          href="#inicio"
-          class="site-header__brand"
-          aria-label="Toaí, voltar ao início"
-          @click.prevent="handleBrandClick"
-        >
-          <img
-            :src="logoPositiveSrc"
-            alt="Toaí Telecom"
-            width="106"
-            height="36"
-            class="site-header__logo"
-          />
-        </a>
+    <div class="container site-header__bar">
+      <a
+        href="#inicio"
+        class="site-header__brand"
+        aria-label="Toaí, voltar ao início"
+        @click.prevent="handleBrandClick"
+      >
+        <img
+          :src="logoHeaderSrc"
+          alt="Toaí Telecom"
+          width="150"
+          height="56"
+          class="site-header__logo"
+        />
+      </a>
 
+      <div class="site-header__right">
         <nav class="site-header__nav" aria-label="Navegação principal">
           <a
             v-for="item in props.navLinks"
             :key="item.id"
             :href="item.href"
+            :target="item.external ? '_blank' : undefined"
+            :rel="item.external ? 'noopener noreferrer' : undefined"
             class="site-header__link"
             :class="{ 'is-active': activeSectionId === item.id }"
             :aria-current="activeSectionId === item.id ? 'location' : undefined"
@@ -202,370 +222,258 @@ onBeforeUnmount(() => {
           </a>
         </nav>
 
-        <div class="site-header__actions">
-          <button
-            type="button"
-            class="site-header__utility"
-            :class="{ 'is-active': props.currentPage === 'client-area' }"
-            :aria-label="subscriberLabel"
-            :title="subscriberLabel"
-            @click="handleOpenClientArea"
-          >
-            <UserRound :size="15" :stroke-width="2" aria-hidden="true" />
-            <span class="site-header__utility-full">{{ subscriberLabel }}</span>
-          </button>
-
-          <button
-            type="button"
-            class="site-header__menu-btn"
-            :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
-            aria-controls="site-mobile-drawer"
-            :aria-label="mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
-            @click="toggleMobileMenu"
-          >
-            <X v-if="mobileMenuOpen" :size="20" :stroke-width="2" aria-hidden="true" />
-            <Menu v-else :size="20" :stroke-width="2" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      <Transition name="drawer-slide">
-        <div
-          v-if="mobileMenuOpen"
-          id="site-mobile-drawer"
-          class="site-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu de navegação"
+        <button
+          type="button"
+          class="site-header__utility"
+          :class="{ 'is-active': props.currentPage === 'client-area' }"
+          :aria-label="subscriberLabel"
+          :title="subscriberLabel"
+          @click="handleOpenClientArea"
         >
-          <div class="site-drawer__inner">
-            <nav class="site-drawer__nav hairline-list" aria-label="Menu móvel">
-              <a
-                v-for="item in props.navLinks"
-                :key="item.id"
-                :href="item.href"
-                class="site-drawer__link hairline-row"
-                @click="(event) => handleNavClick(event, item)"
-              >
-                <span>{{ item.label }}</span>
-                <span class="circle-arrow site-drawer__arrow" aria-hidden="true">
-                  <ArrowUpRight :size="17" :stroke-width="2" />
-                </span>
-              </a>
-            </nav>
+          <UserRound :size="17" :stroke-width="2" class="site-header__utility-icon" aria-hidden="true" />
+          <span class="site-header__utility-full">{{ subscriberLabel }}</span>
+        </button>
 
-            <div class="site-drawer__links">
-              <button
-                type="button"
-                class="site-drawer__text-link"
-                @click="handleOpenClientArea"
-              >
-                <UserRound :size="16" :stroke-width="2" aria-hidden="true" />
-                <span>{{ subscriberLabel }}</span>
-              </button>
+        <button
+          type="button"
+          class="site-header__menu-btn"
+          :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
+          aria-controls="site-mobile-drawer"
+          :aria-label="mobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
+          @click="toggleMobileMenu"
+        >
+          <X v-if="mobileMenuOpen" :size="20" :stroke-width="2" aria-hidden="true" />
+          <Menu v-else :size="20" :stroke-width="2" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
 
-              <button
-                type="button"
-                class="site-drawer__text-link"
-                @click="handleResumeOrder"
-              >
-                <span>Continuar meu pedido</span>
-              </button>
-            </div>
-
+    <Transition name="drawer-slide">
+      <div
+        v-if="mobileMenuOpen"
+        id="site-mobile-drawer"
+        class="site-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu de navegação"
+      >
+        <div class="site-drawer__inner container">
+          <nav class="site-drawer__nav hairline-list" aria-label="Menu móvel">
+            <a
+              v-for="item in props.navLinks"
+              :key="item.id"
+              :href="item.href"
+              :target="item.external ? '_blank' : undefined"
+              :rel="item.external ? 'noopener noreferrer' : undefined"
+              class="site-drawer__link hairline-row"
+              @click="(event) => handleNavClick(event, item)"
+            >
+              <span>{{ item.label }}</span>
+              <ArrowUpRight :size="16" :stroke-width="2" aria-hidden="true" />
+            </a>
             <button
               type="button"
-              class="btn btn--navy btn--block"
+              class="site-drawer__link hairline-row"
+              @click="handleOpenClientArea"
+            >
+              <span>{{ subscriberLabel }}</span>
+              <ArrowUpRight :size="16" :stroke-width="2" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="site-drawer__link hairline-row"
+              @click="handleResumeOrder"
+            >
+              <span>Continuar meu pedido</span>
+              <ArrowUpRight :size="16" :stroke-width="2" aria-hidden="true" />
+            </button>
+          </nav>
+
+          <div class="site-drawer__actions">
+            <button
+              type="button"
+              class="btn btn--mint site-drawer__cta"
               @click="handleConsultCoverage"
             >
-              <span>Consultar meu CEP</span>
-              <ArrowRight :size="18" :stroke-width="2" class="btn__arrow" aria-hidden="true" />
+              <span>Assinar agora</span>
+              <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
             </button>
           </div>
         </div>
-      </Transition>
-    </div>
-
-    <Transition name="drawer-fade">
-      <div
-        v-if="mobileMenuOpen"
-        class="site-header__backdrop"
-        aria-hidden="true"
-        @click="closeMobileMenu"
-      ></div>
+      </div>
     </Transition>
   </header>
 </template>
 
 <style scoped>
 .site-header {
-  position: fixed;
-  top: 14px;
+  position: sticky;
+  top: 0;
   left: 0;
   right: 0;
   z-index: var(--z-header);
-  height: auto;
-  background: transparent;
-  pointer-events: none;
+  width: 100%;
+  background-color: var(--surface-paper);
+  border-bottom: 1px solid var(--border-line);
+  transition:
+    box-shadow var(--duration-normal) var(--ease-studio),
+    background-color var(--duration-normal) var(--ease-studio);
 }
 
-.site-header__shell {
-  position: relative;
-  z-index: 2;
+.site-header--scrolled {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(2, 15, 83, 0.06);
 }
 
 .site-header__bar {
-  pointer-events: auto;
-  height: 62px;
-  padding: 0 10px 0 22px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(4, 25, 132, 0.06);
-  box-shadow: 0 10px 28px rgba(2, 15, 83, 0.14);
+  height: 76px;
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2vw, 2rem);
-  transition:
-    background-color var(--duration-normal) var(--ease-studio),
-    box-shadow var(--duration-normal) var(--ease-studio),
-    border-color var(--duration-normal) var(--ease-studio);
-}
-
-.site-header--scrolled .site-header__bar,
-.site-header--menu-open .site-header__bar {
-  background-color: var(--surface-primary);
-  border-color: rgba(4, 25, 132, 0.1);
-  box-shadow: 0 14px 34px rgba(2, 15, 83, 0.16);
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .site-header__brand {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  padding-block: var(--space-1);
-}
-
-.site-header__logo {
-  height: 34px;
-  width: auto;
-  display: block;
+  border-radius: 8px;
   transition: transform var(--duration-fast) var(--ease-studio);
 }
 
-.site-header__brand:hover .site-header__logo {
-  transform: scale(1.03);
+.site-header__brand:hover {
+  transform: translateY(-1px);
+}
+
+.site-header__logo {
+  width: auto;
+  height: 55.5px;
+  display: block;
+  object-fit: contain;
+}
+
+.site-header__right {
+  display: flex;
+  align-items: center;
+  gap: 32px;
 }
 
 .site-header__nav {
-  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 1.8vw, 1.75rem);
+  gap: 32px;
 }
 
 .site-header__link {
   position: relative;
-  padding-block: 0.35rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 6px;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--brand-navy);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-navy);
+  text-decoration: none;
   white-space: nowrap;
   transition: color var(--duration-fast) var(--ease-studio);
-}
-
-.site-header__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: var(--radius-pill);
-  background-color: var(--brand-blue);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-normal) var(--ease-studio);
 }
 
 .site-header__link:hover,
 .site-header__link:focus-visible,
 .site-header__link.is-active {
-  color: var(--brand-blue);
-}
-
-.site-header__link:hover::after,
-.site-header__link:focus-visible::after,
-.site-header__link.is-active::after {
-  transform: scaleX(1);
-}
-
-.site-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
+  color: var(--brand-accent-blue);
+  text-decoration: none;
 }
 
 .site-header__utility {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 42px;
-  padding: 0.4rem 1.05rem;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 17px;
+  border-radius: 20px 22px 22px 0;
+  background-color: var(--cta-mint-soft);
+  color: var(--text-navy);
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-inverse);
-  background-color: var(--brand-navy);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
   transition:
     background-color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio),
-    box-shadow var(--duration-fast) var(--ease-studio);
-}
-
-.site-header__utility :deep(svg) {
-  color: var(--brand-blue-soft);
-  flex-shrink: 0;
-  transition: transform var(--duration-fast) var(--ease-studio);
+    transform var(--duration-fast) var(--ease-studio);
 }
 
 .site-header__utility:hover,
+.site-header__utility:focus-visible,
 .site-header__utility.is-active {
-  background-color: var(--brand-navy-hover);
+  background-color: rgba(0, 255, 194, 0.48);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(4, 25, 132, 0.22);
 }
 
-.site-header__utility.is-active {
-  background-color: var(--brand-blue);
-}
-
-.site-header__utility.is-active :deep(svg) {
-  color: var(--text-inverse);
-}
-
-.site-header__utility:hover :deep(svg) {
-  transform: scale(1.08);
-}
-
-.site-header__utility:active {
-  transform: translateY(0) scale(0.98);
+.site-header__utility-icon {
+  display: none;
 }
 
 .site-header__menu-btn {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-pill);
-  background-color: var(--surface-secondary);
-  color: var(--brand-navy);
-  transition:
-    background-color var(--duration-fast) var(--ease-studio),
-    color var(--duration-fast) var(--ease-studio),
-    transform var(--duration-fast) var(--ease-studio);
+  border: 1px solid var(--border-line);
+  background-color: var(--surface-paper);
+  color: var(--text-navy);
+  transition: background-color var(--duration-fast) var(--ease-studio);
 }
 
 .site-header__menu-btn:hover {
-  background-color: var(--surface-tint);
-}
-
-.site-header__menu-btn:active {
-  transform: scale(0.94);
-}
-
-.site-header__backdrop {
-  pointer-events: auto;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background-color: rgba(2, 15, 83, 0.38);
+  background-color: var(--surface-ice);
 }
 
 .site-drawer {
-  pointer-events: auto;
-  margin-top: 8px;
-  max-height: calc(100dvh - 80px);
-  overflow-y: auto;
-  background-color: var(--surface-primary);
-  border-radius: 24px;
-  border: 1px solid rgba(4, 25, 132, 0.08);
-  box-shadow: var(--shadow-lg);
+  background-color: var(--surface-paper);
+  border-bottom: 1px solid var(--border-line);
+  box-shadow: var(--shadow-md);
 }
 
 .site-drawer__inner {
+  padding-block: 16px 24px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  gap: 16px;
 }
 
 .site-drawer__link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: 0.75rem;
-  font-family: var(--font-display);
+  width: 100%;
+  padding: 14px 4px;
+  font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-navy);
+  text-align: left;
 }
 
-.site-drawer__arrow {
-  width: 36px;
-  height: 36px;
-}
-
-.site-drawer__links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.site-drawer__text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 36px;
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--brand-navy);
-  transition: color var(--duration-fast) var(--ease-studio);
-}
-
-.site-drawer__text-link :deep(svg) {
-  color: var(--brand-blue);
-}
-
-.site-drawer__text-link:hover {
-  color: var(--brand-blue);
-}
-
-.drawer-fade-enter-active,
-.drawer-fade-leave-active {
-  transition: opacity var(--duration-fast) var(--ease-studio);
-}
-
-.drawer-fade-enter-from,
-.drawer-fade-leave-to {
-  opacity: 0;
+.site-drawer__cta {
+  width: 100%;
+  min-height: 46px;
 }
 
 .drawer-slide-enter-active,
 .drawer-slide-leave-active {
   transition:
-    opacity var(--duration-normal) var(--ease-studio),
-    transform var(--duration-normal) var(--ease-studio);
+    opacity 200ms var(--ease-studio),
+    transform 240ms var(--ease-studio);
 }
 
 .drawer-slide-enter-from,
@@ -574,45 +482,59 @@ onBeforeUnmount(() => {
   transform: translateY(-8px);
 }
 
-@media (max-width: 900px) {
-  .site-header {
-    top: 10px;
+@media (max-width: 1020px) {
+  .site-header__nav,
+  .site-header__right {
+    gap: 20px;
   }
+}
 
+@media (max-width: 900px) {
   .site-header__bar {
-    height: 54px;
-    padding: 0 8px 0 14px;
-    justify-content: space-between;
+    height: 68px;
   }
 
   .site-header__logo {
-    height: 28px;
+    width: auto;
+    height: 40px;
   }
 
   .site-header__nav {
     display: none;
   }
 
+  .site-header__right {
+    gap: 10px;
+  }
+
   .site-header__utility {
     width: 40px;
     height: 40px;
-    min-width: 40px;
-    min-height: 40px;
     padding: 0;
-    justify-content: center;
-  }
-
-  .site-header__utility :deep(svg) {
-    width: 18px;
-    height: 18px;
+    border-radius: var(--radius-pill);
   }
 
   .site-header__utility-full {
     display: none;
   }
 
+  .site-header__utility-icon {
+    display: inline-flex;
+  }
+
   .site-header__menu-btn {
     display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header__brand,
+  .site-header__link,
+  .site-header__utility,
+  .drawer-slide-enter-active,
+  .drawer-slide-leave-active {
+    transition: none;
   }
 }
 </style>

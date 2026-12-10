@@ -1,118 +1,117 @@
 <script setup>
 import { computed } from 'vue'
-import { ArrowUpRight } from 'lucide-vue-next'
-import { CHANNELS, SUPPORT_CENTER, buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
+import { buildWhatsAppUrl, publicAsset } from '../data/siteData.js'
 
-const props = defineProps({
-  support: {
-    type: Object,
-    default: () => SUPPORT_CENTER,
-  },
-  channels: {
-    type: Object,
-    default: () => CHANNELS,
-  },
-})
+const emit = defineEmits(['navigate-client-area'])
 
-const emit = defineEmits(['open-assistant'])
-
-const fleetBannerSrc = computed(() => publicAsset('images/banner-frota-strada.webp'))
-const brandSymbolSrc = computed(() => publicAsset('brand/symbol-smile.svg'))
+const stradaSrc = publicAsset('images/v2/strada-atendimento.webp')
+const faturaIconSrc = publicAsset('icons/v2/support-fatura.svg')
+const tecnicoIconSrc = publicAsset('icons/v2/support-tecnico.svg')
+const centralIconSrc = publicAsset('icons/v2/support-central.svg')
 
 const secondCopyHref = computed(() =>
   buildWhatsAppUrl('Olá! Gostaria de solicitar a 2ª via da minha fatura Toaí Telecom.')
 )
 
 const supportWhatsappHref = computed(() =>
-  buildWhatsAppUrl('Olá! Preciso de ajuda com minha internet Toaí Telecom.')
+  buildWhatsAppUrl('Olá! Preciso de suporte técnico com minha internet Toaí Telecom.')
 )
-
-function openResumeProtocol() {
-  emit('open-assistant', { resumeMode: true })
-}
 </script>
 
 <template>
-  <section id="atendimento" class="section section--secondary support-v3" aria-labelledby="support-v3-heading">
-    <img
-      :src="brandSymbolSrc"
-      alt=""
-      aria-hidden="true"
-      width="205"
-      height="230"
-      class="support-v3__brand-mark"
-      loading="lazy"
-    />
-
-    <div class="container support-v3__grid">
-      <div v-reveal.left class="support-v3__frame">
+  <section id="atendimento" class="support-v2" aria-labelledby="support-v2-heading">
+    <div class="container support-v2__grid">
+      <div class="support-v2__fleet">
         <img
-          :src="fleetBannerSrc"
-          alt="Veículo oficial da frota técnica Toaí Telecom em deslocamento para atendimento"
-          width="952"
-          height="717"
-          class="support-v3__photo"
+          :src="stradaSrc"
+          alt="Veículo oficial da frota técnica Toaí Telecom em atendimento na Grande Vitória"
+          width="652"
+          height="428"
           loading="lazy"
+          decoding="async"
+          class="support-v2__fleet-img"
         />
       </div>
 
-      <div v-reveal="80" class="support-v3__editorial">
-        <header class="support-v3__header">
-          <h2 id="support-v3-heading">Estamos aqui para te atender</h2>
-          <p class="support-v3__lead">
-            Nossa central e nossa equipe ficam no Espírito Santo, perto de você.
-          </p>
-        </header>
+      <div v-reveal="80" class="support-v2__editorial">
+        <div class="support-v2__header">
+          <h2 id="support-v2-heading" class="support-v2__title">
+            Já é cliente? <span class="support-v2__accent">Estamos aqui.</span>
+          </h2>
+          <p class="support-v2__lead">Resolva tudo pelo canal que preferir.</p>
+        </div>
 
-        <div class="hairline-list support-v3__actions" role="list">
+        <div class="support-v2__links" role="list">
           <a
             role="listitem"
-            class="hairline-row support-v3__row"
             :href="secondCopyHref"
             target="_blank"
             rel="noopener noreferrer"
+            class="support-v2__row"
           >
-            <div class="support-v3__row-copy">
-              <h3 class="support-v3__row-title">2ª via e Pix</h3>
-              <p class="support-v3__row-desc">Peça no WhatsApp e receba na hora.</p>
-            </div>
-            <span class="circle-arrow" aria-hidden="true">
-              <ArrowUpRight :size="19" :stroke-width="2" />
+            <span class="support-v2__icon-slot" aria-hidden="true">
+              <img
+                :src="faturaIconSrc"
+                alt=""
+                width="48"
+                height="48"
+                aria-hidden="true"
+                class="support-v2__row-icon support-v2__row-icon--fatura"
+                loading="lazy"
+              />
+            </span>
+            <span class="support-v2__row-copy">
+              <span class="support-v2__row-title">Segunda via da fatura</span>
+              <span class="support-v2__row-sub">Boleto ou Pix na hora</span>
+            </span>
+          </a>
+
+          <a
+            role="listitem"
+            :href="supportWhatsappHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="support-v2__row"
+          >
+            <span class="support-v2__icon-slot" aria-hidden="true">
+              <img
+                :src="tecnicoIconSrc"
+                alt=""
+                width="48"
+                height="48"
+                aria-hidden="true"
+                class="support-v2__row-icon support-v2__row-icon--tecnico"
+                loading="lazy"
+              />
+            </span>
+            <span class="support-v2__row-copy">
+              <span class="support-v2__row-title">Suporte técnico</span>
+              <span class="support-v2__row-sub">Ajuda rápida pelo WhatsApp</span>
             </span>
           </a>
 
           <button
             type="button"
             role="listitem"
-            class="hairline-row support-v3__row"
-            @click="openResumeProtocol"
+            class="support-v2__row"
+            @click="emit('navigate-client-area')"
           >
-            <div class="support-v3__row-copy">
-              <h3 class="support-v3__row-title">Continuar meu pedido</h3>
-              <p class="support-v3__row-desc">Digite o número do pedido para seguir de onde parou.</p>
-            </div>
-            <span class="circle-arrow" aria-hidden="true">
-              <ArrowUpRight :size="19" :stroke-width="2" />
+            <span class="support-v2__icon-slot" aria-hidden="true">
+              <img
+                :src="centralIconSrc"
+                alt=""
+                width="25"
+                height="24"
+                aria-hidden="true"
+                class="support-v2__row-icon support-v2__row-icon--central"
+                loading="lazy"
+              />
+            </span>
+            <span class="support-v2__row-copy">
+              <span class="support-v2__row-title">Central de atendimento</span>
+              <span class="support-v2__row-sub">0800 027 8624</span>
             </span>
           </button>
-
-          <a
-            role="listitem"
-            class="hairline-row support-v3__row"
-            :href="supportWhatsappHref"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <div class="support-v3__row-copy">
-              <h3 class="support-v3__row-title">Precisa de ajuda?</h3>
-              <p class="support-v3__row-desc">
-                WhatsApp {{ props.channels.whatsappDisplay }} ou {{ props.channels.phone0800 }}.
-              </p>
-            </div>
-            <span class="circle-arrow" aria-hidden="true">
-              <ArrowUpRight :size="19" :stroke-width="2" />
-            </span>
-          </a>
         </div>
       </div>
     </div>
@@ -120,134 +119,186 @@ function openResumeProtocol() {
 </template>
 
 <style scoped>
-.support-v3 {
-  position: relative;
-  overflow: hidden;
+.support-v2 {
+  background-color: var(--surface-support);
+  padding-block: 48px;
 }
 
-.support-v3__brand-mark {
-  position: absolute;
-  right: -24px;
-  bottom: -36px;
-  width: 340px;
-  height: auto;
-  opacity: 0.035;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-
-.support-v3__grid {
-  position: relative;
-  z-index: 1;
+.support-v2__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 3.8vw, 48px);
+  grid-template-columns: minmax(0, 572fr) minmax(0, 556fr);
+  gap: clamp(28px, 3.6vw, 52px);
   align-items: center;
 }
 
-.support-v3__frame {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.support-v2__fleet {
+  width: 100%;
+  max-width: 572px;
 }
 
-.support-v3__photo {
+.support-v2__fleet-img {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 16px 32px rgba(4, 25, 132, 0.10));
-  transition:
-    transform 420ms var(--ease-studio),
-    filter 420ms var(--ease-studio);
+  user-select: none;
 }
 
-.support-v3__frame:hover .support-v3__photo {
-  transform: translateY(-4px) scale(1.015);
-  filter: drop-shadow(0 22px 38px rgba(4, 25, 132, 0.15));
-}
-
-.support-v3__editorial {
+.support-v2__editorial {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  align-items: flex-start;
+  gap: 18px;
 }
 
-.support-v3__header {
+.support-v2__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
-.support-v3__lead {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-secondary);
-  max-width: 52ch;
+.support-v2__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2rem, 3.47vw, 3.125rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--text-navy);
 }
 
-.support-v3__row {
+.support-v2__accent {
+  display: block;
+  color: var(--brand-accent-blue);
+}
+
+.support-v2__lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 40ch;
+}
+
+.support-v2__links {
   width: 100%;
-  padding-block: 0.75rem;
-  padding-inline: 10px;
-  margin-inline: -10px;
-  border-radius: 14px;
+  max-width: 556px;
+  border-top: 1px solid var(--border-support);
+  display: flex;
+  flex-direction: column;
+}
+
+.support-v2__row {
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-support);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: 14px;
   text-align: left;
-  transition: background-color var(--duration-fast) var(--ease-studio);
+  transition:
+    background-color var(--duration-fast) var(--ease-studio),
+    transform var(--duration-fast) var(--ease-studio);
 }
 
-.support-v3__row:hover,
-.support-v3__row:focus-visible {
-  background-color: rgba(255, 255, 255, 0.72);
+.support-v2__row:hover,
+.support-v2__row:focus-visible {
+  background-color: rgba(255, 255, 255, 0.58);
 }
 
-.support-v3__row-copy {
+.support-v2__row:hover .support-v2__row-copy,
+.support-v2__row:focus-visible .support-v2__row-copy {
+  transform: translateX(4px);
+}
+
+.support-v2__row:hover .support-v2__row-title,
+.support-v2__row:focus-visible .support-v2__row-title {
+  color: var(--brand-accent-blue);
+}
+
+.support-v2__icon-slot {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.support-v2__row-icon {
+  display: block;
+}
+
+.support-v2__row-icon--fatura {
+  width: 48px;
+  height: 48px;
+  transform: translateX(-4.5px);
+}
+
+.support-v2__row-icon--tecnico {
+  width: 48px;
+  height: 48px;
+  transform: translate(-2.5px, 4.5px);
+}
+
+.support-v2__row-icon--central {
+  width: 25px;
+  height: 24px;
+  transform: scaleX(-1);
+}
+
+.support-v2__row-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  max-width: 52ch;
-  transition: transform var(--duration-normal) var(--ease-studio);
+  gap: 2px;
+  transition: transform var(--duration-fast) var(--ease-studio);
 }
 
-.support-v3__row:hover .support-v3__row-copy,
-.support-v3__row:focus-visible .support-v3__row-copy {
-  transform: translateX(6px);
-}
-
-.support-v3__row-title {
-  font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  color: var(--brand-navy);
+.support-v2__row-title {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-navy);
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
-.support-v3__row:hover .support-v3__row-title,
-.support-v3__row:focus-visible .support-v3__row-title {
-  color: var(--brand-blue);
-}
-
-.support-v3__row-desc {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--text-secondary);
+.support-v2__row-sub {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text-muted);
 }
 
 @media (max-width: 960px) {
-  .support-v3__grid {
+  .support-v2__grid {
     grid-template-columns: 1fr;
   }
 
-  .support-v3__brand-mark {
-    width: 240px;
-    right: -28px;
-    bottom: -28px;
+  .support-v2__fleet {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .support-v2__links {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-v2__row,
+  .support-v2__row-copy,
+  .support-v2__row-title {
+    transition: none;
+  }
+
+  .support-v2__row:hover .support-v2__row-copy {
+    transform: none;
   }
 }
 </style>

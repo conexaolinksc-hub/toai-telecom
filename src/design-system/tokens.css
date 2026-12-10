@@ -9,7 +9,13 @@
      1. SUPERFÍCIES CLARAS E CONTRASTE TONAL (75% do layout)
      ------------------------------------------------------------------------ */
   --surface-primary: #FFFFFF;
+  --surface-paper: #FFFFFF;
   --surface-secondary: #F5F7FB;
+  --surface-ice: #F3F7FF;
+  --surface-support: #EEF4FF;
+  --surface-service: #F1F6FD;
+  --surface-card-customers: #E2EEFF;
+  --surface-card-region: #FFE4CB;
   --surface-tint: #E8F2FF;
   --surface-subtle: #F8FAFD;
   --surface-overlay: rgba(2, 15, 83, 0.62);
@@ -17,10 +23,12 @@
   /* ------------------------------------------------------------------------
      2. CORES INSTITUCIONAIS TOAÍ & SUBMARCA TOAÍ MÓVEL (20%)
      ------------------------------------------------------------------------ */
-  --brand-navy: #041984;
+  --brand-navy: #041A84;
   --brand-navy-hover: #092B9E;
   --brand-navy-deep: #020F53;
   --brand-blue: #1584E8;
+  --brand-accent-blue: #1584E8;
+  --brand-link-blue: #0052B1;
   --brand-blue-hover: #1170C8;
   --brand-blue-soft: #9ED0FF;
   --brand-blue-alpha-08: rgba(21, 132, 232, 0.08);
@@ -32,8 +40,12 @@
   --brand-green-soft: #4ADE80;
 
   /* ------------------------------------------------------------------------
-     3. CONVERSÃO EXCLUSIVA (5%, no máximo 1 CTA primário por seção)
+     3. CONVERSÃO V2 (Menta / Navy / Laranja secundário)
      ------------------------------------------------------------------------ */
+  --cta-mint: #00FFC2;
+  --cta-mint-hover: #00E5AE;
+  --cta-mint-active: #00CC9B;
+  --cta-mint-soft: rgba(0, 255, 194, 0.26);
   --cta-orange: #ED6306;
   --cta-orange-hover: #D95800;
   --cta-orange-active: #C24E00;
@@ -43,16 +55,19 @@
      4. TEXTOS (WCAG AA >= 4.5:1), HAIRLINES E STATUS INTERATIVO
      ------------------------------------------------------------------------ */
   --text-primary: #0B132B;
+  --text-navy: #041A84;
   --text-secondary: #3E4C63;
-  --text-muted: #52627A;
+  --text-muted: #4B5B7D;
   --text-disabled: #94A3B8;
   --text-inverse: #FFFFFF;
-  --text-inverse-muted: rgba(255, 255, 255, 0.82);
-  --text-inverse-subtle: rgba(255, 255, 255, 0.68);
+  --text-inverse-muted: #E0ECFF;
+  --text-inverse-subtle: #C7D6F3;
 
   --hairline: rgba(11, 19, 43, 0.10);
   --hairline-inverse: rgba(255, 255, 255, 0.16);
-  --border-subtle: #E2E8F0;
+  --border-line: #DCE5F4;
+  --border-support: #D0DDF2;
+  --border-subtle: #DCE5F4;
   --border-strong: #CBD5E1;
   --border-focus: #1584E8;
   --border-inverse: rgba(255, 255, 255, 0.18);
@@ -81,8 +96,8 @@
      Máx. 2 famílias, tabular-nums nativo, zero fonte monospace extra.
      Abaixo da Hero: EXATAMENTE 3 tamanhos (--text-heading, --text-body, --text-sm).
      ------------------------------------------------------------------------ */
-  --font-display: 'Rubik', 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-body: 'Lato', system-ui, -apple-system, sans-serif;
 
   /* Token isento exclusivo para o H1 arquitetural da 1ª dobra */
   --text-hero: clamp(3.25rem, 8.2vw, 7.25rem);
@@ -149,8 +164,8 @@
   /* ------------------------------------------------------------------------
      8. GRID AMPLO, ESPAÇAMENTO E MOVIMENTO CALIBRADO (160ms–240ms)
      ------------------------------------------------------------------------ */
-  --container-max: 1320px;
-  --container-gutter: clamp(16px, 4vw, 36px);
+  --container-max: 1180px;
+  --container-gutter: clamp(16px, 4vw, 32px);
   --header-height: 76px;
   --section-space: clamp(40px, 4.2vw, 60px);
 

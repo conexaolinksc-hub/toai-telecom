@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   ArrowUpRight,
-  FileText,
   Instagram,
   Mail,
   MessageCircle,
@@ -37,12 +36,18 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['navigate-home', 'navigate-client-area', 'open-assistant', 'open-b2b'])
+const emit = defineEmits([
+  'navigate-home',
+  'navigate-client-area',
+  'navigate-about',
+  'open-assistant',
+  'open-b2b',
+])
 
 const activeLegalTopic = ref(null)
 
 const brandWordmarkSrc = computed(
-  () => props.brand?.logos?.completaWhite || publicAsset('brand/logo-completa-white.svg')
+  () => publicAsset('icons/v2/logo-toai-footer.svg')
 )
 const brandSymbolWhiteSrc = computed(() => publicAsset('brand/symbol-smile-white.svg'))
 
@@ -78,8 +83,8 @@ const whatsappMainHref = computed(() =>
 )
 
 function handleFooterAnchor(anchor = '#inicio') {
-  if (props.currentPage === 'client-area') {
-    if (anchor === '#blog') {
+  if (props.currentPage !== 'home') {
+    if (props.currentPage === 'client-area' && anchor === '#blog') {
       document.querySelector('#blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } else {
       emit('navigate-home', anchor)
@@ -135,7 +140,7 @@ onBeforeUnmount(() => {
       loading="lazy"
     />
 
-    <div v-reveal class="container site-footer__grid">
+    <div class="container site-footer__grid">
       <div class="site-footer__brand-col">
         <a
           href="#inicio"
@@ -146,8 +151,8 @@ onBeforeUnmount(() => {
           <img
             :src="brandWordmarkSrc"
             :alt="props.brand.name"
-            width="148"
-            height="50"
+            width="150"
+            height="56"
             class="site-footer__wordmark"
             loading="lazy"
           />
@@ -162,13 +167,17 @@ onBeforeUnmount(() => {
         >
           <Instagram :size="16" :stroke-width="2" aria-hidden="true" />
           <span>{{ props.channels.instagramHandle || '@toai.telecom' }}</span>
-          <ArrowUpRight :size="13" :stroke-width="2" aria-hidden="true" />
         </a>
       </div>
 
-      <nav class="site-footer__col" aria-label="Planos">
-        <h3 class="site-footer__col-title">Planos</h3>
+      <nav class="site-footer__col" aria-label="Planos e institucional">
+        <h3 class="site-footer__col-title">Toaí Telecom</h3>
         <ul class="site-footer__list">
+          <li>
+            <button type="button" class="site-footer__link" @click="emit('navigate-about')">
+              Sobre nós
+            </button>
+          </li>
           <li>
             <button type="button" class="site-footer__link" @click="handleFooterAnchor('#planos')">
               Para sua casa
@@ -184,8 +193,12 @@ onBeforeUnmount(() => {
             </button>
           </li>
           <li>
-            <button type="button" class="site-footer__link" @click="handleFooterAnchor('#movel')">
-              Toaí Móvel
+            <button
+              type="button"
+              class="site-footer__link"
+              @click="emit('navigate-about', 'trabalhe-conosco')"
+            >
+              Trabalhe conosco
             </button>
           </li>
         </ul>
@@ -277,10 +290,6 @@ onBeforeUnmount(() => {
           <span>Portal Anatel</span>
           <ArrowUpRight :size="13" :stroke-width="2" aria-hidden="true" />
         </a>
-        <button type="button" @click="openLegalModal('contracts')">
-          <FileText :size="13" :stroke-width="2" aria-hidden="true" />
-          <span>Contratos SCM</span>
-        </button>
         <button type="button" @click="openLegalModal('privacy')">
           <ShieldCheck :size="13" :stroke-width="2" aria-hidden="true" />
           <span>Privacidade e LGPD</span>
@@ -346,13 +355,10 @@ onBeforeUnmount(() => {
 .site-footer {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 12% 16%, rgba(21, 132, 232, 0.18) 0%, rgba(21, 132, 232, 0) 44%),
-    radial-gradient(circle at 90% 90%, rgba(21, 132, 232, 0.14) 0%, rgba(21, 132, 232, 0) 48%),
-    linear-gradient(165deg, #041984 0%, #020F53 58%, #010A3B 100%);
+  background: #020F53;
   color: var(--text-inverse);
-  padding-top: clamp(40px, 4.5vw, 56px);
-  padding-bottom: 68px;
+  padding-top: 52px;
+  padding-bottom: 32px;
 }
 
 .site-footer__top-bar {
@@ -360,18 +366,19 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #1584E8 0%, #00D26A 52%, #ED6306 100%);
+  height: 2px;
+  background: linear-gradient(90deg, #1584E8 0%, #00FFC2 50%, #F06A14 100%);
   z-index: 2;
 }
 
 .site-footer__brand-mark {
   position: absolute;
-  right: -24px;
-  bottom: -48px;
-  width: clamp(220px, 24vw, 340px);
+  right: 67px;
+  top: 20px;
+  bottom: auto;
+  width: 303px;
   height: auto;
-  opacity: 0.055;
+  opacity: 0.06;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -381,11 +388,11 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(180px, 1.05fr) minmax(150px, 0.9fr) minmax(180px, 1fr) minmax(240px, 1.25fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(24px, 3.2vw, 48px);
-  padding-bottom: clamp(28px, 3.2vw, 40px);
-  border-bottom: 1px solid var(--hairline-inverse);
+  gap: clamp(24px, 3.33vw, 48px);
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .site-footer__brand-col {
@@ -403,14 +410,17 @@ onBeforeUnmount(() => {
 .site-footer__social {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  min-height: 31px;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 15px 15px 15px 0;
   background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(158, 208, 255, 0.2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-inverse);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
   transition:
     background-color var(--duration-fast) var(--ease-studio),
     border-color var(--duration-fast) var(--ease-studio),
@@ -418,7 +428,7 @@ onBeforeUnmount(() => {
 }
 
 .site-footer__social :deep(svg) {
-  color: var(--brand-blue-soft);
+  color: #FFFFFF;
   flex-shrink: 0;
   transition: transform var(--duration-fast) var(--ease-studio);
 }
@@ -429,12 +439,8 @@ onBeforeUnmount(() => {
   transform: translateY(-1px);
 }
 
-.site-footer__social:hover :deep(svg:last-child) {
-  transform: translate(2px, -2px);
-}
-
 .site-footer__wordmark {
-  height: 46px;
+  height: 55.5px;
   width: auto;
   display: block;
 }
@@ -457,7 +463,7 @@ onBeforeUnmount(() => {
 .site-footer__list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 12px;
 }
 
 .site-footer__link,
@@ -465,10 +471,10 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  font-weight: 500;
-  color: var(--text-inverse-muted);
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
   text-align: left;
   transition:
     color var(--duration-fast) var(--ease-studio),
@@ -476,8 +482,6 @@ onBeforeUnmount(() => {
 }
 
 .site-footer__contact {
-  font-weight: 600;
-  color: var(--text-inverse);
   font-variant-numeric: tabular-nums;
 }
 
@@ -488,7 +492,7 @@ onBeforeUnmount(() => {
 }
 
 .site-footer__contact :deep(svg) {
-  color: var(--brand-blue-soft);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .site-footer__link:hover,
@@ -512,21 +516,22 @@ onBeforeUnmount(() => {
 .site-footer__bottom {
   position: relative;
   z-index: 1;
-  padding-top: var(--space-5);
+  padding-top: 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--text-inverse-subtle);
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .site-footer__legal {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5);
+  gap: 24px;
 }
 
 .site-footer__legal a,
@@ -534,9 +539,9 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-inverse-muted);
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.74);
   transition: color var(--duration-fast) var(--ease-studio);
 }
 
@@ -623,7 +628,7 @@ onBeforeUnmount(() => {
   transform: translateY(10px) scale(0.98);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1060px) {
   .site-footer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-6);
@@ -631,6 +636,15 @@ onBeforeUnmount(() => {
 
   .site-footer__brand-col {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 960px) {
+  .site-footer__brand-mark {
+    right: -24px;
+    top: auto;
+    bottom: -24px;
+    width: 220px;
   }
 }
 
