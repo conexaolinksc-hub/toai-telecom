@@ -148,6 +148,10 @@ const resumeInputRef = ref(null)
 const bodyScrollRef = ref(null)
 
 const manualAddressEdit = ref(false)
+const cepStepConfirmed = ref(false)
+const cepAdvanceLoading = ref(false)
+const pendingFocusTarget = ref('')
+let activeCepLookupPromise = null
 const stepTransitionName = ref('step-slide-forward')
 
 const copiedProtocol = ref(false)
@@ -164,6 +168,51 @@ const stepsList = computed(
 const hasResolvedAddress = computed(() =>
   Boolean(String(address.street || '').trim())
 )
+
+const isCepEntryStage = computed(
+  () =>
+    currentStep.value === 1 &&
+    addressSubstate.value === 'form' &&
+    !cepStepConfirmed.value &&
+    !manualAddressEdit.value
+)
+
+const step1SectionKey = computed(() => {
+  if (addressSubstate.value !== 'form') {
+    return `step-1-${addressSubstate.value}`
+  }
+  return isCepEntryStage.value ? 'step-1-cep' : 'step-1-details'
+})
+
+const wizardStageProgress = computed(() => {
+  const step = Number(currentStep.value) || 1
+  if (step === 1) {
+    if (addressSubstate.value === 'tech-validation-sent' || addressSubstate.value === 'neutral-sent') {
+      return 0.21
+    }
+    if (addressSubstate.value === 'inconclusive' || addressSubstate.value === 'second-install') {
+      return 0.18
+    }
+    if (addressSubstate.value === 'no-coverage') {
+      return cepStepConfirmed.value ? 0.18 : 0.125
+    }
+    if (cepStepConfirmed.value || manualAddressEdit.value) {
+      return 0.125
+    }
+    return 0
+  }
+  if (step === 2) return 0.25
+  if (step === 3) {
+    return customerSubstate.value === 'credit-pending' ? 0.6 : 0.5
+  }
+  if (step === 4) {
+    if (paymentSubstate.value === 'checkout' || paymentSubstate.value === 'timeout') {
+      return 0.875
+    }
+    return 0.75
+  }
+  return 1
+})
 
 const resolvedLocalityLine = computed(() => {
   const parts = []
@@ -215,9 +264,9 @@ const pixQrMatrix = computed(() => {
 
 /* Direção horizontal sincronizada com o avanço ou retorno do carro */
 watch(
-  currentStep,
+  wizardStageProgress,
   (next, prev) => {
-    if (typeof prev === 'number' && next !== prev) {
+    if (typeof prev === 'number' && Math.abs(next - prev) > 0.001) {
       stepTransitionName.value =
         next > prev ? 'step-slide-forward' : 'step-slide-backward'
     }
@@ -279,6 +328,7 @@ watch(
       const result = await lookupCep(formatted)
       if (result.found) {
         manualAddressEdit.value = false
+        cepStepConfirmed.value = true
         await nextTick()
         numberInputRef.value?.focus()
       }
@@ -303,11 +353,19 @@ watch(
         resumeMode: props.initialResumeMode,
       })
 
+      cepStepConfirmed.value = Boolean(
+        (hasResolvedAddress.value &&
+          (String(address.number || '').trim() || highestConfirmedStep.value >= 2)) ||
+          addressSubstate.value !== 'form'
+      )
+
       await nextTick()
       if (props.initialResumeMode) {
         resumeInputRef.value?.focus()
       } else if (currentStep.value === 1 && addressSubstate.value === 'form') {
-        if (focusPlan.shouldFocusNumber) {
+        if (isCepEntryStage.value) {
+          cepInputRef.value?.focus()
+        } else if (focusPlan.shouldFocusNumber) {
           numberInputRef.value?.focus()
         } else if (focusPlan.shouldFocusCep) {
           cepInputRef.value?.focus()
@@ -326,6 +384,7 @@ watch(
 watch(
   [
     currentStep,
+    cepStepConfirmed,
     addressSubstate,
     paymentSubstate,
     resumePanelOpen,
@@ -398,8 +457,28 @@ async function copyTextToClipboard(text, targetFlag) {
   }
 }
 
+function handleStepAfterEnter() {
+  const target = pendingFocusTarget.value
+  pendingFocusTarget.value = ''
+  if (target === 'cep') {
+    cepInputRef.value?.focus()
+  } else if (target === 'number') {
+    numberInputRef.value?.focus()
+  } else if (target === 'street') {
+    streetInputRef.value?.focus()
+  } else if (target === 'complement') {
+    complementInputRef.value?.focus()
+  }
+}
+
 async function enableManualAddressEdit(focusTarget = 'street') {
+  const wasCepStage = isCepEntryStage.value
+  cepStepConfirmed.value = true
   manualAddressEdit.value = true
+  if (wasCepStage) {
+    pendingFocusTarget.value = focusTarget
+    return
+  }
   await nextTick()
   if (focusTarget === 'cep') {
     cepInputRef.value?.focus()
@@ -416,12 +495,32 @@ async function handleCepInput(event) {
   const digits = onlyDigits(formatted)
   if (digits.length < 8) {
     fieldErrors.cep = ''
+    cepLookupHint.value = ''
+    if (isCepEntryStage.value) {
+      address.street = ''
+      address.neighborhood = ''
+      address.city = ''
+      address.uf = 'ES'
+    }
+    return
+  }
+
+  if (isCepEntryStage.value) {
+    if (digits !== '00000000') {
+      const p = lookupCep(formatted)
+      activeCepLookupPromise = p
+      await p
+      if (activeCepLookupPromise === p) {
+        activeCepLookupPromise = null
+      }
+    }
     return
   }
 
   const result = await lookupCep(formatted)
   if (result.found) {
     manualAddressEdit.value = false
+    cepStepConfirmed.value = true
     await nextTick()
     if (!address.isWithoutNumber) {
       numberInputRef.value?.focus()
@@ -431,6 +530,54 @@ async function handleCepInput(event) {
     await nextTick()
     streetInputRef.value?.focus()
   }
+}
+
+async function handleAdvanceFromCep() {
+  if (cepAdvanceLoading.value) return
+  const cepDigits = onlyDigits(address.cep)
+  if (cepDigits.length !== 8) {
+    fieldErrors.cep = 'Digite um CEP válido com 8 números.'
+    cepInputRef.value?.focus()
+    return
+  }
+
+  fieldErrors.cep = ''
+  if (cepDigits === '00000000') {
+    openSpecialAvailabilityFlow()
+    return
+  }
+
+  if (!hasResolvedAddress.value) {
+    cepAdvanceLoading.value = true
+    try {
+      const pending = activeCepLookupPromise || lookupCep(address.cep)
+      await pending
+    } finally {
+      cepAdvanceLoading.value = false
+      activeCepLookupPromise = null
+    }
+  }
+
+  if (addressSubstate.value !== 'form') {
+    return
+  }
+
+  if (hasResolvedAddress.value) {
+    manualAddressEdit.value = false
+    cepStepConfirmed.value = true
+    pendingFocusTarget.value = address.isWithoutNumber ? '' : 'number'
+  } else {
+    manualAddressEdit.value = true
+    cepStepConfirmed.value = true
+    pendingFocusTarget.value = 'street'
+  }
+}
+
+function handleBackToCepStage() {
+  returnToAddressForm('address')
+  manualAddressEdit.value = false
+  cepStepConfirmed.value = false
+  pendingFocusTarget.value = 'cep'
 }
 
 function handleConfirmAddress() {
@@ -512,12 +659,18 @@ function handleSelectSavedProtocol(protoCode) {
   resumeProtocolInput.value = protoCode
   if (resumeByProtocol(protoCode)) {
     manualAddressEdit.value = false
+    cepStepConfirmed.value = Boolean(
+      hasResolvedAddress.value || currentStep.value >= 2 || addressSubstate.value !== 'form'
+    )
   }
 }
 
 function handleResumeSubmit() {
   if (resumeByProtocol()) {
     manualAddressEdit.value = false
+    cepStepConfirmed.value = Boolean(
+      hasResolvedAddress.value || currentStep.value >= 2 || addressSubstate.value !== 'form'
+    )
   }
 }
 
@@ -543,6 +696,8 @@ async function handleConfirmOptionalSchedule() {
 function handleStartFreshOrder() {
   resetFieldsForNewOrder('', props.selectedPlanId)
   manualAddressEdit.value = false
+  cepStepConfirmed.value = false
+  cepAdvanceLoading.value = false
   showSchedulePicker.value = false
   nextTick(() => cepInputRef.value?.focus())
 }
@@ -582,6 +737,7 @@ function planBenefitText(plan) {
           :current-step="currentStep"
           :highest-confirmed-step="highestConfirmedStep"
           :resume-panel-open="resumePanelOpen"
+          :stage-progress="wizardStageProgress"
           @select-step="handleSelectStep"
           @close="closeModal"
         />
@@ -597,7 +753,7 @@ function planBenefitText(plan) {
             <span>{{ resumeSuccessMessage }}</span>
           </div>
 
-          <Transition :name="stepTransitionName" mode="out-in">
+          <Transition :name="stepTransitionName" mode="out-in" @after-enter="handleStepAfterEnter">
             <!-- Modo Retomada de Pedido por Protocolo -->
             <section v-if="resumePanelOpen" key="resume" class="step-section">
               <div class="step-intro">
@@ -650,20 +806,20 @@ function planBenefitText(plan) {
             </section>
 
             <!-- Passo 1 de 5: Endereço com Revelação Progressiva -->
-            <section v-else-if="currentStep === 1" key="step-1" class="step-section">
+            <section v-else-if="currentStep === 1" :key="step1SectionKey" class="step-section">
               <template v-if="addressSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
                     Onde vamos instalar?
                   </h2>
-                  <p v-if="!hasResolvedAddress || manualAddressEdit" class="step-subtitle">
-                    Informe seu CEP.
+                  <p v-if="isCepEntryStage || manualAddressEdit" class="step-subtitle">
+                    {{ isCepEntryStage ? 'Informe seu CEP.' : 'Complete o endereço de instalação.' }}
                   </p>
                 </div>
 
-                <form class="form-stack" @submit.prevent="handleConfirmAddress">
+                <form class="form-stack" @submit.prevent="isCepEntryStage ? handleAdvanceFromCep() : handleConfirmAddress()">
                   <!-- Estado 1A-1: Inicial enxuto (apenas CEP focado + Não sei meu CEP) -->
-                  <div v-if="!hasResolvedAddress && !manualAddressEdit" class="cep-entry-stage">
+                  <div v-if="isCepEntryStage" class="cep-entry-stage">
                     <div class="cep-entry-row">
                       <div class="field-group cep-entry-row__field">
                         <label for="wiz-cep" class="field-label">CEP</label>
@@ -1256,7 +1412,7 @@ function planBenefitText(plan) {
             </section>
 
             <!-- Passo 3 de 5: Seus Dados (Titular + Proposta + TEIAH) -->
-            <section v-else-if="currentStep === 3" key="step-3" class="step-section">
+            <section v-else-if="currentStep === 3" :key="`step-3-${customerSubstate}`" class="step-section">
               <template v-if="customerSubstate === 'form'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1357,7 +1513,7 @@ function planBenefitText(plan) {
             </section>
 
             <!-- Passo 4 de 5: Pagamento (Resumo + Aceite + Checkout 05:00) -->
-            <section v-else-if="currentStep === 4" key="step-4" class="step-section">
+            <section v-else-if="currentStep === 4" :key="`step-4-${paymentSubstate}`" class="step-section">
               <template v-if="paymentSubstate === 'review'">
                 <div class="step-intro">
                   <h2 id="assistant-dialog-title" class="step-title">
@@ -1912,13 +2068,30 @@ function planBenefitText(plan) {
 
           <template v-else-if="currentStep === 1">
             <template v-if="addressSubstate === 'form'">
-              <button type="button" class="btn btn--ghost" @click="closeModal">
-                Cancelar
-              </button>
-              <button type="button" class="btn btn--cta" @click="handleConfirmAddress">
-                <span>Confirmar endereço</span>
-                <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
-              </button>
+              <template v-if="isCepEntryStage">
+                <button type="button" class="btn btn--ghost" @click="closeModal">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--cta"
+                  :disabled="cepAdvanceLoading"
+                  @click="handleAdvanceFromCep"
+                >
+                  <span>{{ cepAdvanceLoading ? 'Buscando CEP...' : 'Avançar' }}</span>
+                  <ArrowRight v-if="!cepAdvanceLoading" class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+                </button>
+              </template>
+              <template v-else>
+                <button type="button" class="btn btn--ghost" @click="handleBackToCepStage">
+                  <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
+                  <span>Voltar</span>
+                </button>
+                <button type="button" class="btn btn--cta" @click="handleConfirmAddress">
+                  <span>Confirmar endereço</span>
+                  <ArrowRight class="btn__arrow" :size="17" :stroke-width="2" aria-hidden="true" />
+                </button>
+              </template>
             </template>
 
             <template v-else-if="addressSubstate === 'inconclusive'">
@@ -1942,7 +2115,7 @@ function planBenefitText(plan) {
             </template>
 
             <template v-else-if="addressSubstate === 'no-coverage'">
-              <button type="button" class="btn btn--ghost" @click="returnToAddressForm('address')">
+              <button type="button" class="btn btn--ghost" @click="handleBackToCepStage">
                 <ArrowLeft :size="17" :stroke-width="2" aria-hidden="true" />
                 <span>Voltar ao CEP</span>
               </button>

@@ -24,6 +24,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  stageProgress: {
+    type: Number,
+    default: null,
+  },
 })
 
 const emit = defineEmits([
@@ -39,7 +43,6 @@ const MILESTONES = [
   { number: 5, label: 'Pronto', icon: Home },
 ]
 
-const CAR_POSITIONS = ['6%', '26%', '46%', '66%', '84%']
 const DRIVE_DURATION_MS = 1450
 
 const logoSrc = publicAsset('brand/logo-completa-white.svg')
@@ -53,22 +56,20 @@ const clampedStep = computed(() =>
   Math.min(5, Math.max(1, Number(props.currentStep) || 1))
 )
 
-const progressRatio = computed(() => (clampedStep.value - 1) / 4)
-
-const carPosition = computed(
-  () => CAR_POSITIONS[clampedStep.value - 1] || CAR_POSITIONS[0]
-)
+const progressRatio = computed(() => {
+  if (typeof props.stageProgress === 'number' && !Number.isNaN(props.stageProgress)) {
+    return Math.min(1, Math.max(0, props.stageProgress))
+  }
+  return (clampedStep.value - 1) / 4
+})
 
 const stageCssVars = computed(() => ({
-  '--progress': String(progressRatio.value),
-  '--car-x': carPosition.value,
+  '--progress': progressRatio.value.toFixed(4),
 }))
 
-watch(
-  () => props.currentStep,
-  (next, prev) => {
-    if (typeof prev !== 'number' || next === prev) return
-    const nextDir = next > prev ? 1 : -1
+watch(progressRatio, (next, prev) => {
+  if (typeof prev !== 'number' || Math.abs(next - prev) < 0.001) return
+  const nextDir = next > prev ? 1 : -1
 
     if (driveTimerId) {
       clearTimeout(driveTimerId)
@@ -332,6 +333,7 @@ function handleSelectMilestone(stepNumber) {
 
 .road-header {
   --car-w: 108px;
+  --car-pad: 40px;
   --drive-duration: 1450ms;
   --drive-ease: cubic-bezier(0.45, 0.02, 0.22, 1);
   position: relative;
@@ -444,10 +446,10 @@ function handleSelectMilestone(stepNumber) {
 
 .road-stage__trail {
   position: absolute;
-  left: 6%;
+  left: calc(var(--car-pad) + 14px);
   bottom: 10px;
   height: 4px;
-  width: calc(var(--progress) * 78%);
+  width: calc((100% - var(--car-w) - var(--car-pad) * 2) * var(--progress));
   border-radius: var(--radius-pill);
   background: linear-gradient(
     90deg,
@@ -480,7 +482,7 @@ function handleSelectMilestone(stepNumber) {
 .road-car {
   position: absolute;
   bottom: 6px;
-  left: clamp(12px, var(--car-x), calc(100% - var(--car-w) - 12px));
+  left: calc(var(--car-pad) + (100% - var(--car-w) - var(--car-pad) * 2) * var(--progress));
   width: var(--car-w);
   z-index: 3;
   pointer-events: none;
@@ -678,6 +680,7 @@ function handleSelectMilestone(stepNumber) {
 @media (max-width: 640px) {
   .road-header {
     --car-w: 78px;
+    --car-pad: 14px;
   }
 
   .road-header__bar {
