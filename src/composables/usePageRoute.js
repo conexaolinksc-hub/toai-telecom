@@ -6,9 +6,6 @@ function detectInitialPage() {
   if (typeof window === 'undefined') return 'home'
   const hash = window.location.hash || ''
   const pathname = window.location.pathname.replace(/\/+$/, '')
-  if (hash.startsWith('#/apresentacao') || pathname.endsWith('/apresentacao')) {
-    return 'presentation'
-  }
   if (hash.startsWith('#/area-do-cliente') || pathname.endsWith('/area-do-cliente')) {
     return 'client-area'
   }
@@ -39,11 +36,7 @@ function detectInitialBlogSlug() {
 function getHashAnchor() {
   if (typeof window === 'undefined') return ''
   const hash = window.location.hash || ''
-  if (
-    hash.startsWith('#/area-do-cliente') ||
-    hash.startsWith('#/sobre-nos') ||
-    hash.startsWith('#/apresentacao')
-  ) {
+  if (hash.startsWith('#/area-do-cliente') || hash.startsWith('#/sobre-nos')) {
     const parts = hash.split('#')
     return parts.length >= 3 && parts[2] ? `#${parts[2]}` : ''
   }
@@ -58,8 +51,7 @@ function scrollToSelector(selector = '') {
     clean === '#inicio' ||
     clean === '#central-inicio' ||
     clean === '#sobre-inicio' ||
-    clean === '#blog-post-inicio' ||
-    clean === '#apresentacao-inicio'
+    clean === '#blog-post-inicio'
   ) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     return
@@ -70,22 +62,6 @@ function scrollToSelector(selector = '') {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } else {
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-}
-
-function syncRobotsMeta(page) {
-  if (typeof document === 'undefined') return
-  const existing = document.head.querySelector('meta[data-toai-presentation-noindex="true"]')
-  if (page === 'presentation') {
-    if (!existing) {
-      const meta = document.createElement('meta')
-      meta.setAttribute('name', 'robots')
-      meta.setAttribute('content', 'noindex, nofollow, noarchive')
-      meta.setAttribute('data-toai-presentation-noindex', 'true')
-      document.head.appendChild(meta)
-    }
-  } else if (existing) {
-    existing.remove()
   }
 }
 
@@ -100,7 +76,6 @@ export function usePageRoute() {
       : '#/area-do-cliente'
 
     currentPage.value = 'client-area'
-    syncRobotsMeta('client-area')
 
     if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
       window.location.hash = targetHash
@@ -117,7 +92,6 @@ export function usePageRoute() {
       : '#/sobre-nos'
 
     currentPage.value = 'about'
-    syncRobotsMeta('about')
 
     if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
       window.location.hash = targetHash
@@ -127,30 +101,12 @@ export function usePageRoute() {
     scrollToSelector(cleanSection ? `#${cleanSection}` : '#sobre-inicio')
   }
 
-  async function navigateToPresentation(sectionId = '') {
-    const cleanSection = String(sectionId || '').replace(/^#/, '').trim()
-    const targetHash = cleanSection
-      ? `#/apresentacao#${cleanSection}`
-      : '#/apresentacao'
-
-    currentPage.value = 'presentation'
-    syncRobotsMeta('presentation')
-
-    if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
-      window.location.hash = targetHash
-    }
-
-    await nextTick()
-    scrollToSelector(cleanSection ? `#${cleanSection}` : '#apresentacao-inicio')
-  }
-
   async function navigateToBlogPost(slug = DEFAULT_BLOG_SLUG) {
     const cleanSlug = String(slug || '').trim() || DEFAULT_BLOG_SLUG
     const targetHash = `#/blog/${cleanSlug}`
 
     activeBlogSlug.value = cleanSlug
     currentPage.value = 'blog-post'
-    syncRobotsMeta('blog-post')
 
     if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
       window.location.hash = targetHash
@@ -165,7 +121,6 @@ export function usePageRoute() {
     const normalizedAnchor = raw ? (raw.startsWith('#') ? raw : `#${raw}`) : '#inicio'
 
     currentPage.value = 'home'
-    syncRobotsMeta('home')
 
     if (typeof window !== 'undefined') {
       const targetHash = normalizedAnchor === '#inicio' ? '#inicio' : normalizedAnchor
@@ -187,7 +142,6 @@ export function usePageRoute() {
 
     currentPage.value = nextPage
     activeBlogSlug.value = nextSlug
-    syncRobotsMeta(nextPage)
 
     if (pageChanged || slugChanged || anchor) {
       await nextTick()
@@ -198,31 +152,22 @@ export function usePageRoute() {
             ? '#sobre-inicio'
             : nextPage === 'blog-post'
               ? '#blog-post-inicio'
-              : nextPage === 'presentation'
-                ? '#apresentacao-inicio'
-                : '#inicio'
+              : '#inicio'
       scrollToSelector(anchor || defaultTop)
     }
   }
 
   onMounted(() => {
     if (typeof window === 'undefined') return
-    syncRobotsMeta(currentPage.value)
     window.addEventListener('hashchange', handleHashChange)
     const initialAnchor = getHashAnchor()
-    if (
-      initialAnchor &&
-      (currentPage.value === 'client-area' ||
-        currentPage.value === 'about' ||
-        currentPage.value === 'presentation')
-    ) {
+    if (initialAnchor && (currentPage.value === 'client-area' || currentPage.value === 'about')) {
       nextTick(() => scrollToSelector(initialAnchor))
     }
   })
 
   onBeforeUnmount(() => {
     if (typeof window === 'undefined') return
-    syncRobotsMeta('home')
     window.removeEventListener('hashchange', handleHashChange)
   })
 
@@ -231,7 +176,6 @@ export function usePageRoute() {
     activeBlogSlug,
     navigateToClientArea,
     navigateToAbout,
-    navigateToPresentation,
     navigateToBlogPost,
     navigateToHome,
   }
