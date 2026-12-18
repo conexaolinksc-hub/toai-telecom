@@ -15,6 +15,7 @@ import SiteFooter from './components/SiteFooter.vue'
 const ClientAreaPage = defineAsyncComponent(() => import('./components/ClientAreaPage.vue'))
 const AboutPage = defineAsyncComponent(() => import('./components/AboutPage.vue'))
 const BlogPostPage = defineAsyncComponent(() => import('./components/BlogPostPage.vue'))
+const PresentationPage = defineAsyncComponent(() => import('./components/PresentationPage.vue'))
 const SubscriptionAssistant = defineAsyncComponent(() => import('./components/SubscriptionAssistant.vue'))
 const B2bModal = defineAsyncComponent(() => import('./components/B2bModal.vue'))
 const ToaiChatWidget = defineAsyncComponent(() => import('./components/ToaiChatWidget.vue'))
@@ -135,6 +136,7 @@ function handleCloseChatWidget() {
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
     <SiteHeader
+      v-if="currentPage !== 'presentation'"
       :nav-links="NAV_LINKS"
       :channels="CHANNELS"
       :current-page="currentPage"
@@ -196,10 +198,23 @@ function handleCloseChatWidget() {
           @navigate-home="navigateToHome"
           @open-blog-post="navigateToBlogPost"
         />
+
+        <PresentationPage
+          v-else-if="currentPage === 'presentation'"
+          key="presentation"
+          @navigate-home="navigateToHome"
+          @navigate-about="navigateToAbout"
+          @navigate-client-area="navigateToClientArea"
+          @open-blog-post="navigateToBlogPost"
+          @open-assistant="handleOpenAssistant"
+          @open-whatsapp="handleOpenWhatsappModal"
+          @open-b2b="handleOpenB2b"
+        />
       </Transition>
     </main>
 
     <SiteFooter
+      v-if="currentPage !== 'presentation'"
       :brand="BRAND_INFO"
       :channels="CHANNELS"
       :nav-links="NAV_LINKS"
@@ -247,7 +262,7 @@ function handleCloseChatWidget() {
 
     <Transition name="fab-pop">
       <button
-        v-show="!assistantOpen && !b2bModalOpen"
+        v-show="!assistantOpen && !b2bModalOpen && (currentPage !== 'presentation' || chatWidgetOpen)"
         type="button"
         class="toai-chat-fab"
         :class="{ 'is-open': chatWidgetOpen }"
